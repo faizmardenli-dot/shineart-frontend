@@ -16,6 +16,7 @@ import 'package:shineart_user/utill/color_resources.dart';
 import 'package:shineart_user/utill/dimensions.dart';
 import 'package:shineart_user/utill/styles.dart';
 import 'package:provider/provider.dart';
+import 'package:shineart_user/features/profile/providers/profile_provider.dart'; // Added import
 
 class CartProductWidget extends StatelessWidget {
   final CartModel? cart;
@@ -132,7 +133,7 @@ class CartProductWidget extends StatelessWidget {
 
                            Flexible(child: FittedBox(
                              child: CustomDirectionalityWidget(child: Text(
-                               PriceConverterHelper.convertPrice(cart!.discountedPrice),
+                               PriceConverterHelper.convertPrice(cart!.featuredPrice),
                                style: rubikBold,
                              ))),
                            ),
@@ -156,7 +157,7 @@ class CartProductWidget extends StatelessWidget {
                           Flexible(
                             child: FittedBox(
                               child: CustomDirectionalityWidget(child: Text(
-                                PriceConverterHelper.convertPrice((cart?.discountedPrice ?? 0) * (cart?.quantity ?? 1)),
+                                PriceConverterHelper.convertPrice((cart?.featuredPrice ?? 0) * (cart?.quantity ?? 1)),
                                 style: rubikBold,
                               )),
                             ),
@@ -199,7 +200,7 @@ class CartProductWidget extends StatelessWidget {
 
 
                       CustomDirectionalityWidget(child: Text(
-                        PriceConverterHelper.convertPrice((cart?.discountedPrice ?? 0) * (cart?.quantity ?? 1)),
+                        PriceConverterHelper.convertPrice((cart?.featuredPrice ?? 0) * (cart?.quantity ?? 1)),
                         style: rubikBold,
                       )),
 

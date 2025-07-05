@@ -13,7 +13,7 @@ ThemeData light = ThemeData(
   shadowColor: Colors.grey[300],
   textTheme: const TextTheme(bodyMedium: TextStyle(color: Color(0xFF002349))),
   popupMenuTheme: const PopupMenuThemeData(color: Colors.white, surfaceTintColor: Colors.white),
-  dialogTheme: const DialogTheme(surfaceTintColor: Colors.white),
+  dialogTheme: const DialogThemeData(surfaceTintColor: Colors.white),
   indicatorColor: const Color(0xFF245BD1),
   colorScheme: ColorScheme(
     background: const Color(0xFFFCFCFC),

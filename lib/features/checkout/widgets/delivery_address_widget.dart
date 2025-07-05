@@ -113,12 +113,12 @@ class DeliveryAddressWidget extends StatelessWidget {
                       ),
                       const SizedBox(width: Dimensions.paddingSizeSmall),
 
-                      if(deliveryAddress.floorNumber != null) Expanded(
-                        child: Text(
-                          '${getTranslated('floor', context)} - ${deliveryAddress.floorNumber}',
-                          maxLines: 1, overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
+                      // if(deliveryAddress.floorNumber != null) Expanded(
+                      //   child: Text(
+                      //     '${getTranslated('floor', context)} - ${deliveryAddress.floorNumber}',
+                      //     maxLines: 1, overflow: TextOverflow.ellipsis,
+                      //   ),
+                      // ),
                     ]),
 
 

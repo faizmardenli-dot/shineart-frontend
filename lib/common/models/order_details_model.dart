@@ -5,6 +5,7 @@ class OrderDetailsModel {
   int? _productId;
   int? _orderId;
   double? _price;
+  double? _featuredPrice;
   Product? _productDetails;
   // List<Variation> _variation;
   double? _discountOnProduct;
@@ -21,6 +22,7 @@ class OrderDetailsModel {
         int? productId,
         int? orderId,
         double? price,
+        double? featuredPrice,
         Product? productDetails,
         // List<Variation> variation,
         double? discountOnProduct,
@@ -37,6 +39,7 @@ class OrderDetailsModel {
     _productId = productId;
     _orderId = orderId;
     _price = price;
+    _featuredPrice = featuredPrice;
     _productDetails = productDetails;
     _variation = variation;
     _discountOnProduct = discountOnProduct;
@@ -52,6 +55,7 @@ class OrderDetailsModel {
   int? get productId => _productId;
   int? get orderId => _orderId;
   double? get price => _price;
+  double? get featuredPrice => _featuredPrice;
   Product? get productDetails => _productDetails;
   String? get variation => _variation;
   double? get discountOnProduct => _discountOnProduct;
@@ -68,6 +72,7 @@ class OrderDetailsModel {
     _productId = json['product_id'];
     _orderId = json['order_id'];
     _price = json['price'].toDouble();
+    _featuredPrice = json['featured_price'] != null ? json['featured_price'].toDouble() : json['price'].toDouble();
     _productDetails = json['product_details'] != null
         ? Product.fromJson(json['product_details'])
         : null;
@@ -95,6 +100,7 @@ class OrderDetailsModel {
     data['product_id'] = _productId;
     data['order_id'] = _orderId;
     data['price'] = _price;
+    data['featured_price'] = _featuredPrice;
     if (_productDetails != null) {
       data['product_details'] = _productDetails!.toJson();
     }

@@ -73,7 +73,7 @@ class OrderHelper {
       if(product != null) {
 
         cartList.add(CartModel(
-          product.id, price,
+          product.id, price, product.featuredPrice,
           PriceConverterHelper.convertWithDiscount(price, product.discount, product.discountType),
           variationList, (price - (PriceConverterHelper.convertWithDiscount(price, product.discount, product.discountType) ?? 0)), 1,
           price -  (PriceConverterHelper.convertWithDiscount(price, product.tax, product.taxType) ?? 0), product.totalStock,

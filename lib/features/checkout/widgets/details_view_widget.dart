@@ -13,6 +13,8 @@ import 'package:shineart_user/utill/dimensions.dart';
 import 'package:shineart_user/utill/styles.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shineart_user/common/widgets/image_upload_widget.dart';
+import 'package:shineart_user/features/order/providers/image_upload_provider.dart';
 
 
 class DetailsViewWidget extends StatelessWidget {
@@ -21,6 +23,7 @@ class DetailsViewWidget extends StatelessWidget {
   final double deliveryCharge;
   final double amount;
   final TextEditingController orderNoteController;
+  final TextEditingController customeProductController;
   final List<CartModel?> cartList;
   final String? orderType;
   final ScrollController? scrollController;
@@ -33,6 +36,7 @@ class DetailsViewWidget extends StatelessWidget {
     required this.selfPickup,
     required this.deliveryCharge,
     required this.orderNoteController,
+    required this.customeProductController,
     required this.amount, required this.cartList, required this.orderType,
     this.scrollController, this.dropdownKey
   });
@@ -56,6 +60,37 @@ class DetailsViewWidget extends StatelessWidget {
               fillColor: Theme.of(context).canvasColor,
               isShowBorder: true,
               controller: orderNoteController,
+              hintText: getTranslated('type', context),
+              maxLines: 5,
+              inputType: TextInputType.multiline,
+              inputAction: TextInputAction.newline,
+              capitalization: TextCapitalization.sentences,
+            ),
+          ]),
+        ),
+        CustomShadowWidget(
+          margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
+          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            ImageUploadWidget(
+              onImageSelected: (imageFile) {
+                Provider.of<ImageUploadProvider>(context, listen: false).setSelectedImage(imageFile);
+                Provider.of<ImageUploadProvider>(context, listen: false).uploadImage(imageFile);
+              },
+            ),
+          ]),
+        ),
+        CustomShadowWidget(
+          margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
+          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(getTranslated('add_custom_product', context), style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+
+            CustomTextFieldWidget(
+              fillColor: Theme.of(context).canvasColor,
+              isShowBorder: true,
+              controller: customeProductController,
               hintText: getTranslated('type', context),
               maxLines: 5,
               inputType: TextInputType.multiline,
@@ -125,6 +160,8 @@ class DetailsViewWidget extends StatelessWidget {
                 kmWiseCharge: kmWiseCharge,
                 cartList: cartList,
                 orderNote: orderNoteController.text,
+                customeProduct: customeProductController.text,
+                customProductImage: Provider.of<ImageUploadProvider>(context, listen: false).uploadedImageUrl,
                 scrollController: scrollController,
                 dropdownKey: dropdownKey,
               )

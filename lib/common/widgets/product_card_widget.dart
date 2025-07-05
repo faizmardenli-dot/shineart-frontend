@@ -19,6 +19,7 @@ import 'package:shineart_user/helper/custom_snackbar_helper.dart';
 import 'package:shineart_user/common/widgets/on_hover.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shineart_user/features/profile/providers/profile_provider.dart'; // Added import
 
 class ProductCardWidget extends StatelessWidget {
   final Product product;
@@ -27,6 +28,7 @@ class ProductCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isFeaturedUser = Provider.of<ProfileProvider>(context, listen: false).userInfoModel?.isFeatured ?? false; // Added this line
 
     return Consumer<CartProvider>(
       builder: (context, cartProvider, _) {
@@ -67,6 +69,7 @@ class ProductCardWidget extends StatelessWidget {
                 discountedPrice: discountedPrice,
                 priceRange: priceRange,
                 direction: direction,
+                isFeaturedUser: isFeaturedUser, // Added this line
               ),
 
             ]) : Row(mainAxisAlignment: MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -85,6 +88,7 @@ class ProductCardWidget extends StatelessWidget {
                   discountedPrice: discountedPrice,
                   priceRange: priceRange,
                   direction: direction,
+                  isFeaturedUser: isFeaturedUser, // Added this line
                 ),
               ),
             ]),
@@ -101,12 +105,14 @@ class _ProductDescriptionView extends StatelessWidget {
     required this.discountedPrice,
     required this.priceRange,
     required this.direction,
+    required this.isFeaturedUser,
   });
 
   final Product product;
   final double? discountedPrice;
   final PriceRange priceRange;
   final Axis direction;
+  final bool isFeaturedUser;
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +137,13 @@ class _ProductDescriptionView extends StatelessWidget {
       ),
       const SizedBox(height: Dimensions.paddingSizeSmall),
 
-      _PriceView(product: product, discountedPrice: discountedPrice, price: priceRange.startPrice ?? 0, direction: direction),
+      _PriceView(
+        product: product,
+        discountedPrice: discountedPrice,
+        price: isFeaturedUser ? (product.featuredPrice ?? priceRange.startPrice ?? 0) : (priceRange.startPrice ?? 0),
+        direction: direction,
+        isFeaturedUser: isFeaturedUser,
+      ),
 
 
 
@@ -282,9 +294,11 @@ class ProductImageView extends StatelessWidget {
                         if(product.variations == null || product.variations!.isEmpty) {
                           if (isExistInCart) {
                             showCustomSnackBar(getTranslated('already_added', context), context);
-                          } else if ((cartModel?.stock ?? 0)  < 1) {
-                            showCustomSnackBar(getTranslated('out_of_stock', context), context);
-                          } else {
+                          } 
+                          // else if ((cartModel?.stock ?? 0)  < 1) {
+                          //   showCustomSnackBar(getTranslated('out_of_stock', context), context);
+                          // } 
+                          else {
                             cartProvider.addToCart(cartModel!, null);
                             showCustomSnackBar(getTranslated('added_to_cart', context), context, isError: false);
                           }
@@ -379,12 +393,14 @@ class _PriceView extends StatelessWidget {
     required this.product,
     required this.discountedPrice,
     required this.price, this.direction = Axis.vertical,
+    required this.isFeaturedUser,
   });
 
   final Product product;
   final double? discountedPrice;
   final double price;
   final Axis? direction;
+  final bool isFeaturedUser;
 
   @override
   Widget build(BuildContext context) {
@@ -400,7 +416,7 @@ class _PriceView extends StatelessWidget {
       Flexible(
         child: FittedBox(child: CustomDirectionalityWidget(
           child: Text(
-            PriceConverterHelper.convertPrice(price, discount: product.discount, discountType: product.discountType),
+            PriceConverterHelper.convertPrice(isFeaturedUser ? (product.featuredPrice ?? price) : price, discount: product.discount, discountType: product.discountType),
             style: rubikMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,

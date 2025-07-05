@@ -17,6 +17,7 @@ import 'package:shineart_user/features/checkout/widgets/map_view_widget.dart';
 import 'package:shineart_user/features/checkout/widgets/place_order_button_view.dart';
 import 'package:shineart_user/features/checkout/widgets/zip_code_view_widget.dart';
 import 'package:shineart_user/features/order/enums/delivery_charge_type.dart';
+import 'package:shineart_user/features/order/providers/image_upload_provider.dart';
 import 'package:shineart_user/features/order/providers/order_provider.dart';
 import 'package:shineart_user/features/profile/providers/profile_provider.dart';
 import 'package:shineart_user/features/splash/providers/splash_provider.dart';
@@ -54,6 +55,7 @@ class CheckoutScreen extends StatefulWidget {
 class _CheckoutScreenState extends State<CheckoutScreen> {
   final GlobalKey<ScaffoldMessengerState> _scaffoldKey = GlobalKey<ScaffoldMessengerState>();
   final TextEditingController _noteController = TextEditingController();
+  final TextEditingController _customeProductController = TextEditingController();
   final TextEditingController searchController = TextEditingController();
   final GlobalKey dropDownKey = GlobalKey();
   final ScrollController scrollController = ScrollController();
@@ -179,6 +181,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             selfPickup: selfPickup,
                             deliveryCharge: orderProvider.deliveryCharge ?? 0.0,
                             orderNoteController: _noteController,
+                            customeProductController: _customeProductController,
                             orderType: widget.orderType,
                             cartList: _cartList,
                           );
@@ -221,6 +224,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             selfPickup: selfPickup,
                             deliveryCharge: orderProvider.deliveryCharge ?? 0.0,
                             orderNoteController: _noteController,
+                            customeProductController: _customeProductController,
                             orderType: widget.orderType ?? '',
                             cartList: _cartList,
                             scrollController: scrollController,
@@ -245,6 +249,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 cartList: _cartList,
                 kmWiseCharge: kmWiseCharge,
                 orderNote: _noteController.text,
+                customeProduct: _customeProductController.text,
+                customProductImage: Provider.of<ImageUploadProvider>(context, listen: false).uploadedImageUrl,
                 orderType: widget.orderType,
                 scrollController: scrollController,
                 dropdownKey: dropDownKey,

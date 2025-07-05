@@ -209,6 +209,7 @@ class Details {
   int? _productId;
   int? _orderId;
   double? _price;
+  double? _featuredPrice;
   String? _variation;
   double? _discountOnProduct;
   String? _discountType;
@@ -224,6 +225,7 @@ class Details {
         int? productId,
         int? orderId,
         double? price,
+        double? featuredPrice,
         String? productDetails,
         String? variation,
         double? discountOnProduct,
@@ -238,6 +240,7 @@ class Details {
     _productId = productId;
     _orderId = orderId;
     _price = price;
+    _featuredPrice = featuredPrice;
     _variation = variation;
     _discountOnProduct = discountOnProduct;
     _discountType = discountType;
@@ -253,6 +256,7 @@ class Details {
   int? get productId => _productId;
   int? get orderId => _orderId;
   double? get price => _price;
+  double? get featuredPrice => _featuredPrice;
   String? get variation => _variation;
   double? get discountOnProduct => _discountOnProduct;
   String? get discountType => _discountType;
@@ -268,6 +272,7 @@ class Details {
     _productId = json['product_id'];
     _orderId = json['order_id'];
     _price = json['price'].toDouble();
+    _featuredPrice = json['featured_price'] != null ? json['featured_price'].toDouble() : json['price'].toDouble();
     _variation = json['variation'];
     _discountOnProduct = json['discount_on_product'].toDouble();
     _discountType = json['discount_type'];
@@ -285,6 +290,7 @@ class Details {
     data['product_id'] = _productId;
     data['order_id'] = _orderId;
     data['price'] = _price;
+    data['featured_price'] = _featuredPrice;
     data['variation'] = _variation;
     data['discount_on_product'] = _discountOnProduct;
     data['discount_type'] = _discountType;

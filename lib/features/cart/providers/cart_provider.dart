@@ -51,7 +51,7 @@ class CartProvider extends ChangeNotifier {
   void setQuantity(bool isIncrement, CartModel? cart, int? stock, BuildContext context, bool fromProductDetails, int? productIndex) {
     int? index = fromProductDetails ? productIndex :  _cartList.indexOf(cart);
     if (isIncrement) {
-      if(_cartList[index!]!.quantity! >= stock!) {
+      if(_cartList[index!]!.quantity! >= 10000/*stock!*/) {
         showCustomSnackBar(getTranslated('out_of_stock', context), context);
       }else {
         _cartList[index]!.quantity = _cartList[index]!.quantity! + 1;

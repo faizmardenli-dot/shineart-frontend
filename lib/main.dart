@@ -10,6 +10,7 @@ import 'package:shineart_user/features/address/providers/location_provider.dart'
 import 'package:shineart_user/features/auth/providers/registration_provider.dart';
 import 'package:shineart_user/features/auth/providers/verification_provider.dart';
 import 'package:shineart_user/features/checkout/providers/checkout_provider.dart';
+import 'package:shineart_user/features/order/providers/image_upload_provider.dart';
 import 'package:shineart_user/features/rate_review/providers/rate_review_provider.dart';
 import 'package:shineart_user/features/track/providers/order_map_provider.dart';
 import 'package:shineart_user/features/wallet/controllers/wallet_controller.dart';
@@ -135,6 +136,7 @@ Future<void> main() async {
       ChangeNotifierProvider(create: (context) => di.sl<SearchProvider>()),
       ChangeNotifierProvider(create: (context) => di.sl<FlashSaleProvider>()),
       ChangeNotifierProvider(create: (context) => di.sl<RateReviewProvider>()),
+      ChangeNotifierProvider(create: (context) => di.sl<ImageUploadProvider>()),
       ChangeNotifierProvider(create: (context) => di.sl<WalletProvider>())
     ],
     child: const MyApp( isWeb: !kIsWeb),

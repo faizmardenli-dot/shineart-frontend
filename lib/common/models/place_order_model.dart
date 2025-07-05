@@ -9,6 +9,8 @@ class PlaceOrderModel {
   int? _deliveryAddressId;
   String? _paymentMethod;
   String? _orderNote;
+  String? _customeProduct;
+  String? _customProductImage;
   String? _couponCode;
   int? _branchId;
   double? _distance;
@@ -34,6 +36,8 @@ class PlaceOrderModel {
         required String? paymentMethod,
         required int? branchId,
         required String orderNote,
+        required String customeProduct,
+        String? customProductImage,
         required double distance,
         String? transactionReference,
         int? selectedDeliveryArea,
@@ -47,6 +51,8 @@ class PlaceOrderModel {
     _deliveryAddressId = deliveryAddressId;
     _paymentMethod = paymentMethod;
     _orderNote = orderNote;
+    _customeProduct = customeProduct;
+    _customProductImage = customProductImage;
     _couponCode = couponCode;
     _branchId = branchId;
     _distance = distance;
@@ -63,6 +69,8 @@ class PlaceOrderModel {
   int? get deliveryAddressId => _deliveryAddressId;
   String? get paymentMethod => _paymentMethod;
   String? get orderNote => _orderNote;
+  String? get customeProduct => _customeProduct;
+  String? get customProductImage => _customProductImage;
   String? get couponCode => _couponCode;
   int? get branchId => _branchId;
   double? get distance => _distance;
@@ -85,6 +93,8 @@ class PlaceOrderModel {
     _deliveryAddressId = json['delivery_address_id'];
     _paymentMethod = json['payment_method'];
     _orderNote = json['order_note'];
+    _customeProduct = json['custome_product'];
+    _customProductImage = json['custom_product_image'];
     _couponCode = json['coupon_code'];
     _branchId = json['branch_id'];
     _distance = json['distance'];
@@ -104,6 +114,8 @@ class PlaceOrderModel {
     data['delivery_address_id'] = _deliveryAddressId;
     data['payment_method'] = _paymentMethod;
     data['order_note'] = _orderNote;
+    data['custome_product_note'] = _customeProduct;
+    data['custome_product_image_url'] = _customProductImage;
     data['coupon_code'] = _couponCode;
     data['branch_id'] = _branchId;
     data['distance'] = _distance;

@@ -43,6 +43,7 @@ class Product {
   String? _description;
   List<String>? _image;
   double? _price;
+  double? _featuredPrice;
   List<Variation>? _variations;
   double? _tax;
   bool? _status;
@@ -65,6 +66,7 @@ class Product {
         String? description,
         List<String>? image,
         double? price,
+        double? featuredPrice,
         List<Variation>? variations,
         double? tax,
         bool? status,
@@ -85,6 +87,7 @@ class Product {
     _description = description;
     _image = image;
     _price = price;
+    _featuredPrice = featuredPrice;
     _variations = variations;
     _tax = tax;
     _status = status;
@@ -107,6 +110,7 @@ class Product {
   String? get description => _description;
   List<String>? get image => _image;
   double? get price => _price;
+  double? get featuredPrice => _featuredPrice;
   List<Variation>? get variations => _variations;
   double? get tax => _tax;
   bool? get status => _status;
@@ -134,6 +138,7 @@ class Product {
     _description = json['description'];
     _image = json['image'].cast<String>();
     _price = json['price'].toDouble();
+    _featuredPrice = json['featured_price'] != null ? json['featured_price'].toDouble() : json['price'].toDouble();
     if (json['variations'] != null) {
       _variations = [];
       json['variations'].forEach((v) {
@@ -178,6 +183,7 @@ class Product {
     data['description'] = _description;
     data['image'] = _image;
     data['price'] = _price;
+    data['featured_price'] = _featuredPrice;
     if (_variations != null) {
       data['variations'] = _variations!.map((v) => v.toJson()).toList();
     }

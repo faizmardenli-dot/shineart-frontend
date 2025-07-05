@@ -97,10 +97,10 @@ class _QuantityButtonWidget extends StatelessWidget {
           }
         } else {
           if (!isIncrement && quantity! > 1) {
-            Provider.of<ProductProvider>(context, listen: false).setProductQuantity(false, stock, context);
+            Provider.of<ProductProvider>(context, listen: false).setProductQuantity(false, 10000, context);
           } else if (isIncrement) {
             // if(quantity! < stock!) {
-              Provider.of<ProductProvider>(context, listen: false).setProductQuantity(true, stock, context);
+              Provider.of<ProductProvider>(context, listen: false).setProductQuantity(true, 10000, context);
             // }else {
             //   showCustomSnackBar(getTranslated('out_of_stock', context), context);
             // }

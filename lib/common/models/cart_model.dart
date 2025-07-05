@@ -3,6 +3,7 @@ import 'package:shineart_user/common/models/product_model.dart';
 class CartModel {
   int? _id;
   double? _price;
+  double? _featuredPrice;
   double? _discountedPrice;
   List<Variation>? _variation;
   double? _discountAmount;
@@ -14,6 +15,7 @@ class CartModel {
   CartModel(
         int? id,
         double? price,
+        double? featuredPrice,
         double? discountedPrice,
         List<Variation> variation,
         double? discountAmount,
@@ -23,6 +25,7 @@ class CartModel {
         Product? product) {
     _id = id;
     _price = price;
+    _featuredPrice = featuredPrice;
     _discountedPrice = discountedPrice;
     _variation = variation;
     _discountAmount = discountAmount;
@@ -34,6 +37,7 @@ class CartModel {
 
   int? get id => _id;
   double? get price => _price;
+  double? get featuredPrice => _featuredPrice;
   double? get discountedPrice => _discountedPrice;
   List<Variation>? get variation => _variation;
   double? get discountAmount => _discountAmount;
@@ -48,6 +52,8 @@ class CartModel {
   CartModel.fromJson(Map<String, dynamic> json) {
     _id = int.parse('${json['id']}');
     _price = json['price'].toDouble();
+    _featuredPrice = json['featuredPrice'] != null ? json['featuredPrice'].toDouble() : json['price'].toDouble();
+
     _discountedPrice = json['discounted_price'].toDouble();
     if (json['variation'] != null) {
       _variation = [];

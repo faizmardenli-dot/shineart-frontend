@@ -15,6 +15,7 @@ class UserInfoModel {
   String? cmFirebaseToken;
   String? loginMedium;
   double? walletBalance;
+  bool? isFeatured;
 
 
   UserInfoModel(
@@ -31,7 +32,8 @@ class UserInfoModel {
         this.phone,
         this.cmFirebaseToken,
         this.loginMedium,
-        this.walletBalance
+        this.walletBalance,
+        this.isFeatured
       });
 
   UserInfoModel.fromJson(Map<String, dynamic> json) {
@@ -46,6 +48,7 @@ class UserInfoModel {
     updatedAt = json['updated_at'];
     emailVerificationToken = json['email_verification_token'];
     phone = json['phone'];
+    isFeatured = json['is_featured'] == null ? false : json['is_featured'] == true ? true : false;
     cmFirebaseToken = json['cm_firebase_token'];
     loginMedium = '${json['login_medium']}';
     walletBalance = double.tryParse(json['wallet_balance'].toString()) ?? 0;
@@ -65,6 +68,8 @@ class UserInfoModel {
     data['updated_at'] = updatedAt;
     data['email_verification_token'] = emailVerificationToken;
     data['phone'] = phone;
+    data['is_featured'] = isFeatured;
+    data['cm_firebase_token'] = phone;
     data['cm_firebase_token'] = cmFirebaseToken;
     data['login_medium'] = loginMedium;
     data['wallet_balance'] = walletBalance;

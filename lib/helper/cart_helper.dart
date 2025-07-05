@@ -44,7 +44,7 @@ class CartHelper{
     }
 
     cartModel = CartModel(product.id,
-      price, PriceConverterHelper.convertWithDiscount(price, product.discount, product.discountType), variation,
+      price, product.featuredPrice, PriceConverterHelper.convertWithDiscount(price, product.discount, product.discountType), variation,
       (price! - PriceConverterHelper.convertWithDiscount(price, product.discount, product.discountType)!),
       quantity ?? 1, price - PriceConverterHelper.convertWithDiscount(price, product.tax, product.taxType)!,
       stock, product,

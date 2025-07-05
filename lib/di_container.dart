@@ -45,6 +45,7 @@ import 'package:shineart_user/features/profile/providers/profile_provider.dart';
 import 'package:shineart_user/features/splash/providers/splash_provider.dart';
 import 'package:shineart_user/provider/theme_provider.dart';
 import 'package:shineart_user/features/wishlist/providers/wishlist_provider.dart';
+import 'package:shineart_user/features/order/providers/image_upload_provider.dart'; // Added for ImageUploadProvider
 import 'package:shineart_user/utill/app_constants.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -108,6 +109,7 @@ Future<void> init() async {
   sl.registerFactory(() => FlashSaleProvider(productRepo: sl()));
   sl.registerFactory(() => RateReviewProvider(productRepo: sl()));
   sl.registerFactory(() => WalletProvider(walletRepository: sl()));
+  sl.registerFactory(() => ImageUploadProvider(dioClient: sl())); // Register ImageUploadProvider
 
   // External
   final sharedPreferences = await SharedPreferences.getInstance();

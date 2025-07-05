@@ -73,6 +73,7 @@ class AppConstants {
   static const String getDeliveryInfo = '/api/v1/config/delivery-fee';
   static const String firebaseAuthVerify = '/api/v1/auth/firebase-auth-verify';
   static const String walletTransactionList = '/api/v1/customer/wallet-transaction';
+  static const String uploadImageUri = '/api/v1/customer/upload-image';
 
 
 

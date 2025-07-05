@@ -41,15 +41,15 @@ class DeliveryManWidget extends StatelessWidget {
             '${deliveryMan!.fName} ${deliveryMan!.lName}',
             style: rubikRegular.copyWith(fontSize: Dimensions.fontSizeLarge),
           ),
-          subtitle: RatingBarWidget(rating: deliveryMan!.rating!.isNotEmpty ? double.parse(deliveryMan!.rating![0].average!) : 0, size: 15),
-          trailing: InkWell(
-            onTap: () => launchUrlString('tel:${deliveryMan!.phone}', mode: LaunchMode.externalApplication),
-            child: Container(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-              decoration: BoxDecoration(shape: BoxShape.circle, color: ColorResources.getSearchBg(context)),
-              child: const Icon(Icons.call_outlined),
-            ),
-          ),
+          // subtitle: RatingBarWidget(rating: deliveryMan!.rating!.isNotEmpty ? double.parse(deliveryMan!.rating![0].average!) : 0, size: 15),
+          // trailing: InkWell(
+          //   onTap: () => launchUrlString('tel:${deliveryMan!.phone}', mode: LaunchMode.externalApplication),
+          //   child: Container(
+          //     padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+          //     decoration: BoxDecoration(shape: BoxShape.circle, color: ColorResources.getSearchBg(context)),
+          //     child: const Icon(Icons.call_outlined),
+          //   ),
+          // ),
         ),
       ]),
     );

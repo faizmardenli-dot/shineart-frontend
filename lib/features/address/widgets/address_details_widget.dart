@@ -112,7 +112,6 @@ class AddressDetailsWidget extends StatelessWidget {
 
           Text(
             '${getTranslated('house', context)} / ${
-                getTranslated('floor', context)} ${
                 getTranslated('number', context)}',
             style: rubikRegular.copyWith(color: Theme.of(context).hintColor.withValues(alpha: 0.6)),
           ),

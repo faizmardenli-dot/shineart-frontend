@@ -15,6 +15,7 @@ import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/utill/dimensions.dart';
 import 'package:shineart_user/utill/images.dart';
 import 'package:provider/provider.dart';
+import 'package:shineart_user/features/profile/providers/profile_provider.dart'; // Added import
 
 class CartScreen extends StatefulWidget {
   final bool fromDetails;
@@ -51,7 +52,10 @@ class _CartScreenState extends State<CartScreen> {
           double discount = 0;
           double tax = 0;
           for (var cartModel in cart.cartList) {
+            (Provider.of<ProfileProvider>(context, listen: false).userInfoModel?.isFeatured ?? false)? 
+            itemPrice = itemPrice + (cartModel!.featuredPrice! * cartModel.quantity!) : 
             itemPrice = itemPrice + (cartModel!.price! * cartModel.quantity!);
+
             discount = discount + (cartModel.discountAmount! * cartModel.quantity!);
             tax = tax + (cartModel.taxAmount! * cartModel.quantity!);
           }

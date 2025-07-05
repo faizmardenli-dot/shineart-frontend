@@ -27,6 +27,7 @@ import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/utill/dimensions.dart';
 import 'package:shineart_user/utill/styles.dart';
 import 'package:provider/provider.dart';
+import 'package:shineart_user/features/profile/providers/profile_provider.dart'; // Added import
 
 class ProductDetailsScreen extends StatefulWidget {
   final Product? product;
@@ -114,32 +115,41 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                           Text(getTranslated('quantity', context), style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).disabledColor)),
                           const Expanded(child: SizedBox()),
 
-                          QuantityWidget(cartModel: cartModel, isExistInCart: isExistInCart, stock: cartModel?.stock ?? 0),
+                          QuantityWidget(cartModel: cartModel, isExistInCart: isExistInCart, stock: cartModel?.stock ?? 10000),
                         ]),
                         const SizedBox(height: Dimensions.paddingSizeDefault),
 
                         /// Price
                         Row(children: [
+                          Consumer<ProfileProvider>(
+                            builder: (context, profileProvider, child) {
+                              final bool isFeaturedUser = profileProvider.userInfoModel?.isFeatured ?? false;
+                              final double displayPrice = isFeaturedUser ? (productProvider.product?.featuredPrice ?? priceWithDiscount!) : priceWithDiscount!;
 
-                          if( (productProvider.product?.price ?? 0) > priceWithDiscount!) Directionality(
-                            textDirection: TextDirection.ltr,
-                            child: Text(
-                              PriceConverterHelper.convertPrice(productProvider.product?.price),
-                              style: rubikRegular.copyWith(color: Theme.of(context).disabledColor, fontSize: Dimensions.fontSizeDefault, decoration: TextDecoration.lineThrough),
-                            ),
-                          ),
-                          if( (productProvider.product?.price ?? 0) > priceWithDiscount) const SizedBox(
-                            width: Dimensions.paddingSizeExtraSmall,
-                          ),
+                              return Row(
+                                children: [
+                                  if( (productProvider.product?.price ?? 0) > priceWithDiscount!) Directionality(
+                                    textDirection: TextDirection.ltr,
+                                    child: Text(
+                                      PriceConverterHelper.convertPrice(productProvider.product?.price),
+                                      style: rubikRegular.copyWith(color: Theme.of(context).disabledColor, fontSize: Dimensions.fontSizeDefault, decoration: TextDecoration.lineThrough),
+                                    ),
+                                  ),
+                                  if( (productProvider.product?.price ?? 0) > priceWithDiscount) const SizedBox(
+                                    width: Dimensions.paddingSizeExtraSmall,
+                                  ),
 
-                          Directionality(
-                            textDirection: TextDirection.ltr,
-                            child: Text(
-                              PriceConverterHelper.convertPrice(priceWithDiscount),
-                              style: rubikBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeExtraLarge),
-                            ),
+                                  Directionality(
+                                    textDirection: TextDirection.ltr,
+                                    child: Text(
+                                      PriceConverterHelper.convertPrice(displayPrice),
+                                      style: rubikBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeExtraLarge),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
                           ),
-
                         ]),
                         const SizedBox(height: Dimensions.paddingSizeDefault),
 
@@ -191,20 +201,29 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
                             /// Price
                             Row(children: [
+                              Consumer<ProfileProvider>(
+                                builder: (context, profileProvider, child) {
+                                  final bool isFeaturedUser = profileProvider.userInfoModel?.isFeatured ?? false;
+                                  final double displayPrice = isFeaturedUser ? (productProvider.product?.featuredPrice ?? priceWithDiscount!) : priceWithDiscount!;
 
-                              if( (productProvider.product?.price ?? 0) > priceWithDiscount!) Text(
-                                PriceConverterHelper.convertPrice(productProvider.product?.price),
-                                style: rubikRegular.copyWith(color: Theme.of(context).disabledColor, fontSize: Dimensions.fontSizeDefault, decoration: TextDecoration.lineThrough),
-                              ),
-                              if( (productProvider.product?.price ?? 0) > priceWithDiscount) const SizedBox(
-                                width: Dimensions.paddingSizeExtraSmall,
-                              ),
+                                  return Row(
+                                    children: [
+                                      if( (productProvider.product?.price ?? 0) > priceWithDiscount!) Text(
+                                        PriceConverterHelper.convertPrice(productProvider.product?.price),
+                                        style: rubikRegular.copyWith(color: Theme.of(context).disabledColor, fontSize: Dimensions.fontSizeDefault, decoration: TextDecoration.lineThrough),
+                                      ),
+                                      if( (productProvider.product?.price ?? 0) > priceWithDiscount) const SizedBox(
+                                        width: Dimensions.paddingSizeExtraSmall,
+                                      ),
 
-                              Text(
-                                PriceConverterHelper.convertPrice(priceWithDiscount),
-                                style: rubikBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeExtraLarge),
+                                      Text(
+                                        PriceConverterHelper.convertPrice(displayPrice),
+                                        style: rubikBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeExtraLarge),
+                                      ),
+                                    ],
+                                  );
+                                },
                               ),
-
                             ]),
                             const SizedBox(height: Dimensions.paddingSizeLarge),
 
@@ -231,22 +250,22 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
                             Row( children: [
 
-                              QuantityWidget(cartModel: cartModel, isExistInCart: isExistInCart, stock: cartModel?.stock ?? 0),
+                              QuantityWidget(cartModel: cartModel, isExistInCart: isExistInCart, stock: 10000),
                               const SizedBox(width: Dimensions.paddingSizeExtraLarge),
 
                               SizedBox(
                                 height: 40, width: 300,
                                 child: CustomButtonWidget(
-                                  btnTxt: getTranslated(isExistInCart ? 'already_added_in_cart' : (cartModel?.stock ?? 0) <= 0 ? 'out_of_stock' : 'add_to_cart', context),
+                                  btnTxt: getTranslated(isExistInCart ? 'already_added_in_cart' : 10000 <= 0 ? 'out_of_stock' : 'add_to_cart', context),
                                   backgroundColor: Theme.of(context).primaryColor,
                                   radius: Dimensions.radiusSizeFifty,
-                                  iconData: (cartModel?.stock ?? 0) <= 0 ? null : Icons.shopping_cart,
-                                  onTap: (!isExistInCart && (cartModel?.stock ?? 0) > 0) ?  () {
-                                    if(!isExistInCart && (cartModel?.stock ?? 0) > 0) {
+                                  iconData: Icons.shopping_cart,
+                                  onTap:  () {
+                                    if(!isExistInCart) {
                                       Provider.of<CartProvider>(context, listen: false).addToCart(cartModel!, null);
                                       showCustomSnackBar(getTranslated('added_to_cart', context), context, isError: false);
                                     }
-                                  } : null,
+                                  },
                                 ),
                               ),
                               const SizedBox(width: Dimensions.paddingSizeLarge),
@@ -287,16 +306,16 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 width: Dimensions.webScreenWidth,
                 padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                 child: CustomButtonWidget(
-                  btnTxt: getTranslated(isExistInCart ? 'already_added_in_cart' : (cartModel?.stock ?? 0) <= 0 ? 'out_of_stock' : 'add_to_cart', context),
+                  btnTxt: getTranslated(isExistInCart ? 'already_added_in_cart' : 10000 <= 0 ? 'out_of_stock' : 'add_to_cart', context),
                   radius: Dimensions.radiusSizeFifty,
                   backgroundColor: Theme.of(context).primaryColor,
-                  onTap: (!isExistInCart && (cartModel?.stock ?? 0) > 0) ?  () {
-                    if(!isExistInCart && (cartModel?.stock ?? 0) > 0) {
+                  onTap:  () {
+                    if(!isExistInCart) {
                       Provider.of<CartProvider>(context, listen: false).addToCart(cartModel!, null);
                       _key.currentState!.shake();
                       showCustomSnackBar(getTranslated('added_to_cart', context), context, isError: false);
                     }
-                  } : null,
+                  },
                 ),
               ),
             ),

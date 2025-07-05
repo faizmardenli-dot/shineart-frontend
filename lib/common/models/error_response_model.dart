@@ -10,7 +10,12 @@ class ErrorResponseModel {
   }
 
   ErrorResponseModel.fromJson(dynamic json) {
-    if (json["errors"] != null) {
+    //check if json string
+    if (json is String) {
+      _errors = [];
+      _errors!.add(Errors.fromJson({"code": "401", "message": json}));
+    }
+    else if (json["errors"] != null) {
       _errors = [];
       if(json['errors'] is List) {
         json["errors"].forEach((v) {

@@ -97,6 +97,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                   deliveryCharge = order.trackModel?.deliveryCharge;
                 }
                 for(OrderDetailsModel orderDetails in order.orderDetails!) {
+                  //(Provider.of<ProfileProvider>(context, listen: false).userInfoModel?.isFeatured ?? false)? 
                   itemsPrice = itemsPrice + (orderDetails.price! * orderDetails.quantity!);
                   discount = discount + (orderDetails.discountOnProduct! * orderDetails.quantity!);
                   tax = tax + (orderDetails.taxAmount! * orderDetails.quantity!);

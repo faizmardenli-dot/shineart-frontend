@@ -144,7 +144,7 @@ class DioClient {
     }
   }
 
-  Future<Response> postMultipart(String uri, {
+   Future<Response> postMultipart(String uri, {
     Map<String, dynamic>? data,
     List<XFile?>? files,
     String? fileKey,
@@ -156,34 +156,29 @@ class DioClient {
   }) async {
     debugPrint('apiCall ==> url=> $uri \nparams---> $queryParameters\nheader=> ${dio!.options.headers}');
 
+    Map<String, dynamic> formDataMap = data ?? {};
+
     try{
-      List<MultipartFile> fileList = [];
-
-      if(files != null) {
+      if(files != null && files.isNotEmpty) {
         for(int i = 0; i < files.length; i++) {
-          fileList.add(MultipartFile.fromBytes(
-            await files[i]!.readAsBytes(),
-            filename: files[i]!.name,
-          ));
+          if (files[i] != null) {
+            formDataMap.addAll({
+              '${fileKey ?? 'image'}${files.length > 1 ? '[]' : ''}' : await MultipartFile.fromFile(
+                files[i]!.path,
+                filename: files[i]!.name,
+              ),
+            });
+          }
         }
-      }
-
-      if(fileList.isNotEmpty) {
-        data?.addAll({
-          '${fileKey ?? 'image'}[]' : fileList,
-        });
       }
     }catch(e) {
       rethrow;
     }
 
-
-
-
     try {
       var response = await dio!.post(
         uri,
-        data: FormData.fromMap(data ?? {}),
+        data: FormData.fromMap(formDataMap),
         queryParameters: queryParameters,
         options: options,
         cancelToken: cancelToken,

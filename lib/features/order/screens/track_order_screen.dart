@@ -220,10 +220,10 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                           statusImage: Images.outForDelivery,
                           isActive: status == OrderConstants.outForDelivery,
                           subTitle: getTranslated('your_delivery_man_is_coming', context),
-                          trailing: orderProvider.trackModel?.deliveryMan?.phone != null ? InkWell(
-                            onTap: ()=> launchUrlString('tel:${orderProvider.trackModel?.deliveryMan?.phone}'),
-                            child: const Icon(Icons.phone_in_talk),
-                          ) : const SizedBox(),
+                          // trailing: orderProvider.trackModel?.deliveryMan?.phone != null ? InkWell(
+                          //   onTap: ()=> launchUrlString('tel:${orderProvider.trackModel?.deliveryMan?.phone}'),
+                          //   child: const Icon(Icons.phone_in_talk),
+                          // ) : const SizedBox(),
                         );
                       }),
 

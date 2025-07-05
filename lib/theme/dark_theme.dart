@@ -12,7 +12,7 @@ ThemeData dark = ThemeData(
   indicatorColor: const Color(0xFF245BD1),
   shadowColor: Colors.black.withValues(alpha: 0.4),
   popupMenuTheme: const PopupMenuThemeData(color: Color(0xFF29292D), surfaceTintColor: Color(0xFF29292D)),
-  dialogTheme: const DialogTheme(surfaceTintColor: Colors.white10),
+  dialogTheme: const DialogThemeData(surfaceTintColor: Colors.white10),
   colorScheme:  const ColorScheme.dark(
     primary: Color(0xFFE32329),
     error: Colors.redAccent,

@@ -1,4 +1,5 @@
 import 'package:shineart_user/features/order/enums/order_status_enum.dart';
+import 'package:shineart_user/features/profile/providers/profile_provider.dart';
 import 'package:shineart_user/helper/date_converter_helper.dart';
 import 'package:shineart_user/helper/order_helper.dart';
 import 'package:shineart_user/helper/price_converter_helper.dart';
@@ -30,6 +31,7 @@ class OrderInfoWidget extends StatelessWidget {
 
     return Consumer<OrderProvider>(
       builder: (context, order, _) {
+        final bool isFeaturedUser = Provider.of<ProfileProvider>(context, listen: false).userInfoModel?.isFeatured ?? false;
         return Column(children: [
 
           ResponsiveHelper.isDesktop(context) ? Row(children: [
@@ -355,7 +357,8 @@ class OrderInfoWidget extends StatelessWidget {
 
                               order.orderDetails![index].discountOnProduct! > 0 ? CustomDirectionalityWidget(
                                 child: Text(
-                                  PriceConverterHelper.convertPrice(order.orderDetails![index].price),
+                                  isFeaturedUser == true ? PriceConverterHelper.convertPrice(order.orderDetails![index].price)
+                                  :PriceConverterHelper.convertPrice(order.orderDetails![index].featuredPrice),
                                   style: rubikRegular.copyWith(
                                     decoration: TextDecoration.lineThrough,
                                     fontSize: Dimensions.fontSizeSmall,
@@ -367,7 +370,9 @@ class OrderInfoWidget extends StatelessWidget {
 
                               CustomDirectionalityWidget(
                                 child: Text(
-                                  PriceConverterHelper.convertPrice(order.orderDetails![index].price! - order.orderDetails![index].discountOnProduct!),
+                                  
+                                   isFeaturedUser == true ? PriceConverterHelper.convertPrice(order.orderDetails![index].price! - order.orderDetails![index].discountOnProduct!)
+                                  : PriceConverterHelper.convertPrice(order.orderDetails![index].featuredPrice! - order.orderDetails![index].discountOnProduct!),
                                   style: rubikBold,
                                 ),
                               ),
@@ -403,7 +408,8 @@ class OrderInfoWidget extends StatelessWidget {
 
                               order.orderDetails![index].discountOnProduct! > 0 ? CustomDirectionalityWidget(
                                 child: Text(
-                                  PriceConverterHelper.convertPrice(order.orderDetails![index].price),
+                                  isFeaturedUser == true ? PriceConverterHelper.convertPrice(order.orderDetails![index].price)
+                                  :PriceConverterHelper.convertPrice(order.orderDetails![index].featuredPrice),
                                   style: rubikRegular.copyWith(
                                     decoration: TextDecoration.lineThrough,
                                     fontSize: Dimensions.fontSizeSmall,
@@ -415,7 +421,9 @@ class OrderInfoWidget extends StatelessWidget {
 
                               CustomDirectionalityWidget(
                                 child: Text(
-                                  PriceConverterHelper.convertPrice(order.orderDetails![index].price! - order.orderDetails![index].discountOnProduct!),
+                                  isFeaturedUser == true ? PriceConverterHelper.convertPrice(order.orderDetails![index].price! - order.orderDetails![index].discountOnProduct!)
+                                  : PriceConverterHelper.convertPrice(order.orderDetails![index].featuredPrice! - order.orderDetails![index].discountOnProduct!),
+                                  
                                   style: rubikBold,
                                 ),
                               ),

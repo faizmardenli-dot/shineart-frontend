@@ -34,13 +34,16 @@ class PlaceOrderButtonView extends StatelessWidget {
   final bool kmWiseCharge;
   final List<CartModel?> cartList;
   final String? orderNote;
+  final String? customeProduct;
+  final String? customProductImage;
   final ScrollController? scrollController;
   final GlobalKey? dropdownKey;
 
   const PlaceOrderButtonView({
     super.key, required this.amount, required this.deliveryCharge,
     required this.orderType, required this.kmWiseCharge,
-    required this.cartList, required this.orderNote, this.scrollController, this.dropdownKey
+    required this.cartList, required this.orderNote, required this.customeProduct,
+    this.customProductImage, this.scrollController, this.dropdownKey
   });
 
 
@@ -121,6 +124,8 @@ class PlaceOrderButtonView extends StatelessWidget {
                         deliveryAddressId: !selfPickup ? locationProvider.addressList![checkoutProvider.orderAddressIndex].id : 0,
                         orderAmount: amount!+ (deliveryCharge ?? 0),
                         orderNote: orderNote ?? '', orderType: orderType,
+                        customeProduct: customeProduct ?? '',
+                        customProductImage: customProductImage,
                         paymentMethod: checkoutProvider.selectedPaymentMethod!.getWay!,
                         couponCode: Provider.of<CouponProvider>(context, listen: false).coupon?.code,
                         branchId: branches[checkoutProvider.branchIndex].id,
