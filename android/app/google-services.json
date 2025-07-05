@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "574397319751",
+    "project_id": "shineart-97d39",
+    "storage_bucket": "shineart-97d39.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:574397319751:android:c31ed99a5323e0340f3f62",
+        "android_client_info": {
+          "package_name": "com.raqeemimprints.shineart_user"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD7ahPtMHxEUFzGAkaNhUm9QzgjZtmharE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
