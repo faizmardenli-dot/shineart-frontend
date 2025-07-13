@@ -41,7 +41,9 @@ class ImageUploadProvider extends ChangeNotifier {
       );
 
       if (response.statusCode == 200) {
-        _uploadedImageUrl = response.data['image_url']; // Adjust based on your API response
+        String fullImageUrl = response.data['image_url'];
+        Uri uri = Uri.parse(fullImageUrl);
+        _uploadedImageUrl = "/${uri.pathSegments.sublist(uri.pathSegments.indexOf('storage')).join('/')}";
         print('Image uploaded successfully: $_uploadedImageUrl');
       } else {
         _uploadedImageUrl = null;

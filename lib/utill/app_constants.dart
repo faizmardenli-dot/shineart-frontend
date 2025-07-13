@@ -8,7 +8,7 @@ class AppConstants {
   static const double appVersion = 1.1;  ///Flutter version 3.29.3
   static const AppMode appMode = AppMode.release;
   static const String fontFamily = 'Cairo';
-  static const String baseUrl = 'https://d507-95-223-78-1.ngrok-free.app';
+  static const String baseUrl = 'https://7b85d8ac92a9.ngrok-free.app';
   static const LocalCachesTypeEnum cachesType = LocalCachesTypeEnum.all;
   static const String categoryUri = '/api/v1/categories';
   static const String bannerUri = '/api/v1/banners';

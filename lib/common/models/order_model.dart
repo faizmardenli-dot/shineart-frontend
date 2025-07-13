@@ -1,4 +1,5 @@
 import 'package:shineart_user/common/models/product_model.dart';
+import 'package:shineart_user/common/models/userinfo_model.dart';
 
 class OrderModel {
   int? _id;
@@ -28,6 +29,7 @@ class OrderModel {
   int? _totalQuantity;
   int? _branchId;
   double? _bringChangeAmount;
+  UserInfoModel? _customer;
 
   OrderModel(
       {int? id,
@@ -58,6 +60,7 @@ class OrderModel {
         int? totalQuantity,
         int? branchId,
         double? bringChangeAmount,
+        UserInfoModel? customer,
       }) {
     _id = id;
     _userId = userId;
@@ -86,6 +89,7 @@ class OrderModel {
     _totalQuantity = totalQuantity;
     _branchId = branchId;
     _bringChangeAmount = bringChangeAmount;
+    _customer = customer;
   }
 
   int? get id => _id;
@@ -118,6 +122,7 @@ class OrderModel {
   int? get totalQuantity => _totalQuantity;
   int? get branchId => _branchId;
   double? get bringChangeAmount => _bringChangeAmount;
+  UserInfoModel? get customer => _customer;
 
   OrderModel.fromJson(Map<String, dynamic> json) {
     _id = json['id'];
@@ -153,6 +158,9 @@ class OrderModel {
     _deliverymanReviewCount = json['deliveryman_review_count'];
     _deliveryAddress = json['delivery_address'] != null
         ? DeliveryAddress.fromJson(json['delivery_address'])
+        : null;
+    _customer = json['customer'] != null
+        ? UserInfoModel.fromJson(json['customer'])
         : null;
 
     try{
@@ -196,6 +204,9 @@ class OrderModel {
     data['deliveryman_review_count'] = _deliverymanReviewCount;
     if (_deliveryAddress != null) {
       data['delivery_address'] = _deliveryAddress!.toJson();
+    }
+    if (_customer != null) {
+      data['customer'] = _customer!.toJson();
     }
     data['extra_discount'] = _extraDiscount;
     data['total_quantity'] = _totalQuantity;

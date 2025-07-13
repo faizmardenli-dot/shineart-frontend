@@ -34,7 +34,7 @@ class _OrderScreenState extends State<OrderScreen> with TickerProviderStateMixin
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBarWidget(title: getTranslated('my_order', context)),
+      appBar: CustomAppBarWidget(title: getTranslated('my_orders', context)),
       body: _isLoggedIn ? Consumer<OrderProvider>(
         builder: (context, order, child) {
           return Column(children: [

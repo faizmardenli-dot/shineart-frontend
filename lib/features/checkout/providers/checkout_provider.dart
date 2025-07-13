@@ -14,11 +14,17 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 class CheckoutProvider extends ChangeNotifier {
   final OrderRepo orderRepo;
-  CheckoutProvider({required this.orderRepo});
+  CheckoutProvider({required this.orderRepo}){
+    _selectedPaymentMethod = PaymentMethod(
+      getWayTitle: getTranslated('cash_on_delivery', Get.context!),
+      getWay: 'cash_on_delivery',
+      type: 'cash_on_delivery',
+    );
+  }
 
-  int? _paymentMethodIndex;
+  int? _paymentMethodIndex = 1;
   ResponseModel? _responseModel;
-  int _orderAddressIndex = -1;
+  int _orderAddressIndex = -1; 
   String? _orderType = 'delivery';
   int _branchIndex = 0;
   double _distance = -1;
@@ -61,10 +67,10 @@ class CheckoutProvider extends ChangeNotifier {
   void clearPrevData() {
     _orderAddressIndex = -1;
     _branchIndex = 0;
-    _paymentMethodIndex = null;
+    // _paymentMethodIndex = null;
     _distance = -1;
-    _paymentMethod = null;
-    _selectedPaymentMethod = null;
+    // _paymentMethod = null;
+    // _selectedPaymentMethod = null;
     _bringChangeAmount = null;
   }
 

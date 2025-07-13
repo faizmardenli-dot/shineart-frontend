@@ -74,6 +74,7 @@ class CartModel {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['id'] = _id;
     data['price'] = _price;
+    data['featuredPrice'] = _featuredPrice;
     data['discounted_price'] = _discountedPrice;
     if (_variation != null) {
       data['variation'] = _variation!.map((v) => v.toJson()).toList();

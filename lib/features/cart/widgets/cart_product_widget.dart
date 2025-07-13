@@ -133,7 +133,8 @@ class CartProductWidget extends StatelessWidget {
 
                            Flexible(child: FittedBox(
                              child: CustomDirectionalityWidget(child: Text(
-                               PriceConverterHelper.convertPrice(cart!.featuredPrice),
+                                 (Provider.of<ProfileProvider>(context, listen: false).userInfoModel?.isFeatured ?? false) ? 
+                                 PriceConverterHelper.convertPrice(cart!.featuredPrice) : PriceConverterHelper.convertPrice(cart!.price),
                                style: rubikBold,
                              ))),
                            ),
@@ -157,7 +158,8 @@ class CartProductWidget extends StatelessWidget {
                           Flexible(
                             child: FittedBox(
                               child: CustomDirectionalityWidget(child: Text(
-                                PriceConverterHelper.convertPrice((cart?.featuredPrice ?? 0) * (cart?.quantity ?? 1)),
+                                 (Provider.of<ProfileProvider>(context, listen: false).userInfoModel?.isFeatured ?? false) ?
+                                 PriceConverterHelper.convertPrice((cart?.featuredPrice ?? 0) * (cart?.quantity ?? 1)) : PriceConverterHelper.convertPrice((cart?.price ?? 0) * (cart?.quantity ?? 1)),
                                 style: rubikBold,
                               )),
                             ),

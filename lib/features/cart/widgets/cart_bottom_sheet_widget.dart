@@ -1,5 +1,6 @@
 import 'package:shineart_user/common/models/cart_model.dart';
 import 'package:shineart_user/common/models/product_model.dart';
+import 'package:shineart_user/features/profile/providers/profile_provider.dart';
 import 'package:shineart_user/features/rate_review/providers/rate_review_provider.dart';
 import 'package:shineart_user/helper/cart_helper.dart';
 import 'package:shineart_user/helper/price_converter_helper.dart';
@@ -30,6 +31,7 @@ class CartBottomSheetWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     Provider.of<ProductProvider>(context, listen: false).initDataLoad(product, cart, isUpdate: false);
     Provider.of<RateReviewProvider>(context, listen: false).setProductReviewList = [];
+    final bool isFeaturedUser = Provider.of<ProfileProvider>(context, listen: false).userInfoModel?.isFeatured ?? false;
 
     return Consumer<CartProvider>(
       builder: (context, cartProvider, _) {
@@ -45,7 +47,7 @@ class CartBottomSheetWidget extends StatelessWidget {
 
               CartModel? cartModel = CartHelper.getCartModel(product!, variationIndexList: productProvider.variationIndex);
 
-              double? discountedPrice = PriceConverterHelper.convertWithDiscount((cartModel?.price ?? 0), product?.discount, product?.discountType);
+              double? discountedPrice = isFeaturedUser ? PriceConverterHelper.convertWithDiscount((cartModel?.featuredPrice ?? 0), product?.discount, product?.discountType) : PriceConverterHelper.convertWithDiscount((cartModel?.price ?? 0), product?.discount, product?.discountType);
 
               int? cartIndex = cartProvider.getCartProductIndex(cartModel);
               bool isExistInCart =  cartIndex != null;

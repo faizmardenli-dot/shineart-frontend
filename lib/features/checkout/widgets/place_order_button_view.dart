@@ -71,6 +71,7 @@ class PlaceOrderButtonView extends StatelessWidget {
   Widget build(BuildContext context) {
     final AddressProvider locationProvider = Provider.of<AddressProvider>(context, listen: false);
     final ProfileProvider profileProvider = Provider.of<ProfileProvider>(context, listen: false);
+    
     final AuthProvider authProvider = Provider.of<AuthProvider>(Get.context!, listen: false);
     bool selfPickup = orderType == 'self_pickup';
     final List<Branches> branches = Provider.of<SplashProvider>(context, listen: false).configModel!.branches ?? [];

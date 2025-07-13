@@ -57,6 +57,11 @@ class OrderItemWidget extends StatelessWidget {
                     const SizedBox(width: Dimensions.paddingSizeExtraSmall),
                   ]),
                 ),
+
+                orderList![index].customer != null ? Expanded(child: Text(
+                  '${orderList![index].customer!.fName ?? ''} ${orderList![index].customer!.lName ?? ''}',
+                  style: rubikRegular.copyWith(color: ColorResources.colorGrey),
+                )) : const SizedBox(),
         
                 Expanded(
                   child: Row(children: [
@@ -122,6 +127,12 @@ class OrderItemWidget extends StatelessWidget {
                       const SizedBox(width: Dimensions.paddingSizeExtraSmall),
                     ]),
                     const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        
+                    orderList![index].customer != null ? Text(
+                      '${orderList![index].customer!.fName ?? ''} ${orderList![index].customer!.lName ?? ''}',
+                      style: rubikRegular.copyWith(color: ColorResources.colorGrey),
+                    ) : const SizedBox(),
+                    orderList![index].customer != null ? const SizedBox(height: Dimensions.paddingSizeExtraSmall) : const SizedBox(),
         
                     Text(
                       '${orderList![index].totalQuantity} ${getTranslated( orderList![index].totalQuantity! > 1 ? 'items' : 'item', context)}',

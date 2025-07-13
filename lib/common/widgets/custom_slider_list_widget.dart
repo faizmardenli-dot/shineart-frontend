@@ -1,6 +1,5 @@
 import 'package:shineart_user/features/home/widgets/arrow_icon_button_widget.dart';
 import 'package:shineart_user/helper/responsive_helper.dart';
-import 'package:shineart_user/main.dart';
 import 'package:shineart_user/utill/dimensions.dart';
 import 'package:flutter/material.dart';
 

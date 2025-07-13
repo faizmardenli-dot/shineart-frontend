@@ -46,27 +46,29 @@ class _FeatureCategoryWidgetState extends State<FeatureCategoryWidget> {
 
         Consumer<ProductProvider>(
           builder: (context, f, child) {
-            return CustomSliderListWidget(
-              controller: scrollController,
-              verticalPosition: 125,
-              isShowForwardButton: (widget.featuredCategory?.products?.length ?? 0) > 5,
-              child: SizedBox(
-                height: 320,
-                width: MediaQuery.of(context).size.width,
-                child: ListView.builder(
-                  controller: scrollController,
-                  physics: const ClampingScrollPhysics(),
-                  itemCount: widget.featuredCategory?.products?.length,
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-                  itemBuilder: (ctx, index) => widget.featuredCategory!.products![index].status! ? Container(
-                    margin: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
-                    width: ResponsiveHelper.isDesktop(context) ? 210 : MediaQuery.of(context).size.width * 0.55,
-                    height: 320,
-                    child: ProductCardWidget(
-                      product: widget.featuredCategory!.products![index],
-                    ),
-                  ) : const SizedBox(),
+            return Expanded(
+              child: CustomSliderListWidget(
+                controller: scrollController,
+                verticalPosition: 125,
+                isShowForwardButton: (widget.featuredCategory?.products?.length ?? 0) > 5,
+                child: SizedBox(
+                  height: 320,
+                  width: MediaQuery.of(context).size.width,
+                  child: ListView.builder(
+                    controller: scrollController,
+                    physics: const ClampingScrollPhysics(),
+                    itemCount: widget.featuredCategory?.products?.length,
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
+                    itemBuilder: (ctx, index) => widget.featuredCategory!.products![index].status! ? Container(
+                      margin: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
+                      width: ResponsiveHelper.isDesktop(context) ? 210 : MediaQuery.of(context).size.width * 0.55,
+                      height: 320,
+                      child: ProductCardWidget(
+                        product: widget.featuredCategory!.products![index],
+                      ),
+                    ) : const SizedBox(),
+                  ),
                 ),
               ),
             );
