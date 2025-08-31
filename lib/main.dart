@@ -1,7 +1,11 @@
 // ignore_for_file: empty_catches
-
+// نسيان حط نجمة جنب المربعات المطلوبة واذا مربع فاضي لازم يضوي أحمر
+// بحث بالخريطة بالاضافة لجيوكودينج
+// اضافة خيار ارامكس مع مبلغ ثابت للزبائن الغير مميزة
+// ارامكس نسبة مئوية عالطلب
+// طريقة الدفع للعميل المميز يجب ان تكون مثلا مدفوع
 import 'dart:async';
-import 'dart:io';
+import 'dart:io' as io;
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shineart_user/common/models/notification_body.dart';
@@ -12,6 +16,7 @@ import 'package:shineart_user/features/auth/providers/verification_provider.dart
 import 'package:shineart_user/features/checkout/providers/checkout_provider.dart';
 import 'package:shineart_user/features/order/providers/image_upload_provider.dart';
 import 'package:shineart_user/features/rate_review/providers/rate_review_provider.dart';
+import 'package:shineart_user/features/support/providers/support_provider.dart';
 import 'package:shineart_user/features/track/providers/order_map_provider.dart';
 import 'package:shineart_user/features/wallet/controllers/wallet_controller.dart';
 import 'package:shineart_user/helper/notification_helper.dart';
@@ -50,9 +55,16 @@ import 'package:shineart_user/utill/app_constants.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/foundation.dart' show PlatformDispatcher, kIsWeb;
 import 'package:url_strategy/url_strategy.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
+import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
+import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
+
+
 import 'di_container.dart' as di;
 import 'provider/news_provider.dart';
 import 'package:universal_html/html.dart' as html;
+import 'package:shineart_user/features/about_us/providers/about_us_provider.dart';
+
 
 late AndroidNotificationChannel channel;
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
@@ -61,11 +73,19 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 Future<void> main() async {
   GoRouter.optionURLReflectsImperativeAPIs = true;
   if(ResponsiveHelper.isMobilePhone()) {
-    HttpOverrides.global = MyHttpOverrides();
+    io.HttpOverrides.global = MyHttpOverrides();
   }
   setPathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
 
+  if (!kIsWeb) { // التأكد إنه مو ويب
+    if (io.Platform.isAndroid) {
+      WebViewPlatform.instance = AndroidWebViewPlatform();
+    } else if (io.Platform.isIOS) {
+      WebViewPlatform.instance = WebKitWebViewPlatform();
+    }
+  }
+try{
 
   if(kIsWeb) {
     await Firebase.initializeApp(options: const FirebaseOptions(
@@ -78,19 +98,19 @@ Future<void> main() async {
         measurementId: "G-1QSJTWW6SF"
     ));
 
-    await FacebookAuth.instance.webAndDesktopInitialize(
-      appId: "YOUR_APP_ID",
-      cookie: true,
-      xfbml: true,
-      version: "v13.0",
-    );
+    // await FacebookAuth.instance.webAndDesktopInitialize(
+    //   appId: "YOUR_APP_ID",
+    //   cookie: true,
+    //   xfbml: true,
+    //   version: "v13.0",
+    // );
 
   }else{
     await Firebase.initializeApp();
     await FirebaseMessaging.instance.requestPermission();
-
-
-
+  }
+  }catch(e) {
+    debugPrint(e.toString());
   }
   await di.init();
   try {
@@ -106,6 +126,7 @@ Future<void> main() async {
     }
     await flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(channel);
   }catch(e) {
+    debugPrint(e.toString());
   }
 
   runApp(MultiProvider(
@@ -137,7 +158,9 @@ Future<void> main() async {
       ChangeNotifierProvider(create: (context) => di.sl<FlashSaleProvider>()),
       ChangeNotifierProvider(create: (context) => di.sl<RateReviewProvider>()),
       ChangeNotifierProvider(create: (context) => di.sl<ImageUploadProvider>()),
-      ChangeNotifierProvider(create: (context) => di.sl<WalletProvider>())
+      ChangeNotifierProvider(create: (context) => di.sl<WalletProvider>()),
+      ChangeNotifierProvider(create: (context) => di.sl<AboutUsProvider>()),
+      ChangeNotifierProvider(create: (context) => di.sl<SupportProvider>()),
     ],
     child: const MyApp( isWeb: !kIsWeb),
   ));
@@ -169,7 +192,7 @@ class _MyAppState extends State<MyApp> {
   }
   Future<void> _route() async {
    await Provider.of<SplashProvider>(context, listen: false).initConfig();
-   Provider.of<AuthProvider>(Get.context!, listen: false).updateToken();
+   Provider.of<AuthProvider>(context, listen: false).updateToken();
 
    _onRemoveLoader();
 
@@ -240,10 +263,10 @@ class _MyAppState extends State<MyApp> {
     );
   }
 }
-class MyHttpOverrides extends HttpOverrides {
+class MyHttpOverrides extends io.HttpOverrides {
   @override
-  HttpClient createHttpClient(SecurityContext? context) {
-    return super.createHttpClient(context)..badCertificateCallback = (X509Certificate cert, String host, int port) => true;
+  io.HttpClient createHttpClient(io.SecurityContext? context) {
+    return super.createHttpClient(context)..badCertificateCallback = (io.X509Certificate cert, String host, int port) => true;
   }
 }
 

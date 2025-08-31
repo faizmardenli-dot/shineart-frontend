@@ -1,5 +1,6 @@
 import 'package:shineart_user/common/models/config_model.dart';
 import 'package:shineart_user/features/auth/providers/auth_provider.dart';
+import 'package:shineart_user/features/cart/providers/cart_provider.dart';
 import 'package:shineart_user/features/cart/widgets/button_view_widget.dart';
 import 'package:shineart_user/features/cart/widgets/cart_coupon_widget.dart';
 import 'package:shineart_user/features/cart/widgets/select_delivery_type_widget.dart';
@@ -32,92 +33,115 @@ class CartDetailsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-   final bool isLoggedIn = Provider.of<AuthProvider>(context, listen: false).isLoggedIn();
+    final bool isLoggedIn = Provider.of<AuthProvider>(context, listen: false).isLoggedIn();
 
-   return Selector <SplashProvider, ConfigModel?>(
-     selector: (ctx, splashProvider)=> splashProvider.configModel,
-     builder: (context, configModel, _){
-       return Column( children: [
+    return Selector<SplashProvider, ConfigModel?>(
+        selector: (ctx, splashProvider) => splashProvider.configModel,
+        builder: (context, configModel, _) {
+          return Consumer<CartProvider>(
+              builder: (context, cart, child) {
+                final double currentDeliveryCharge;
+                if (cart.deliveryType == 'aramex') {
+                  currentDeliveryCharge = configModel?.aramexCharge ?? 0.0;
+                } else if (cart.deliveryType == 'self_pickup') {
+                  currentDeliveryCharge = 0.0;
+                } else {
+                  currentDeliveryCharge = deliveryCharge;
+                }
+                final newTotal = (total - deliveryCharge) + currentDeliveryCharge;
 
-         configModel?.selfPickup == 1 ? Container(
-           padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-           decoration: BoxDecoration(
-             color: Theme.of(context).cardColor,
-             borderRadius: BorderRadius.circular(10),
-             boxShadow: [BoxShadow(color:Theme.of(context).shadowColor, blurRadius: 10)],
-           ),
-           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-             Text(getTranslated('delivery_option', context), style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
-             SelectDeliveryTypeWidget(value: 'delivery', title: getTranslated('delivery', context)),
-             SelectDeliveryTypeWidget(value: 'self_pickup', title: getTranslated('self_pickup', context)),
-           ]),
-         ) : const SizedBox(),
 
-         SizedBox(height:  configModel?.selfPickup == 1 ? Dimensions.paddingSizeDefault : 0),
+                return Column(children: [
 
-         Container(
-           padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-           decoration: BoxDecoration(
-             color: Theme.of(context).cardColor,
-             borderRadius: BorderRadius.circular(10),
-             boxShadow: [BoxShadow(color:Theme.of(context).shadowColor, blurRadius: 10)],
-           ),
-           child: Column(
-             children: [
-               if(isLoggedIn) CartCouponWidget(couponTextController: couponController, totalAmount: total),
+                  configModel?.selfPickup == 1 ? Container(
+                    padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).cardColor,
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: [BoxShadow(color:Theme.of(context).shadowColor, blurRadius: 10)],
+                    ),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(getTranslated('delivery_option', context), style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
+                      SelectDeliveryTypeWidget(value: 'delivery', title: getTranslated('delivery', context)),
+                      SelectDeliveryTypeWidget(value: 'aramex', title: getTranslated('aramex', context)),
+                      SelectDeliveryTypeWidget(value: 'self_pickup', title: getTranslated('self_pickup', context)),
+                    ]),
+                  ) : const SizedBox(),
 
-               const SizedBox(height: Dimensions.paddingSizeDefault),
+                  SizedBox(height:  configModel?.selfPickup == 1 ? Dimensions.paddingSizeDefault : 0),
 
-               // Total
-               CartItemWidget(
-                 title: getTranslated('items_price', context),
-                 subTitle: PriceConverterHelper.convertPrice(itemPrice),
-               ),
-               const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).cardColor,
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: [BoxShadow(color:Theme.of(context).shadowColor, blurRadius: 10)],
+                    ),
+                    child: Column(
+                      children: [
+                        if(isLoggedIn) CartCouponWidget(couponTextController: couponController, totalAmount: total),
 
-               CartItemWidget(
-                 title: getTranslated('tax', context),
-                 subTitle: PriceConverterHelper.convertPrice(tax),
-               ),
-               const SizedBox(height: 10),
+                        const SizedBox(height: Dimensions.paddingSizeDefault),
 
-               CartItemWidget(
-                 title: getTranslated('discount', context),
-                 subTitle: '- ${PriceConverterHelper.convertPrice(discount)}',
-               ),
-               const SizedBox(height: 10),
+                        // Total
+                        CartItemWidget(
+                          title: getTranslated('items_price', context),
+                          subTitle: PriceConverterHelper.convertPrice(itemPrice),
+                        ),
+                        const SizedBox(height: 10),
 
-               if(isLoggedIn) ...[
-                 CartItemWidget(
-                   title: getTranslated('coupon_discount', context),
-                   subTitle: '- ${PriceConverterHelper.convertPrice(Provider.of<CouponProvider>(context).discount)}',
-                 ),
-                 const SizedBox(height: 10),
-               ],
+                        CartItemWidget(
+                          title: getTranslated('tax', context),
+                          subTitle: PriceConverterHelper.convertPrice(tax),
+                        ),
+                        const SizedBox(height: 10),
 
-               const Divider(height: 20),
+                        CartItemWidget(
+                          title: getTranslated('discount', context),
+                          subTitle: '- ${PriceConverterHelper.convertPrice(discount)}',
+                        ),
+                        const SizedBox(height: 10),
 
-               CartItemWidget(
-                 title: getTranslated('subtotal' , context),
-                 subTitle: PriceConverterHelper.convertPrice(total),
-                 style: rubikMedium.copyWith(
-                   fontSize: Dimensions.fontSizeExtraLarge,
-                 ),
-               ),
+                        if(isLoggedIn) ...[
+                          CartItemWidget(
+                            title: getTranslated('coupon_discount', context),
+                            subTitle: '- ${PriceConverterHelper.convertPrice(Provider.of<CouponProvider>(context).discount)}',
+                          ),
+                          const SizedBox(height: 10),
+                        ],
 
-               SizedBox(height: ResponsiveHelper.isDesktop(context) ? 10 : 0),
-               if(ResponsiveHelper.isDesktop(context)) ButtonViewWidget(
-                 itemPrice: itemPrice,total: total,
-                 deliveryCharge: deliveryCharge, discount: discount,
-               ),
+                        CartItemWidget(
+                          title: getTranslated('delivery_fee', context),
+                          subTitle: PriceConverterHelper.convertPrice(currentDeliveryCharge),
+                        ),
+                        const SizedBox(height: 10),
 
-             ],
-           ),
-         ),
 
-         const SizedBox( height: Dimensions.paddingSizeDefault),
-       ]);
-     }
-   );
+                        const Divider(height: 20),
+
+                        CartItemWidget(
+                          title: getTranslated('subtotal' , context),
+                          subTitle: PriceConverterHelper.convertPrice(newTotal),
+                          style: rubikMedium.copyWith(
+                            fontSize: Dimensions.fontSizeExtraLarge,
+                          ),
+                        ),
+
+                        SizedBox(height: ResponsiveHelper.isDesktop(context) ? 10 : 0),
+                        if(ResponsiveHelper.isDesktop(context)) ButtonViewWidget(
+                          itemPrice: itemPrice,total: newTotal,
+                          deliveryCharge: currentDeliveryCharge, discount: discount,
+                        ),
+
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox( height: Dimensions.paddingSizeDefault),
+                ]);
+              }
+          );
+        }
+    );
   }
 }

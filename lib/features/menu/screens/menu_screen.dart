@@ -260,7 +260,8 @@ class _MenuScreenState extends State<MenuScreen> {
                           child: Column(children: [
                             PortionWidget(imageIcon: Images.message, title: getTranslated('live_chat', context), route: ()=>  RouteHelper.getChatRoute(context)),
                             PortionWidget(imageIcon: Images.helpSupport, title: getTranslated('help_and_support', context), route:() =>  RouteHelper.getSupportRoute(context)),
-                            PortionWidget(imageIcon: Images.aboutUs, title: getTranslated('about_us', context), route: ()=>  RouteHelper.getAboutUsRoute(context)),
+
+                            PortionWidget(imageIcon: Images.aboutUs, title: getTranslated('about_us', context), route: ()=>  RouteHelper.getAboutUsRouteV3(context)),
                             PortionWidget(imageIcon: Images.termsAndCondition, title: getTranslated('terms_and_condition', context), route: ()=>  RouteHelper.getTermsRoute(context)),
                             PortionWidget(imageIcon: Images.privacyPolicy, title: getTranslated('privacy_policy', context), route: ()=>  RouteHelper.getPolicyRoute(context)),
 

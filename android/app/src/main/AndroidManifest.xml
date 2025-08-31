@@ -34,7 +34,7 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:icon="@mipmap/ic_launcher">
         <meta-data android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyC4fB43H_jN2_DpxfDmAuxiEYm6_9HSd-I"/>
+            android:value="AIzaSyAniPgcWLKyU5cgP2yUIu-5b3EiJa5Q4_I"/>
         <meta-data
             android:name="com.facebook.sdk.ApplicationId"
             android:value="@string/facebook_app_id" />

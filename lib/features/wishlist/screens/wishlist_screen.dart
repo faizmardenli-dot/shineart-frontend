@@ -29,7 +29,7 @@ class _WishListScreenState extends State<WishListScreen> {
     final height = MediaQuery.of(context).size.height;
     final bool isLoggedIn = Provider.of<AuthProvider>(context, listen: false).isLoggedIn();
     return Scaffold(
-      appBar:(ResponsiveHelper.isDesktop(context)? const PreferredSize(preferredSize: Size.fromHeight(90), child: WebAppBarWidget()) : CustomAppBarWidget(title: getTranslated('favourite_list', context), isBackButtonExist: !ResponsiveHelper.isMobile(context))) as PreferredSizeWidget?,
+      appBar:(ResponsiveHelper.isDesktop(context)? const PreferredSize(preferredSize: Size.fromHeight(130), child: WebAppBarWidget()) : CustomAppBarWidget(title: getTranslated('favourite_list', context), isBackButtonExist: !ResponsiveHelper.isMobile(context))) as PreferredSizeWidget?,
       body: isLoggedIn ? Consumer<WishListProvider>(
         builder: (context, wishlistProvider, child) {
           return wishlistProvider.isLoading ? const WishLIstShimmerWidget() : !wishlistProvider.isLoading && wishlistProvider.wishIdList.isEmpty ?  NoDataScreen(

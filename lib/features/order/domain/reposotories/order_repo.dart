@@ -115,5 +115,14 @@ class OrderRepo {
     }
   }
 
+  Future<ApiResponseModel> trackAramexShipment(String orderID) async {
+    try {
+      final response = await dioClient!.post(AppConstants.aramexTrackUri, data: {"order_id": orderID});
+      return ApiResponseModel.withSuccess(response);
+    } catch (e) {
+      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
+
 
 }

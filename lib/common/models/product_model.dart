@@ -127,9 +127,52 @@ class Product {
   int? get totalStock => _totalStock;
   List<Rating>? get rating => _rating;
 
-  Product copyWith(int count){
-    _wishlistCount = count;
-    return this;
+  Product copyWith({
+    int? id,
+    String? name,
+    String? description,
+    List<String>? image,
+    double? price,
+    double? featuredPrice,
+    List<Variation>? variations,
+    double? tax,
+    bool? status,
+    String? createdAt,
+    String? updatedAt,
+    List<String>? attributes,
+    List<CategoryId>? categoryIds,
+    List<ChoiceOption>? choiceOptions,
+    double? discount,
+    String? discountType,
+    String? taxType,
+    int? wishlistCount,
+    String? unit,
+    int? totalStock,
+    List<Rating>? rating,
+  }) {
+    return Product(
+      id: id ?? _id,
+      name: name ?? _name,
+      description: description ?? _description,
+      image: image ?? _image,
+      price: price ?? _price,
+      featuredPrice: featuredPrice ?? _featuredPrice,
+      variations: variations ?? _variations,
+      tax: tax ?? _tax,
+      status: status ?? _status,
+      createdAt: createdAt ?? _createdAt,
+      updatedAt: updatedAt ?? _updatedAt,
+      attributes: attributes ?? _attributes,
+      categoryIds: categoryIds ?? _categoryIds,
+      choiceOptions: choiceOptions ?? _choiceOptions,
+      discount: discount ?? _discount,
+      discountType: discountType ?? _discountType,
+      taxType: taxType ?? _taxType,
+      wishlistCount: wishlistCount ?? _wishlistCount,
+      unit: unit ?? _unit,
+      totalStock: totalStock ?? _totalStock,
+      rating: rating ?? _rating,
+    );
   }
 
   Product.fromJson(Map<String, dynamic> json) {

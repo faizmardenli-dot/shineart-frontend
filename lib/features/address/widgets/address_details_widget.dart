@@ -29,6 +29,10 @@ class AddressDetailsWidget extends StatelessWidget {
   final FocusNode stateNode;
   final FocusNode houseNode;
   final FocusNode florNode;
+  final TextEditingController cityController;
+  final FocusNode cityNode;
+  final TextEditingController postCodeController;
+  final FocusNode postCodeNode;
 
   const AddressDetailsWidget({
     super.key,
@@ -46,6 +50,10 @@ class AddressDetailsWidget extends StatelessWidget {
     required this.houseNode,
     required this.florNumberController,
     required this.florNode,
+    required this.cityController,
+    required this.cityNode,
+    required this.postCodeController,
+    required this.postCodeNode,
   });
 
   @override
@@ -66,6 +74,44 @@ class AddressDetailsWidget extends StatelessWidget {
               style:
               rubikRegular.copyWith(color: ColorResources.getGreyBunkerColor(context), fontSize: Dimensions.fontSizeLarge),
             ),
+          ),
+
+
+          const SizedBox(height: Dimensions.paddingSizeLarge),
+
+          Text(
+            getTranslated('city', context),
+            style: rubikRegular.copyWith(color: Theme.of(context).hintColor.withValues(alpha: 0.6)),
+          ),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+
+          CustomTextFieldWidget(
+            hintText: getTranslated('enter_city', context),
+            isShowBorder: true,
+            inputType: TextInputType.text,
+            inputAction: TextInputAction.next,
+            focusNode: cityNode,
+            nextFocus: postCodeNode,
+            controller: cityController,
+            maxLength: 50,
+          ),
+          const SizedBox(height: Dimensions.paddingSizeLarge),
+
+          Text(
+            getTranslated('post_code', context),
+            style: rubikRegular.copyWith(color: Theme.of(context).hintColor.withValues(alpha: 0.6)),
+          ),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+
+          CustomTextFieldWidget(
+            hintText: getTranslated('enter_post_code', context),
+            isShowBorder: true,
+            inputType: TextInputType.text,
+            inputAction: TextInputAction.next,
+            focusNode: postCodeNode,
+            nextFocus: nameNode,
+            controller: postCodeController,
+            maxLength: 50,
           ),
           // for Address Field
           Text(
@@ -130,20 +176,20 @@ class AddressDetailsWidget extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(width: Dimensions.paddingSizeLarge),
+            // const SizedBox(width: Dimensions.paddingSizeLarge),
 
-            Expanded(
-              child: CustomTextFieldWidget(
-                hintText: getTranslated('ex_2b', context),
-                isShowBorder: true,
-                inputType: TextInputType.streetAddress,
-                inputAction: TextInputAction.next,
-                focusNode: florNode,
-                nextFocus: nameNode,
-                controller: florNumberController,
-                maxLength: 10,
-              ),
-            ),
+            // Expanded(
+            //   child: CustomTextFieldWidget(
+            //     hintText: getTranslated('ex_2b', context),
+            //     isShowBorder: true,
+            //     inputType: TextInputType.streetAddress,
+            //     inputAction: TextInputAction.next,
+            //     focusNode: florNode,
+            //     nextFocus: nameNode,
+            //     controller: florNumberController,
+            //     maxLength: 10,
+            //   ),
+            // ),
 
           ],),
           const SizedBox(height: Dimensions.paddingSizeLarge),
@@ -184,6 +230,9 @@ class AddressDetailsWidget extends StatelessWidget {
               addressProvider.setCountryCode(value.dialCode ?? '', isUpdate: true);
             },
             onChanged: (String text) => AuthHelper.identifyEmailOrNumber(text, context),
+            textAlign: TextAlign.left,
+            textDirection: TextDirection.ltr,
+          
           ),
           const SizedBox(height: Dimensions.paddingSizeLarge),
 
@@ -195,10 +244,11 @@ class AddressDetailsWidget extends StatelessWidget {
               contactPersonNumberController: contactPersonNumberController,
               contactPersonNameController: contactPersonNameController,
               address: address,
+              cityController: cityController,
               location: locationTextController.text,
               streetNumberController: streetNumberController,
               houseNumberController: houseNumberController,
-              floorNumberController: florNumberController,
+              postCodeController: postCodeController,
               countryCode: addressProvider.countryCode ?? '',
             ),
           )

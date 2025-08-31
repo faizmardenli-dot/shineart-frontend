@@ -27,6 +27,9 @@ class LocationProvider with ChangeNotifier {
   bool _changeAddress = true;
   String? _pickedAddressLatitude;
   String? _pickedAddressLongitude;
+  String? _pickCity;
+  String? _pickStreet;
+  String? _pickPostCode;
 
 
   bool get isLoading => _isLoading;
@@ -37,6 +40,9 @@ class LocationProvider with ChangeNotifier {
   List<AddressModel>? _addressList;
   String? get pickedAddressLatitude => _pickedAddressLatitude;
   String? get pickedAddressLongitude => _pickedAddressLongitude;
+  String? get pickCity => _pickCity;
+  String? get pickStreet => _pickStreet;
+  String? get pickPostCode => _pickPostCode;
 
 
   set setAddress(String? addressValue)=> _address = addressValue;
@@ -87,10 +93,28 @@ class LocationProvider with ChangeNotifier {
 
   Future<String> getAddressFromGeocode(LatLng latLng) async {
     String? address;
+    _pickCity = null;
+    _pickStreet = null;
+    _pickPostCode = null;
 
     ApiResponseModel? response = await locationRepo.getAddressFromGeocode(latLng);
     if(response.response?.statusCode == 200 && response.response?.data['status'] == 'OK') {
       address = response.response?.data['results'][0]['formatted_address'].toString();
+      final addressComponents = response.response?.data['results'][0]['address_components'] as List<dynamic>?;
+      if(addressComponents != null) {
+        for(var component in addressComponents) {
+          final types = component['types'] as List<dynamic>;
+          if(types.contains('locality')) {
+            _pickCity = component['long_name'];
+          }
+          if(types.contains('route')) {
+            _pickStreet = component['long_name'];
+          }
+          if(types.contains('postal_code')) {
+            _pickPostCode = component['long_name'];
+          }
+        }
+      }
 
     }else {
       ApiCheckerHelper.checkApi(response);
@@ -99,7 +123,7 @@ class LocationProvider with ChangeNotifier {
     return address ?? getTranslated('unknown_location_found', Get.context!);
   }
 
-  void updatePosition(CameraPosition? cameraPosition, bool fromAddress, String? address, bool forceNotify) async {
+  Future<void> updatePosition(CameraPosition? cameraPosition, bool fromAddress, String? address, bool forceNotify) async {
     if(_willUpdatePosition || forceNotify) {
       _isLoading = true;
       notifyListeners();

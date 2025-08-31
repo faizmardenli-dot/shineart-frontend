@@ -134,15 +134,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       body: isRoute ? Consumer<CheckoutProvider>(
         builder: (context, checkoutProvider, child) {
 
-          double deliveryCharge = CheckOutHelper.getDeliveryCharge(
-              orderAmount: widget.amount ?? 0.0,
-              distance: checkoutProvider.distance,
-              discount: widget.discount ?? 0.0,
-              freeDeliveryType:  checkoutProvider.getCheckOutData?.freeDeliveryType,
-              configModel: configModel,
-              context: context,
-              isSelfPickUp: widget.orderType == 'self_pickup'
-          );
+          double deliveryCharge = 0;
           orderProvider.setDeliveryCharge(deliveryCharge, notify: false);
 
           return Consumer<AddressProvider>(builder: (context, address, child) {

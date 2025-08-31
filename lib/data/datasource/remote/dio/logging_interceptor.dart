@@ -39,6 +39,8 @@ class LoggingInterceptor extends InterceptorsWrapper {
   @override
   Future onError(DioException err, ErrorInterceptorHandler handler) async {
     debugPrint("ERROR[${err.response?.statusCode}] => PATH: ${err.requestOptions.path}");
+    debugPrint("Error: ${err.error}");
+    debugPrint("Message: ${err.message}");
     return super.onError(err, handler);
   }
 }

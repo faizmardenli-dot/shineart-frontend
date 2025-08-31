@@ -23,10 +23,13 @@ class AddressDetailsWebWidget extends StatelessWidget {
   final TextEditingController locationTextController;
   final TextEditingController streetNumberController;
   final TextEditingController houseNumberController;
-  final TextEditingController florNumberController;
+  final TextEditingController postCodeController;
   final FocusNode stateNode;
   final FocusNode houseNode;
   final FocusNode florNode;
+  final TextEditingController cityController;
+  final FocusNode cityNode;
+  final FocusNode postCodeNode;
 
   const AddressDetailsWebWidget({
     super.key,
@@ -42,8 +45,11 @@ class AddressDetailsWebWidget extends StatelessWidget {
     required this.houseNumberController,
     required this.stateNode,
     required this.houseNode,
-    required this.florNumberController,
+    required this.postCodeController,
     required this.florNode,
+    required this.cityController,
+    required this.cityNode,
+    required this.postCodeNode,
   });
 
 
@@ -72,11 +78,29 @@ class AddressDetailsWebWidget extends StatelessWidget {
                 focusNode: nameNode,
                 nextFocus: numberNode,
                 inputAction: TextInputAction.next,
+              )),
+              const SizedBox(width: Dimensions.paddingSizeLarge),
+
+              Expanded(child: CustomTextFieldWidget(
+                title: getTranslated('city', context),
+                isRequired: true,
+                hintText: getTranslated('enter_city', context),
+                isShowBorder: true,
+                inputType: TextInputType.text,
+                inputAction: TextInputAction.next,
+                focusNode: cityNode,
+                nextFocus: nameNode,
+                controller: cityController,
+                maxLength: 50,
                 capitalization: TextCapitalization.words,
               )),
+
               const SizedBox(width: Dimensions.paddingSizeDefault),
 
               // for Contact Person Number
+
+            ]),
+            Row(children: [
               Expanded(child: CustomTextFieldWidget(
                 countryDialCode: addressProvider.countryCode,
                 onCountryChanged: (CountryCode value) => addressProvider.setCountryCode(value.dialCode ?? '', isUpdate: true) ,
@@ -89,10 +113,8 @@ class AddressDetailsWebWidget extends StatelessWidget {
                 focusNode: numberNode,
                 controller: contactPersonNumberController,
               )),
-              const SizedBox(height: Dimensions.paddingSizeLarge),
-
-            ]),
             const SizedBox(height: Dimensions.paddingSizeDefault),
+            ],),
 
             Text(getTranslated('label_as', context),
               style: rubikRegular.copyWith(
@@ -145,14 +167,16 @@ class AddressDetailsWebWidget extends StatelessWidget {
             ),
             const SizedBox(height: Dimensions.paddingSizeDefault),
 
-            Text(getTranslated('address_line_01', context),
-              style: rubikMedium.copyWith(color: Theme.of(context).hintColor),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
+            // Text(getTranslated('address_line_01', context),
+            //   style: rubikMedium.copyWith(color: Theme.of(context).hintColor),
+            // ),
+            // const SizedBox(height: Dimensions.paddingSizeSmall),
 
             CustomTextFieldWidget(
               onChanged: (String? value) => locationProvider.setAddress = value,
               hintText: getTranslated('address_line_02', context),
+              isRequired: true,
+              title: getTranslated('address_line_01', context),
               isShowBorder: true,
               inputType: TextInputType.streetAddress,
               inputAction: TextInputAction.next,
@@ -163,7 +187,7 @@ class AddressDetailsWebWidget extends StatelessWidget {
             const SizedBox(height: Dimensions.paddingSizeLarge),
 
             CustomTextFieldWidget(
-              title: '${getTranslated('street', context)} ${getTranslated('number', context)}',
+              title: getTranslated('ex_10_th', context),
               hintText: getTranslated('ex_10_th', context),
               isShowBorder: true,
               inputType: TextInputType.streetAddress,
@@ -193,14 +217,14 @@ class AddressDetailsWebWidget extends StatelessWidget {
               const SizedBox(width: Dimensions.paddingSizeLarge),
 
               Expanded(child: CustomTextFieldWidget(
-                title: getTranslated('floor', context),
-                hintText: getTranslated('ex_2b', context),
+                title: getTranslated('post_code', context),
+                hintText: getTranslated('enter_post_code', context),
                 isShowBorder: true,
                 inputType: TextInputType.streetAddress,
                 inputAction: TextInputAction.next,
-                focusNode: florNode,
+                focusNode: postCodeNode,
                 nextFocus: nameNode,
-                controller: florNumberController,
+                controller: postCodeController,
                 maxLength: 10,
               )),
 

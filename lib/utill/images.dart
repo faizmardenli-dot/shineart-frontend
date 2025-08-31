@@ -38,7 +38,7 @@ class Images {
     return Provider.of<ThemeProvider>(context).darkTheme ? placeholderDark : placeholderLight;
   }
   static const String logo = 'assets/image/logo.jpg';
-  static const String login = 'assets/icon/login.jpg';
+  static const String login = 'assets/icon/login.png';
   // static const String helpSupport = 'assets/icon/help_support.png';
   // static const String privacyPolicy = 'assets/icon/privacy_policy.png';
   // static const String termsAndCondition = 'assets/icon/terms_and_condition.png';

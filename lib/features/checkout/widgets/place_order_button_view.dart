@@ -25,6 +25,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:universal_html/html.dart' as html;
 import 'dart:convert'as convert;
+import '../../payment/moyasar/models/moyasar_payment_model.dart';
+import '../../payment/moyasar/moyasar_payment_screen.dart';
 
 
 class PlaceOrderButtonView extends StatelessWidget {
@@ -139,6 +141,9 @@ class PlaceOrderButtonView extends StatelessWidget {
                         debugPrint('------------(PLACE ORDER MODEL)-------------${placeOrderBody.toJson().toString()}');
 
                         orderProvider.placeOrder(context, placeOrderBody, _callback);
+                      }else if(placeOrderBody.paymentMethod == 'moyasar'){
+                        // Handle Moyasar payment
+                        _handleMoyasarPayment(context, placeOrderBody, orderProvider);
                       }else{
                         String? hostname = html.window.location.hostname;
                         String protocol = html.window.location.protocol;
@@ -184,10 +189,9 @@ class PlaceOrderButtonView extends StatelessWidget {
     if(isSuccess) {
       Provider.of<CartProvider>(Get.context!, listen: false).clearCartList();
 
-      if(checkoutProvider.selectedPaymentMethod?.getWay == 'cash_on_delivery' || checkoutProvider.selectedPaymentMethod?.getWay == 'wallet') {
-        // if(ResponsiveHelper.isWeb()) {
-        //   Navigator.pop(Get.context!);
-        // }
+      if(checkoutProvider.selectedPaymentMethod?.getWay == 'cash_on_delivery' || 
+         checkoutProvider.selectedPaymentMethod?.getWay == 'wallet' ||
+         checkoutProvider.selectedPaymentMethod?.getWay == 'moyasar') {
         RouteHelper.getOrderSuccessScreen(context, orderID, "success", action: RouteAction.push);
       }
 
@@ -195,6 +199,59 @@ class PlaceOrderButtonView extends StatelessWidget {
       showCustomSnackBar(message, Get.context!, isError: true);
 
     }
+  }
+
+  void _handleMoyasarPayment(BuildContext context, PlaceOrderModel placeOrderBody, OrderProvider orderProvider) {
+    final ProfileProvider profileProvider = Provider.of<ProfileProvider>(context, listen: false);
+    final AddressProvider locationProvider = Provider.of<AddressProvider>(context, listen: false);
+    
+    // Create order data for Moyasar
+    final orderData = MoyasarOrderData(
+      orderId: DateTime.now().millisecondsSinceEpoch.toString(),
+      totalAmount: placeOrderBody.orderAmount ?? 0.0,
+      customerName: profileProvider.userInfoModel?.fName ?? 'Customer',
+      customerEmail: profileProvider.userInfoModel?.email ?? '',
+      customerPhone: profileProvider.userInfoModel?.phone ?? '',
+      items: cartList.map((cart) => MoyasarOrderItem(
+        name: cart?.product?.name ?? '',
+        quantity: cart?.quantity ?? 1,
+        price: cart?.discountedPrice ?? 0.0,
+      )).toList(),
+      deliveryAddress: placeOrderBody.orderType != 'self_pickup' && 
+                     locationProvider.addressList != null &&
+                     locationProvider.addressList!.isNotEmpty
+          ? locationProvider.addressList![Provider.of<CheckoutProvider>(context, listen: false).orderAddressIndex].address ?? ''
+          : '',
+    );
+
+    // Navigate to Moyasar payment screen
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => MoyasarPaymentScreen(
+          orderData: orderData,
+          onPaymentComplete: (response) {
+            if (response.status == 'success') {
+              // Update place order body with payment info
+              final updatedPlaceOrderBody = placeOrderBody.copyWith(
+                paymentMethod: placeOrderBody.paymentMethod,
+                transactionReference: response.id,
+              );
+              
+              // Place order after successful payment
+              orderProvider.placeOrder(context, updatedPlaceOrderBody, _callback);
+            } else {
+              // Handle payment failure
+              showCustomSnackBar(
+                response.errorMessage ?? getTranslated('payment_failed', context)!,
+                context,
+                isError: true,
+              );
+            }
+          },
+        ),
+      ),
+    );
   }
 
 }

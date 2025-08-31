@@ -38,7 +38,7 @@ class FooterWebWidget extends StatelessWidget {
       QuickLinkModel(title: getTranslated('contact_us', context), route: ()=> RouteHelper.getSupportRoute(context)),
       QuickLinkModel(title: getTranslated('privacy_policy', context), route: ()=> RouteHelper.getPolicyRoute(context)),
       QuickLinkModel(title: getTranslated('terms_and_condition', context), route: ()=> RouteHelper.getTermsRoute(context)),
-      QuickLinkModel(title: getTranslated('about_us', context), route: ()=> RouteHelper.getAboutUsRoute(context)),
+      QuickLinkModel(title: getTranslated('about_us', context), route: ()=> RouteHelper.getAboutUsRouteV3(context)),
 
     ];
 
@@ -220,6 +220,46 @@ class FooterWebWidget extends StatelessWidget {
                               ),
                             )),
                           )).toList()),
+
+                        ],)),
+                        Expanded(flex: 2,child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: Dimensions.paddingSizeLarge),
+                          Text(getTranslated('follow_us', context).toUpperCase(), style: rubikMedium.copyWith(
+                            fontSize: Dimensions.fontSizeLarge,
+                          )),
+                          const SizedBox(height: Dimensions.paddingSizeDefault),
+                          if(splashProvider.configModel!.socialMedia?.facebook != null)
+                          InkWell(
+                            onTap: () => _launchURL(splashProvider.configModel!.socialMedia!.facebook!),
+                            child: Row(children: [
+                              Image.asset(Images.facebook, height: 30, width: 30),
+                              const SizedBox(width: Dimensions.paddingSizeSmall),
+                              Text("Facebook", style: rubikSemiBold.copyWith(fontSize: Dimensions.fontSizeSmall)),
+                            ],),
+                          ),
+                          const SizedBox(height: Dimensions.paddingSizeSmall),
+                           if(splashProvider.configModel!.socialMedia?.instagram != null)
+                          InkWell(
+                            onTap: () => _launchURL(splashProvider.configModel!.socialMedia!.instagram!),
+                            child: Row(children: [
+                              Image.asset(Images.instagram, height: 30, width: 30),
+                              const SizedBox(width: Dimensions.paddingSizeSmall),
+                              Text("Instagram", style: rubikSemiBold.copyWith(fontSize: Dimensions.fontSizeSmall)),
+                            ],),
+                          ),
+                          const SizedBox(height: Dimensions.paddingSizeSmall),
+                           if(splashProvider.configModel!.socialMedia?.linkedin != null)
+                          InkWell(
+                            onTap: () => _launchURL(splashProvider.configModel!.socialMedia!.linkedin!),
+                            child: Row(children: [
+                              Image.asset(Images.linkedin, height: 30, width: 30),
+                              const SizedBox(width: Dimensions.paddingSizeSmall),
+                              Text("LinkedIn", style: rubikSemiBold.copyWith(fontSize: Dimensions.fontSizeSmall)),
+                            ],),
+                          ),
+
 
                         ],)),
                     ],

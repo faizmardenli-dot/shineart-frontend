@@ -32,7 +32,7 @@ class MenuWebWidget extends StatelessWidget {
     final List<MenuModel> menuList = [
       if(!isGuestMode && splashProvider.configModel?.customerSetupWalletEarning?.status == 1)
       MenuModel(icon: Images.walletIcon, title: getTranslated('wallet_amount', context), route: ()=>  RouteHelper.getWalletRoute(context)),
-      MenuModel(icon: Images.couponMenuIcon, title: getTranslated('my_order', context), route: ()=>  RouteHelper.getOrderListScreen(context)),
+      MenuModel(icon: Images.couponMenuIcon, title: getTranslated('my_orders', context), route: ()=>  RouteHelper.getOrderListScreen(context)),
       MenuModel(icon: Images.trackOrder, title: getTranslated('track_order', context), route: ()=>  RouteHelper.getOrderSearchScreen(context)),
       MenuModel(icon: Images.profileMenuIcon, title: getTranslated('profile', context), route: ()=>  RouteHelper.getProfileRoute(context)),
       MenuModel(icon: Images.address, title: getTranslated('address', context), route: ()=>  RouteHelper.getAddressRoute(context)),
@@ -42,21 +42,16 @@ class MenuWebWidget extends StatelessWidget {
       MenuModel(icon: Images.helpSupport, title: getTranslated('help_and_support', context), route: ()=>  RouteHelper.getSupportRoute(context)),
       MenuModel(icon: Images.privacyPolicy, title: getTranslated('privacy_policy', context), route: ()=>  RouteHelper.getPolicyRoute(context)),
       MenuModel(icon: Images.termsAndCondition, title: getTranslated('terms_and_condition', context), route: ()=> RouteHelper.getTermsRoute(context)),
-
       if(splashProvider.policyModel?.refundPage?.status ?? false)
         MenuModel(icon: Images.refundPolicy, title: getTranslated('refund_policy', context), route: ()=>  RouteHelper.getRefundPolicyRoute(context)),
-
       if(splashProvider.policyModel?.returnPage?.status ?? false)
         MenuModel(icon: Images.refundPolicy, title: getTranslated('return_policy', context), route: ()=>  RouteHelper.getReturnPolicyRoute(context)),
-
       if(splashProvider.policyModel?.cancellationPage?.status ?? false)
         MenuModel(icon: Images.cancellationPolicy, title: getTranslated('cancellation_policy', context), route: ()=>  RouteHelper.getCancellationPolicyRoute(context)),
-
-      MenuModel(icon: Images.aboutUs, title: getTranslated('about_us', context), route: ()=>  RouteHelper.getAboutUsRoute(context)),
-
-
+      // MenuModel(icon: Images.aboutUs, title: getTranslated('about_us', context), route: ()=>  RouteHelper.getAboutUsRoute(context)),
+      MenuModel(icon: Images.aboutUs, title: getTranslated('about_us', context), route: ()=>  RouteHelper.getAboutUsRouteV3(context)),
+      
       MenuModel(icon: Images.login, title: getTranslated(isLoggedIn! ? 'logout' : 'login', context), route: (isLoggedIn ?? false) ? (){
-
         ResponsiveHelper.showDialogOrBottomSheet(context, Selector<AuthProvider, bool>(
           selector: (context, authProvider) => authProvider.isLoading,
           builder: (context, isLoading, child) {

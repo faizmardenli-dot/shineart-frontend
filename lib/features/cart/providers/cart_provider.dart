@@ -10,9 +10,11 @@ class CartProvider extends ChangeNotifier {
 
   List<CartModel?> _cartList = [];
   double _amount = 0.0;
+  String _deliveryType = 'delivery';
 
   List<CartModel?> get cartList => _cartList;
   double get amount => _amount;
+  String get deliveryType => _deliveryType;
 
   int _productSelect = 0;
   int get productSelect => _productSelect;
@@ -105,4 +107,8 @@ class CartProvider extends ChangeNotifier {
     return null;
   }
 
+  void setDeliveryType(String type) {
+    _deliveryType = type;
+    notifyListeners();
+  }
 }

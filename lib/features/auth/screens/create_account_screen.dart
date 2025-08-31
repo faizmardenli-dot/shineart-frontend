@@ -96,7 +96,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
 
     return Scaffold(
       backgroundColor: ResponsiveHelper.isDesktop(context) ? null : Theme.of(context).cardColor,
-      appBar: ResponsiveHelper.isDesktop(context)? const PreferredSize(preferredSize: Size.fromHeight(90), child: WebAppBarWidget()) : null,
+      appBar: ResponsiveHelper.isDesktop(context)? const PreferredSize(preferredSize: Size.fromHeight(130), child: WebAppBarWidget()) : null,
       body: Consumer<AuthProvider>(
         builder: (context, authProvider, child) => SafeArea(
           child: NestedScrollView(
@@ -120,13 +120,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
 
 
 
-                      Image.asset(Images.logo, width: 40, height: 40),
-                      const SizedBox(width: 10),
-
-                      Text(getTranslated('signup', context),
-                        style: rubikBold.copyWith(color: Theme.of(context).primaryColor),
-                        maxLines: 1, overflow: TextOverflow.ellipsis,
-                      ),
+                  
 
                     ]),
                   ),
@@ -461,4 +455,3 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     );
   }
 }
-

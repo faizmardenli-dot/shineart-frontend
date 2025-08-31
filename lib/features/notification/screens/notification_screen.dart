@@ -50,7 +50,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
         }
       },
       child: Scaffold(
-        appBar: (ResponsiveHelper.isDesktop(context) ? const PreferredSize(preferredSize: Size.fromHeight(90), child: WebAppBarWidget()) : CustomAppBarWidget(title: getTranslated('notification', context),
+        appBar: (ResponsiveHelper.isDesktop(context) ? const PreferredSize(preferredSize: Size.fromHeight(130), child: WebAppBarWidget()) : CustomAppBarWidget(title: getTranslated('notification', context),
           onBackPressed: (){
             if(!Navigator.canPop(context)){
               RouteHelper.getMainRoute(context, action: RouteAction.pushNamedAndRemoveUntil);

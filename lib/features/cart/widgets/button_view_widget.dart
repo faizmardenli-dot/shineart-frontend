@@ -40,7 +40,7 @@ class ButtonViewWidget extends StatelessWidget {
           RouteHelper.getCheckoutRoute(
             context,
             amount: total,
-            deliveryCharge: deliveryCharge,
+            deliveryCharge: (checkoutProvider.orderType == 'delivery' ? Provider.of<SplashProvider>(context, listen: false).configModel!.deliveryCharge : deliveryCharge) ?? 0.0,
             type: checkoutProvider.orderType,
             discount: discount,
             code: couponProvider.coupon?.code,

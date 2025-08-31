@@ -2,21 +2,28 @@ class AddressModel {
   int? id;
   String? addressType;
   String? contactPersonNumber;
+  
   String? address;
+  String? countryCode;
+  String? line1;
+  String? line2;
   String? latitude;
   String? longitude;
   String? createdAt;
   String? updatedAt;
   int? userId;
   String? method;
+  String? cellPhone;
   String? contactPersonName;
   String? streetNumber;
-  String? floorNumber;
+  String? postCode;
   String? houseNumber;
+  String? city;
 
   AddressModel({this.id,
     this.addressType,
     this.contactPersonNumber,
+    this.cellPhone,
     this.address,
     this.latitude,
     this.longitude,
@@ -26,15 +33,19 @@ class AddressModel {
     this.method,
     this.contactPersonName,
     this.houseNumber,
-    this.floorNumber,
+    this.postCode,
     this.streetNumber,
+    this.city,
   });
 
   AddressModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     addressType = json['address_type'];
     contactPersonNumber = json['contact_person_number'];
+    cellPhone = contactPersonNumber;
     address = json['address'];
+    line1 = json['line1'];
+    line2 = json['line2'];
     latitude = json['latitude'];
     longitude = json['longitude'];
     createdAt = json['created_at'];
@@ -43,8 +54,9 @@ class AddressModel {
     method = json['_method'];
     contactPersonName = json['contact_person_name'];
     streetNumber = json['road'];
-    floorNumber = json['floor'];
+    postCode = json['postal_code'];
     houseNumber = json['house'];
+    city = json['city'];
   }
 
   Map<String, dynamic> toJson() {
@@ -52,7 +64,10 @@ class AddressModel {
     data['id'] = id;
     data['address_type'] = addressType;
     data['contact_person_number'] = contactPersonNumber;
+    data['cell_phone'] = contactPersonNumber;
     data['address'] = address;
+    data['line1'] = address;
+    data['line2'] = streetNumber;
     data['latitude'] = latitude;
     data['longitude'] = longitude;
     data['created_at'] = createdAt;
@@ -60,9 +75,11 @@ class AddressModel {
     data['user_id'] = userId;
     data['_method'] = method;
     data['contact_person_name'] = contactPersonName;
-    data['road'] = streetNumber;
-    data['floor'] = floorNumber;
+    data['road'] = address;
+    data['country_code'] = 'SA';
+    data['postal_code'] = postCode;
     data['house'] = houseNumber;
+    data['city'] = city;
     return data;
   }
 }

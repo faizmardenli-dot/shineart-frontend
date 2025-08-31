@@ -21,6 +21,8 @@ import 'package:shineart_user/features/rate_review/providers/rate_review_provide
 import 'package:shineart_user/features/search/domain/reposotories/search_repo.dart';
 import 'package:shineart_user/features/profile/domain/reposotories/profile_repo.dart';
 import 'package:shineart_user/features/splash/domain/reposotories/splash_repo.dart';
+import 'package:shineart_user/features/support/providers/support_provider.dart';
+import 'package:shineart_user/features/support/repositories/support_repository.dart';
 import 'package:shineart_user/features/track/providers/order_map_provider.dart';
 import 'package:shineart_user/features/wallet/controllers/wallet_controller.dart';
 import 'package:shineart_user/features/wallet/domain/repositories/wallet_repository.dart';
@@ -52,6 +54,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'common/reposotories/data_sync_repo.dart';
 import 'data/datasource/remote/dio/dio_client.dart';
 import 'data/datasource/remote/dio/logging_interceptor.dart';
+import 'package:shineart_user/features/about_us/providers/about_us_provider.dart';
+import 'package:shineart_user/features/about_us/repos/about_us_repo.dart';
 
 final sl = GetIt.instance;
 final database = AppDatabase();
@@ -80,6 +84,8 @@ Future<void> init() async {
   sl.registerLazySingleton(() => WishListRepo(dioClient: sl(), sharedPreferences: sl()));
   sl.registerLazySingleton(() => NewsLetterRepo(dioClient: sl()));
   sl.registerLazySingleton(() => WalletRepository(dioClient: sl()));
+  sl.registerLazySingleton(() => AboutUsRepo(dioClient: sl()));
+  sl.registerLazySingleton(() => SupportRepository(dioClient: sl()));
 
   // Provider
   sl.registerFactory(() => ThemeProvider(sharedPreferences: sl()));
@@ -110,6 +116,8 @@ Future<void> init() async {
   sl.registerFactory(() => RateReviewProvider(productRepo: sl()));
   sl.registerFactory(() => WalletProvider(walletRepository: sl()));
   sl.registerFactory(() => ImageUploadProvider(dioClient: sl())); // Register ImageUploadProvider
+  sl.registerFactory(() => AboutUsProvider(aboutUsRepo: sl()));
+  sl.registerFactory(() => SupportProvider(supportRepository: sl()));
 
   // External
   final sharedPreferences = await SharedPreferences.getInstance();

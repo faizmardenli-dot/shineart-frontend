@@ -115,7 +115,7 @@ class _LoginScreenState extends State<LoginScreen> {
           return CustomPopScopeWidget(
             child: Scaffold(
               backgroundColor: ResponsiveHelper.isDesktop(context) ? null :  Theme.of(context).cardColor,
-              appBar: ResponsiveHelper.isDesktop(context) ? const PreferredSize(preferredSize: Size.fromHeight(90), child: WebAppBarWidget()) : null,
+              appBar: ResponsiveHelper.isDesktop(context) ? const PreferredSize(preferredSize: Size.fromHeight(130), child: WebAppBarWidget()) : null,
               body: SafeArea(child: CustomScrollView(slivers: [
                 SliverToBoxAdapter(child: Center(
                   child: Consumer<SplashProvider>(builder: (context, splashProvider, _){

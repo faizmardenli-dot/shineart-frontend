@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  webview_flutter: ^4.13.0
   flutter_localizations:
     sdk: flutter
   cupertino_icons: ^1.0.8
@@ -65,8 +66,14 @@ dependencies:
   just_the_tooltip: ^0.0.12
   syncfusion_flutter_datepicker: ^28.2.4
   cached_network_image_platform_interface:
+  moyasar: 2.0.19
+  flutter_cache_manager: ^3.3.1 # Added dependency
+  webview_flutter_wkwebview: ^3.23.0
+  webview_flutter_platform_interface: ^2.14.0
+  webview_flutter_android: ^4.9.0
 
 dependency_overrides:
+  http: ^1.4.0
   flutter_inappwebview_ios:
     git:
       url: https://github.com/andychucs/flutter_inappwebview

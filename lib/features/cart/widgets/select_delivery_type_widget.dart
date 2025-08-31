@@ -1,3 +1,4 @@
+import 'package:shineart_user/features/cart/providers/cart_provider.dart';
 import 'package:shineart_user/features/checkout/providers/checkout_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:shineart_user/utill/dimensions.dart';
@@ -11,17 +12,23 @@ class SelectDeliveryTypeWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<CheckoutProvider>(
-      builder: (context, checkoutProvider, child) {
+    return Consumer<CartProvider>(
+      builder: (context, cart, child) {
         return InkWell(
-          onTap: () => checkoutProvider.setOrderType(value),
+          onTap: () {
+            cart.setDeliveryType(value);
+            Provider.of<CheckoutProvider>(context, listen: false).setOrderType(value);
+          },
           child: Row(
             children: [
               Radio(
                 value: value,
-                groupValue: checkoutProvider.orderType,
+                groupValue: cart.deliveryType,
                 activeColor: Theme.of(context).primaryColor,
-                onChanged: (String? value) => checkoutProvider.setOrderType(value),
+                onChanged: (String? value) {
+                  cart.setDeliveryType(value!);
+                  Provider.of<CheckoutProvider>(context, listen: false).setOrderType(value);
+                },
               ),
               const SizedBox(width: Dimensions.paddingSizeSmall),
 

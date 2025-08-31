@@ -137,6 +137,12 @@ class CheckoutProvider extends ChangeNotifier {
         getWay: 'cash_on_delivery',
         type: 'cash_on_delivery',
       );
+    }else if(index != null && index == 2){
+      _selectedPaymentMethod = PaymentMethod(
+        getWayTitle: getTranslated('moyasar_payment', Get.context!),
+        getWay: 'moyasar',
+        type: 'moyasar',
+      );
     }else{
       _selectedPaymentMethod = null;
     }

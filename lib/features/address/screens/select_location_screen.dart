@@ -55,7 +55,7 @@ class _SelectLocationScreenState extends State<SelectLocationScreen> {
     _locationController.text = Provider.of<LocationProvider>(context).address ?? '';
 
     return Scaffold(
-      appBar: ResponsiveHelper.isDesktop(context)? const PreferredSize(preferredSize: Size.fromHeight(90), child: WebAppBarWidget()) :  AppBar(
+      appBar: ResponsiveHelper.isDesktop(context)? const PreferredSize(preferredSize: Size.fromHeight(130), child: WebAppBarWidget()) :  AppBar(
         backgroundColor: Theme.of(context).primaryColor,
         elevation: 0,
         leading: const SizedBox.shrink(),
@@ -80,8 +80,8 @@ class _SelectLocationScreenState extends State<SelectLocationScreen> {
                   compassEnabled: false,
                   indoorViewEnabled: true,
                   mapToolbarEnabled: true,
-                  onCameraIdle: () {
-                    locationProvider.updatePosition(_cameraPosition, false, null,false);
+                  onCameraIdle: () async {
+                    await locationProvider.updatePosition(_cameraPosition, false, null,false);
                   },
                   onCameraMove: ((position) => _cameraPosition = position),
                   // markers: Set<Marker>.of(locationProvider.markers),

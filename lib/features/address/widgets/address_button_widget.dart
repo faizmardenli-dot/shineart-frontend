@@ -25,7 +25,8 @@ class AddressButtonWidget extends StatelessWidget {
   final TextEditingController contactPersonNumberController;
   final TextEditingController streetNumberController;
   final TextEditingController houseNumberController;
-  final TextEditingController floorNumberController;
+  final TextEditingController postCodeController;
+  final TextEditingController cityController;
   final AddressModel? address;
   final String location;
   final String countryCode;
@@ -37,8 +38,9 @@ class AddressButtonWidget extends StatelessWidget {
     required this.contactPersonNumberController,
     required this.contactPersonNameController,
     required this.streetNumberController,
-    required this.floorNumberController,
+    required this.postCodeController,
     required this.houseNumberController,
+    required this.cityController,
     required this.address,
     required this.location,
     required this.countryCode
@@ -150,9 +152,10 @@ class AddressButtonWidget extends StatelessWidget {
               ? locationProvider.pickedAddressLongitude.toString()
               : locationProvider.currentPosition.longitude.toString()
               : null,
-          floorNumber: floorNumberController.text,
+          postCode: postCodeController.text,
           houseNumber: houseNumberController.text,
           streetNumber: streetNumberController.text,
+          city: cityController.text,
         );
 
 

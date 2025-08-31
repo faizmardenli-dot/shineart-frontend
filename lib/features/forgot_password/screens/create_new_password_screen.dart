@@ -48,7 +48,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).cardColor,
-      appBar: (ResponsiveHelper.isDesktop(context)? const PreferredSize(preferredSize: Size.fromHeight(90), child: WebAppBarWidget()) : CustomAppBarWidget(title: getTranslated('create_new_password', context))) as PreferredSizeWidget?,
+      appBar: (ResponsiveHelper.isDesktop(context)? const PreferredSize(preferredSize: Size.fromHeight(130), child: WebAppBarWidget()) : CustomAppBarWidget(title: getTranslated('create_new_password', context))) as PreferredSizeWidget?,
       body: Consumer<AuthProvider>(
         builder: (context, auth, child) {
           return CustomScrollView(slivers: [

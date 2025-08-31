@@ -17,6 +17,8 @@ import 'package:shineart_user/features/splash/providers/splash_provider.dart';
 import 'package:shineart_user/features/order/widgets/custom_stepper_widget.dart';
 import 'package:shineart_user/features/order/widgets/delivery_man_widget.dart';
 import 'package:shineart_user/features/order/widgets/tracking_map_widget.dart';
+import 'package:shineart_user/features/order/widgets/aramex_tracking_widget.dart';
+import 'package:shineart_user/common/models/aramex_track_model.dart';
 import 'package:shineart_user/helper/date_converter_helper.dart';
 import 'package:shineart_user/helper/order_helper.dart';
 import 'package:shineart_user/helper/price_converter_helper.dart';
@@ -162,7 +164,9 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
 
                         const SizedBox(height: Dimensions.paddingSizeDefault),
 
-                        if(orderProvider.trackModel!.deliveryMan != null) DeliveryManWidget(deliveryMan: orderProvider.trackModel!.deliveryMan),
+                        if(orderProvider.trackModel!.deliveryMan != null && orderProvider.trackModel!.deliveryType != 'aramex') DeliveryManWidget(deliveryMan: orderProvider.trackModel!.deliveryMan),
+
+                        if(orderProvider.trackModel!.deliveryType == 'aramex' && orderProvider.aramexTrackModel != null) AramexTrackingWidget(aramexTrackModel: orderProvider.aramexTrackModel!),
 
 
 

@@ -9,6 +9,7 @@ class OrderModel {
   String? _couponDiscountTitle;
   String? _paymentStatus;
   String? _orderStatus;
+  String? _deliveryType;
   double? _totalTaxAmount;
   String? _paymentMethod;
   String? _transactionReference;
@@ -39,6 +40,7 @@ class OrderModel {
         String? couponDiscountTitle,
         String? paymentStatus,
         String? orderStatus,
+        String? deliveryType,
         double? totalTaxAmount,
         String? paymentMethod,
         String? transactionReference,
@@ -69,6 +71,7 @@ class OrderModel {
     _couponDiscountTitle = couponDiscountTitle;
     _paymentStatus = paymentStatus;
     _orderStatus = orderStatus;
+    _deliveryType = deliveryType;
     _totalTaxAmount = totalTaxAmount;
     _paymentMethod = paymentMethod;
     _transactionReference = transactionReference;
@@ -99,6 +102,7 @@ class OrderModel {
   String? get couponDiscountTitle => _couponDiscountTitle;
   String? get paymentStatus => _paymentStatus;
   String? get orderStatus => _orderStatus;
+  String? get deliveryType => _deliveryType;
   double? get totalTaxAmount => _totalTaxAmount;
   // ignore: unnecessary_getters_setters
   String? get paymentMethod => _paymentMethod;
@@ -132,6 +136,7 @@ class OrderModel {
     _couponDiscountTitle = json['coupon_discount_title'];
     _paymentStatus = json['payment_status'];
     _orderStatus = json['order_status'];
+    _deliveryType = json['delivery_type'];
     _totalTaxAmount = json['total_tax_amount'].toDouble();
     _paymentMethod = json['payment_method'];
     _transactionReference = json['transaction_reference'];
@@ -183,6 +188,7 @@ class OrderModel {
     data['coupon_discount_title'] = _couponDiscountTitle;
     data['payment_status'] = _paymentStatus;
     data['order_status'] = _orderStatus;
+    data['delivery_type'] = _deliveryType;
     data['total_tax_amount'] = _totalTaxAmount;
     data['payment_method'] = _paymentMethod;
     data['transaction_reference'] = _transactionReference;

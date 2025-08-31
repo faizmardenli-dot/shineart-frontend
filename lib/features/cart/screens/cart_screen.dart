@@ -1,3 +1,4 @@
+import 'package:shineart_user/features/splash/providers/splash_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:shineart_user/common/enums/footer_type_enum.dart';
 import 'package:shineart_user/common/widgets/custom_app_bar_widget.dart';
@@ -47,7 +48,7 @@ class _CartScreenState extends State<CartScreen> {
       appBar: CustomAppBarWidget(title: getTranslated('my_cart', context), isBackButtonExist: widget.fromDetails),
       body: Consumer<CartProvider>(
         builder: (context, cart, child) {
-          double? deliveryCharge = 0;
+          double deliveryCharge = Provider.of<SplashProvider>(context, listen: false).configModel?.deliveryCharge ?? 0;
           double itemPrice = 0;
           double discount = 0;
           double tax = 0;

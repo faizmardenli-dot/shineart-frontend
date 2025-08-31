@@ -22,10 +22,13 @@ class AddressWebWidget extends StatefulWidget {
   final TextEditingController locationTextController;
   final TextEditingController streetNumberController;
   final TextEditingController houseNumberController;
-  final TextEditingController floorNumberController;
+  final TextEditingController postCodeController;
   final FocusNode stateNode;
   final FocusNode houseNode;
   final FocusNode floorNode;
+  final TextEditingController cityController;
+  final FocusNode cityNode;
+  final FocusNode postCodeNode;
   const AddressWebWidget({
     super.key,
     required this.contactPersonNameController,
@@ -40,8 +43,11 @@ class AddressWebWidget extends StatefulWidget {
     required this.houseNumberController,
     required this.stateNode,
     required this.houseNode,
-    required this.floorNumberController,
+    required this.postCodeController,
     required this.floorNode,
+    required this.cityController,
+    required this.cityNode,
+    required this.postCodeNode,
   });
 
   @override
@@ -88,8 +94,11 @@ class _AddressWebWidgetState extends State<AddressWebWidget> {
             houseNumberController: widget.houseNumberController,
             houseNode: widget.houseNode,
             stateNode: widget.stateNode,
-            florNumberController: widget.floorNumberController,
+            postCodeController: widget.postCodeController,
             florNode: widget.floorNode,
+            cityController: widget.cityController,
+            cityNode: widget.cityNode,
+            postCodeNode: widget.postCodeNode,
           )),
 
           if(configModel.googleMapStatus ?? false)...[
@@ -138,7 +147,8 @@ class _AddressWebWidgetState extends State<AddressWebWidget> {
                       location: widget.locationTextController.text,
                       streetNumberController: widget.streetNumberController,
                       houseNumberController: widget.houseNumberController,
-                      floorNumberController: widget.floorNumberController,
+                      postCodeController: widget.postCodeController,
+                      cityController: widget.cityController,
                       countryCode: addressProvider.countryCode ?? '',
                     )),
 
@@ -166,7 +176,8 @@ class _AddressWebWidgetState extends State<AddressWebWidget> {
               location: widget.locationTextController.text,
               streetNumberController: widget.streetNumberController,
               houseNumberController: widget.houseNumberController,
-              floorNumberController: widget.floorNumberController,
+              postCodeController: widget.postCodeController,
+              cityController: widget.cityController,
               countryCode: addressProvider.countryCode ?? '',
             )),
 

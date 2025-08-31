@@ -12,6 +12,7 @@ class ConfigModel {
   BaseUrls? _baseUrls;
   String? _currencySymbol;
   double? _deliveryCharge;
+  double? _aramexCharge;
   bool? _cashOnDelivery;
   bool? _digitalPayment;
   List<Branches>? _branches;
@@ -29,6 +30,7 @@ class ConfigModel {
   String? _softwareVersion;
   String? _footerCopyright;
   int? _otpResendTime;
+  SocialMedia? _socialMedia;
   CookiesManagement? _cookiesManagement;
   SocialStatus? _socialLoginStatus;
   Whatsapp? _whatsapp;
@@ -59,6 +61,7 @@ class ConfigModel {
         BaseUrls? baseUrls,
         String? currencySymbol,
         double? deliveryCharge,
+        double? aramexCharge,
         bool? cashOnDelivery,
         bool? digitalPayment,
         List<Branches>? branches,
@@ -75,6 +78,7 @@ class ConfigModel {
         List<SocialMediaLink>? socialMediaLink,
         String? softwareVersion,
         int? otpResendTime,
+        SocialMedia? socialMedia,
         CookiesManagement? cookiesManagement,
         SocialStatus? socialLoginStatus,
         Whatsapp? whatsapp,
@@ -103,6 +107,7 @@ class ConfigModel {
     _baseUrls = baseUrls;
     _currencySymbol = currencySymbol;
     _deliveryCharge = deliveryCharge;
+    _aramexCharge = aramexCharge;
     _cashOnDelivery = cashOnDelivery;
     _digitalPayment = digitalPayment;
     _branches = branches;
@@ -119,6 +124,7 @@ class ConfigModel {
     _socialMediaLink = socialMediaLink;
     _softwareVersion = softwareVersion;
     _otpResendTime = otpResendTime;
+    _socialMedia = socialMedia;
     _cookiesManagement = cookiesManagement;
     _socialLoginStatus = socialLoginStatus;
     _whatsapp = whatsapp;
@@ -158,6 +164,7 @@ class ConfigModel {
   BaseUrls? get baseUrls => _baseUrls;
   String? get currencySymbol => _currencySymbol;
   double? get deliveryCharge => _deliveryCharge;
+  double? get aramexCharge => _aramexCharge;
   bool? get cashOnDelivery => _cashOnDelivery;
   bool? get digitalPayment => _digitalPayment;
   List<Branches>? get branches => _branches;
@@ -172,6 +179,7 @@ class ConfigModel {
   PlayStoreConfig? get playStoreConfig => _playStoreConfig;
   AppStoreConfig? get appStoreConfig => _appStoreConfig;
   List<SocialMediaLink>? get socialMediaLink => _socialMediaLink;
+  SocialMedia? get socialMedia => _socialMedia;
   String? get softwareVersion => _softwareVersion;
   String? get footerCopyright => _footerCopyright;
   int? get otpResendTime => _otpResendTime;
@@ -214,6 +222,7 @@ class ConfigModel {
         : null;
     _currencySymbol = json['currency_symbol'];
     _deliveryCharge = json['delivery_charge'].toDouble();
+    _aramexCharge = double.tryParse(json['aramex_delivery_fee'].toString());
     _cashOnDelivery = '${json['cash_on_delivery']}'.contains('true');
     _digitalPayment = '${json['digital_payment']}'.contains('true');
     if (json['branches'] != null) {
@@ -259,6 +268,9 @@ class ConfigModel {
     if(json['footer_text']!=null){
       _footerCopyright = json['footer_text'];
     }
+     _socialMedia = json['social_media'] != null
+        ? SocialMedia.fromJson(json['social_media'])
+        : null;
     _otpResendTime =  int.tryParse('${json['otp_resend_time']}');
     _cookiesManagement = json['cookies_management'] != null
         ? CookiesManagement.fromJson(json['cookies_management'])
@@ -312,6 +324,7 @@ class ConfigModel {
     }
     data['currency_symbol'] = _currencySymbol;
     data['delivery_charge'] = _deliveryCharge;
+    data['aramex_delivery_fee'] = _aramexCharge;
     data['cash_on_delivery'] = _cashOnDelivery;
     data['digital_payment'] = _digitalPayment;
     if (_branches != null) {
@@ -351,6 +364,28 @@ class ConfigModel {
 
     data['customer_setup_wallet_earning'] = _customerSetupWalletEarning!.toJson();
 
+    return data;
+  }
+}
+
+class SocialMedia {
+  String? facebook;
+  String? instagram;
+  String? linkedin;
+
+  SocialMedia({this.facebook, this.instagram, this.linkedin});
+
+  SocialMedia.fromJson(Map<String, dynamic> json) {
+    facebook = json['facebook'];
+    instagram = json['instagram'];
+    linkedin = json['linkedin'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['facebook'] = facebook;
+    data['instagram'] = instagram;
+    data['linkedin'] = linkedin;
     return data;
   }
 }

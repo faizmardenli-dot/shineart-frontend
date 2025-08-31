@@ -32,7 +32,46 @@ class ProductImageWidget extends StatelessWidget {
                 ),
               ),
             ),
+            // Positioned(
+            //   top: 10, // Position from the top
+            //   left: 10, // Position from the left
+            //   child: SizedBox(
+            //     width: 50, // Small width for the logo
+            //     height: 50, // Small height for the logo
+            //     child: Image.asset(
+            //       'assets/image/logo.jpg',
+            //       fit: BoxFit.contain, // Ensure the logo fits within the SizedBox
+            //     ),
+            //   ),
+            // ),
 
+            Positioned.fill(
+              child: GridView.builder(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3, // Number of columns for watermarks
+                  childAspectRatio: 1.0, // Aspect ratio of each watermark cell
+                  crossAxisSpacing: 10.0, // Spacing between watermarks horizontally
+                  mainAxisSpacing: 10.0, // Spacing between watermarks vertically
+                ),
+                itemCount: 9, // Total number of watermarks (3x3 grid)
+                itemBuilder: (BuildContext context, int index) {
+                  return Opacity(
+                    opacity: 0.2, // Watermark opacity
+                    child: Transform.rotate(
+                      angle: -0.785398, // -45 degrees in radians (clockwise rotation)
+                      child: Text(
+                        "Shine Art", // Watermark text (can be customized)
+                        style: TextStyle(
+                          fontSize: 20, // Font size of the watermark
+                          color: Colors.black.withOpacity(0.5), // Color of the watermark with transparency
+                          fontWeight: FontWeight.bold, // Font weight of the watermark
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
             Positioned(
               right: 15, bottom: 15,
               child: WishButtonWidget(product: productModel, countVisible: true),

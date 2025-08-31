@@ -13,6 +13,8 @@ import 'package:shineart_user/common/enums/search_short_by_enum.dart';
 import 'package:shineart_user/common/models/product_model.dart';
 import 'package:shineart_user/common/widgets/map_widget.dart';
 import 'package:shineart_user/common/widgets/not_found.dart';
+import 'package:shineart_user/features/about_us/screens/about_us_screen.dart';
+import 'package:shineart_user/features/about_us/screens/about_us_screen_v3.dart';
 import 'package:shineart_user/features/address/screens/add_new_address_screen.dart';
 import 'package:shineart_user/features/address/screens/address_screen.dart';
 import 'package:shineart_user/features/auth/screens/create_account_screen.dart';
@@ -99,6 +101,8 @@ class RouteHelper {
   static const String termsScreen = '/terms';
   static const String policyScreen = '/privacy-policy';
   static const String aboutUsScreen = '/about-us';
+  static const String aboutUsScreen2 = '/about-us-v2';
+  static const String aboutUsScreenV3 = '/about-us-v3';
   static const String productDetails = '/product-details';
   static String productImages = '/product-images';
   static const String returnPolicyScreen = '/return-policy';
@@ -212,6 +216,8 @@ class RouteHelper {
   static String getTermsRoute(BuildContext context, {RouteAction? action}) => _navigateRoute(context, termsScreen, route: action);
   static String getPolicyRoute(BuildContext context, {RouteAction? action}) => _navigateRoute(context, policyScreen, route: action);
   static String getAboutUsRoute(BuildContext context, {RouteAction? action}) => _navigateRoute(context, aboutUsScreen, route: action);
+  static String getAboutUsRouteV3(BuildContext context, {RouteAction? action}) => _navigateRoute(context, aboutUsScreenV3, route: action);
+  static String getAboutUsV2Route(BuildContext context, {RouteAction? action}) => _navigateRoute(context, aboutUsScreen2, route: action);
   static String getReturnPolicyRoute(BuildContext context, {RouteAction? action}) => _navigateRoute(context, returnPolicyScreen, route: action);
   static String getCancellationPolicyRoute(BuildContext context, {RouteAction? action}) => _navigateRoute(context, cancellationPolicyScreen, route: action);
   static String getRefundPolicyRoute(BuildContext context, {RouteAction? action}) => _navigateRoute(context, refundPolicyScreen, route: action);
@@ -507,6 +513,9 @@ class RouteHelper {
       GoRoute(path: termsScreen, builder: (context, state) => _routeHandler(context, const HtmlViewerScreen (htmlType: HtmlType.termsAndCondition), path: _getPath(state))),
       GoRoute(path: policyScreen, builder: (context, state) => _routeHandler(context, const HtmlViewerScreen (htmlType: HtmlType.privacyPolicy), path: _getPath(state))),
       GoRoute(path: aboutUsScreen, builder: (context, state) => _routeHandler(context, const HtmlViewerScreen(htmlType: HtmlType.aboutUs), path: _getPath(state))),
+      GoRoute(path: aboutUsScreen2, builder: (context, state) => _routeHandler(context, VidyardAboutUsScreen(), path: _getPath(state))),
+      GoRoute(path: aboutUsScreenV3, builder: (context, state) => _routeHandler(context, const AboutUsScreenV3(), path: _getPath(state))),
+
       GoRoute(path: returnPolicyScreen, builder: (context, state) => _routeHandler(context, const HtmlViewerScreen(htmlType: HtmlType.returnPolicy), path: _getPath(state))),
       GoRoute(path: cancellationPolicyScreen, builder: (context, state) => _routeHandler(context, const HtmlViewerScreen(htmlType: HtmlType.cancellationPolicy), path: _getPath(state))),
       GoRoute(path: refundPolicyScreen, builder: (context, state) => _routeHandler(context, const HtmlViewerScreen(htmlType: HtmlType.refundPolicy), path: _getPath(state))),

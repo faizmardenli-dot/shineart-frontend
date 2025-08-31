@@ -39,6 +39,8 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
   final TextEditingController _streetNumberController = TextEditingController();
   final TextEditingController _houseNumberController = TextEditingController();
   final TextEditingController _florNumberController = TextEditingController();
+  final TextEditingController _cityController = TextEditingController();
+  final TextEditingController _postCodeController = TextEditingController();
 
   final FocusNode _addressNode = FocusNode();
   final FocusNode _nameNode = FocusNode();
@@ -46,6 +48,8 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
   final FocusNode _stateNode = FocusNode();
   final FocusNode _houseNode = FocusNode();
   final FocusNode _floorNode = FocusNode();
+  final FocusNode _cityNode = FocusNode();
+  final FocusNode _postCodeNode = FocusNode();
 
 
 
@@ -58,7 +62,18 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
     if(widget.address != null && !widget.fromCheckout) {
       Provider.of<LocationProvider>(context, listen: false).setAddress = widget.address?.address;
       _locationTextController.text = widget.address!.address!;
+      _cityController.text = widget.address!.city ?? '';
+      _postCodeController.text = widget.address!.postCode ?? '';
     }
+
+    Provider.of<LocationProvider>(context, listen: false).addListener(() {
+      final locationProvider = Provider.of<LocationProvider>(context, listen: false);
+      if (mounted) {
+        _locationTextController.text = locationProvider.pickAddress ?? '';
+        _cityController.text = locationProvider.pickCity ?? '';
+        _postCodeController.text = locationProvider.pickPostCode ?? '';
+      }
+    });
   }
 
   @override
@@ -140,6 +155,10 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                         stateNode: _stateNode,
                         florNumberController: _florNumberController,
                         florNode: _floorNode,
+                        cityController: _cityController,
+                        cityNode: _cityNode,
+                        postCodeController: _postCodeController,
+                        postCodeNode: _postCodeNode,
                       ),
 
                     if(ResponsiveHelper.isDesktop(context))
@@ -157,8 +176,11 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                         houseNumberController: _houseNumberController,
                         houseNode: _houseNode,
                         stateNode: _stateNode,
-                        floorNumberController: _florNumberController,
+                        postCodeController: _postCodeController,
                         floorNode: _floorNode,
+                        cityController: _cityController,
+                        cityNode: _cityNode,
+                        postCodeNode: _postCodeNode,
                       ),
 
                   ],
@@ -178,7 +200,8 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
                 location: _locationTextController.text,
                 streetNumberController: _streetNumberController,
                 houseNumberController: _houseNumberController,
-                floorNumberController: _florNumberController,
+                postCodeController: _postCodeController,
+                cityController: _cityController,
                 countryCode : addressProvider.countryCode ?? '',
               ),
 
@@ -215,11 +238,11 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
       if(splashProvider.configModel?.googleMapStatus ?? false){
 
         if((widget.address?.longitude?.isNotEmpty ?? false)  && (widget.address?.latitude?.isNotEmpty ?? false)){
-          locationProvider.updatePosition(CameraPosition(target: LatLng(double.parse(widget.address!.latitude!), double.parse(widget.address!.longitude!))), true, widget.address!.address, false);
+          await locationProvider.updatePosition(CameraPosition(target: LatLng(double.parse(widget.address!.latitude!), double.parse(widget.address!.longitude!))), true, widget.address!.address, false);
           locationProvider.setPickedAddressLatLon(widget.address?.latitude ?? '', widget.address?.longitude ?? '');
 
 
-          locationProvider.updatePosition(
+          await locationProvider.updatePosition(
             CameraPosition(target: LatLng(
               double.parse(widget.address?.latitude ?? '0'),
               double.parse(widget.address?.longitude ?? '0'),
@@ -236,7 +259,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
       _contactPersonNumberController.text = PhoneNumberCheckerHelper.getPhoneNumber('+${widget.address!.contactPersonNumber?.replaceAll('++', '+')}', addressProvider.countryCode ?? '') ?? '';
       _streetNumberController.text = widget.address!.streetNumber ?? '';
       _houseNumberController.text = widget.address!.houseNumber ?? '';
-      _florNumberController.text = widget.address!.floorNumber ?? '';
+      _florNumberController.text = widget.address!.postCode ?? '';
 
 
       if (widget.address!.addressType == 'Home') {
@@ -256,7 +279,7 @@ class _AddNewAddressScreenState extends State<AddNewAddressScreen> {
       _contactPersonNumberController.text = PhoneNumberCheckerHelper.getPhoneNumber(userModel?.phone ?? '', addressProvider.countryCode ?? '') ?? '';
       _streetNumberController.text = widget.address?.streetNumber ?? '';
       _houseNumberController.text = widget.address?.houseNumber ?? '';
-      _florNumberController.text = widget.address?.floorNumber ?? '';
+      _florNumberController.text = widget.address?.postCode ?? '';
 
     }
 

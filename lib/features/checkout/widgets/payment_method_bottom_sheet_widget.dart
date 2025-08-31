@@ -7,6 +7,7 @@ import 'package:shineart_user/features/checkout/providers/checkout_provider.dart
 import 'package:shineart_user/features/checkout/widgets/bring_change_input_widget.dart';
 import 'package:shineart_user/features/checkout/widgets/payment_button_widget.dart';
 import 'package:shineart_user/features/checkout/widgets/payment_method_widget.dart';
+import 'package:shineart_user/features/checkout/widgets/moyasar_payment_widget.dart';
 import 'package:shineart_user/features/profile/providers/profile_provider.dart';
 import 'package:shineart_user/features/splash/providers/splash_provider.dart';
 import 'package:shineart_user/helper/price_converter_helper.dart';
@@ -148,12 +149,21 @@ class _PaymentMethodBottomSheetWidgetState extends State<PaymentMethodBottomShee
 
                 BringChangeInputWidget(amountController: _bringAmountController),
 
-                if(paymentList.isNotEmpty)
-                  Flexible(child: PaymentMethodWidget(
-                    paymentList: paymentList,
-                    onTap: (index)=> checkoutProvider.changePaymentMethod(digitalMethod: paymentList[index]),
-                  )),
+                // Moyasar Payment Option
+                MoyasarPaymentWidget(
+                  isSelected: checkoutProvider.paymentMethodIndex == 2,
+                  onTap: () {
+                    checkoutProvider.setPaymentIndex(2);
+                  },
+                ),
                 const SizedBox(height: Dimensions.paddingSizeSmall),
+
+                // if(paymentList.isNotEmpty)
+                //   Flexible(child: PaymentMethodWidget(
+                //     paymentList: paymentList,
+                //     onTap: (index)=> checkoutProvider.changePaymentMethod(digitalMethod: paymentList[index]),
+                //   )),
+                // const SizedBox(height: Dimensions.paddingSizeSmall),
               ]),
             )),
 

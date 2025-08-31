@@ -50,7 +50,7 @@ class OptionsWidget extends StatelessWidget {
               ListTile(
                 onTap: () => RouteHelper.getOrderListScreen(context, action: RouteAction.push),
                 leading: CustomAssetImageWidget(Images.order, width: 20, height: 20, color: Theme.of(context).textTheme.bodyLarge!.color),
-                title: Text(getTranslated('my_order', context), style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
+                title: Text(getTranslated('my_orders', context), style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
               ),
               ListTile(
                 onTap: () =>  RouteHelper.getProfileRoute(context, action: RouteAction.push),
@@ -109,7 +109,7 @@ class OptionsWidget extends StatelessWidget {
                 title: Text(getTranslated('cancellation_policy', context), style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
               ),
               ListTile(
-                onTap: () => RouteHelper.getAboutUsRoute(context, action: RouteAction.push),
+                onTap: () => RouteHelper.getAboutUsRouteV3(context, action: RouteAction.push),
                 leading: CustomAssetImageWidget(Images.aboutUs, width: 20, height: 20, color: Theme.of(context).textTheme.bodyLarge!.color),
                 title: Text(getTranslated('about_us', context), style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
               ),

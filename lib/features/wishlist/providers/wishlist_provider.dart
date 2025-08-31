@@ -30,7 +30,7 @@ class WishListProvider extends ChangeNotifier {
     _wishList?.add(product);
     _wishIdList.add(product.id);
     int count = product.wishlistCount ?? 0;
-    wishProduct = product.copyWith(count + 1);
+    wishProduct = product.copyWith(wishlistCount: count + 1);
     notifyListeners();
     ApiResponseModel apiResponse = await wishListRepo!.addWishList([product.id]);
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
@@ -49,7 +49,7 @@ class WishListProvider extends ChangeNotifier {
     _wishIdList.remove(product.id);
     int count = product.wishlistCount ?? 1;
     if(count > 0){
-      wishProduct = product.copyWith(count - 1);
+      wishProduct = product.copyWith(wishlistCount: count - 1);
     }
     notifyListeners();
     ApiResponseModel apiResponse = await wishListRepo!.removeWishList([product.id]);

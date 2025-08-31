@@ -8,8 +8,11 @@ class AppConstants {
   static const double appVersion = 1.1;  ///Flutter version 3.29.3
   static const AppMode appMode = AppMode.release;
   static const String fontFamily = 'Cairo';
-  static const String baseUrl = 'https://7b85d8ac92a9.ngrok-free.app';
+  static const String baseUrl = 'https://admin.shineart.com.sa';
+  //static const String baseUrl = 'https://63117c5d2e95.ngrok-free.app';
   static const LocalCachesTypeEnum cachesType = LocalCachesTypeEnum.all;
+  static const String moyasarCallback = '/api/v1/payment/callback';
+  static const String verifyPaymentUri = '/api/v1/payment/verify';
   static const String categoryUri = '/api/v1/categories';
   static const String bannerUri = '/api/v1/banners';
   static const String latestProductUri = '/api/v1/products/latest';
@@ -18,6 +21,7 @@ class AppConstants {
   static const String categoryProductUri = '/api/v1/categories/products/';
   static const String configUri = '/api/v1/config';
   static const String trackUri = '/api/v1/customer/order/track';
+  static const String aramexTrackUri = '/api/v1/customer/order/track-aramex-shipment';
   static const String messageUri = '/api/v1/customer/message/get';
   static const String sendMessageUri = '/api/v1/customer/message/send';
   static const String forgetPasswordUri = '/api/v1/auth/forgot-password';
@@ -74,7 +78,12 @@ class AppConstants {
   static const String firebaseAuthVerify = '/api/v1/auth/firebase-auth-verify';
   static const String walletTransactionList = '/api/v1/customer/wallet-transaction';
   static const String uploadImageUri = '/api/v1/customer/upload-image';
+  static const String supportTicketUri = '/api/v1/customer/support-requests';
 
+  // Form Submission
+  static const String contactUsFormUri = '/contact-us';
+  // Image API
+  static const String aboutUsImagesUri = '/about-us-v2';
 
 
   //MESSAGING
@@ -84,6 +93,7 @@ class AppConstants {
   static const String sendMessageToDeliveryManUrl = '/api/v1/customer/message/send/customer';
   static const String addGuest = '/api/v1/guest/add';
   static const String existingAccountCheck = '/api/v1/auth/existing-account-check';
+  static const String aboutUsUri = '/api/v1/about-us';
 
 
 

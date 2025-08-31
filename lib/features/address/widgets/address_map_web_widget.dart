@@ -221,14 +221,14 @@ class _AddressMapWidgetState extends State<AddressMapWebWidget> {
     }
   }
 
-  void _onCameraIdle(LocationProvider locationProvider){
+  void _onCameraIdle(LocationProvider locationProvider) async{
     if(widget.address != null && !widget.fromCheckout) {
-      locationProvider.updatePosition(_cameraPosition, true, null, true);
+      await locationProvider.updatePosition(_cameraPosition, true, null, true);
       _updateAddress = true;
 
     }else {
       if(_updateAddress) {
-        locationProvider.updatePosition(_cameraPosition, true, null, true);
+        await locationProvider.updatePosition(_cameraPosition, true, null, true);
 
       }else {
         _updateAddress = true;

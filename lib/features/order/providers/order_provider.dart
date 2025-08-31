@@ -16,7 +16,7 @@ import 'package:shineart_user/helper/order_helper.dart';
 import 'package:shineart_user/main.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
+import 'package:shineart_user/common/models/aramex_track_model.dart';
 
 class OrderProvider extends ChangeNotifier {
   final OrderRepo? orderRepo;
@@ -37,6 +37,7 @@ class OrderProvider extends ChangeNotifier {
   int? _selectedAreaID;
   Timer? _timer;
   double? _deliveryCharge;
+  AramexTrackModel? _aramexTrackModel;
 
 
 
@@ -55,6 +56,7 @@ class OrderProvider extends ChangeNotifier {
   String? get orderType => _orderType;
   int? get selectedAreaID => _selectedAreaID;
   double? get deliveryCharge => _deliveryCharge;
+  AramexTrackModel? get aramexTrackModel => _aramexTrackModel;
 
 
   set setReorderIndex(int value) {
@@ -107,6 +109,7 @@ class OrderProvider extends ChangeNotifier {
 
   Future<ResponseModel> trackOrder(String? orderID, OrderModel? orderModel, BuildContext context, bool fromTracking, {String? phoneNumber, bool isUpdate = true}) async {
     _trackModel = null;
+    _aramexTrackModel = null;
     ResponseModel responseModel;
     if(!fromTracking) {
       _orderDetails = null;
@@ -121,6 +124,18 @@ class OrderProvider extends ChangeNotifier {
       ApiResponseModel apiResponse = await orderRepo!.trackOrder(orderID, phoneNumber);
       if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
         _trackModel = OrderModel.fromJson(apiResponse.response!.data);
+
+        if(_trackModel?.deliveryType == 'aramex') {
+          ApiResponseModel aramexResponse = await orderRepo!.trackAramexShipment(_trackModel!.id!.toString()); 
+          if (aramexResponse.response != null && aramexResponse.response!.statusCode == 200) {
+            _aramexTrackModel = AramexTrackModel.fromJson(aramexResponse.response!.data);
+          } else {
+            ApiCheckerHelper.checkApi(aramexResponse);
+          }
+        } else {
+          _aramexTrackModel = null;
+        }
+
         responseModel = ResponseModel(true, apiResponse.response!.data.toString());
       } else {
         _orderDetails = [];
@@ -157,6 +172,7 @@ class OrderProvider extends ChangeNotifier {
   Future<ResponseModel?> getTrackOrder(String? orderID, OrderModel? orderModel, bool fromTracking) async {
     _trackModel = null;
     _responseModel = null;
+    _aramexTrackModel = null;
     if(!fromTracking) {
       _orderDetails = null;
     }
@@ -166,6 +182,18 @@ class OrderProvider extends ChangeNotifier {
       ApiResponseModel apiResponse = await orderRepo!.trackOrder(orderID, orderModel?.deliveryAddress?.contactPersonNumber);
       if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
         _trackModel = OrderModel.fromJson(apiResponse.response!.data);
+
+        if(_trackModel?.deliveryType == 'aramex') {
+          ApiResponseModel aramexResponse = await orderRepo!.trackAramexShipment(_trackModel!.id! as String); 
+          if (aramexResponse.response != null && aramexResponse.response!.statusCode == 200) {
+            _aramexTrackModel = AramexTrackModel.fromJson(aramexResponse.response!.data);
+          } else {
+            ApiCheckerHelper.checkApi(aramexResponse);
+          }
+        } else {
+          _aramexTrackModel = null;
+        }
+
         _responseModel = ResponseModel(true, apiResponse.response!.data.toString());
       } else {
         _responseModel = ResponseModel(false, ApiCheckerHelper.getError(apiResponse).errors?.first.message);

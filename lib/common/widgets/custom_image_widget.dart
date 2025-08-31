@@ -17,7 +17,7 @@ class CustomImageWidget extends StatelessWidget {
   Widget build(BuildContext context) {
 
     return CachedNetworkImage(
-      imageUrl: kIsWeb ? '${AppConstants.baseUrl}/image-proxy?url=$image' : image, height: height, width: width, fit: fit,
+      imageUrl: kIsWeb ? image : image, height: height, width: width, fit: fit,
       placeholder: (context, url) => Image.asset(placeholder.isNotEmpty ? placeholder : Images.placeholder(context), height: height, width: width, fit: fit),
       errorWidget: (context, url, error) => Image.asset(placeholder.isNotEmpty ? placeholder : Images.placeholder(context), height: height, width: width, fit: fit),
     );

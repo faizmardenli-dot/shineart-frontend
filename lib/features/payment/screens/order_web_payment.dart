@@ -64,7 +64,7 @@ class _OrderWebPaymentState extends State<OrderWebPayment> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: ResponsiveHelper.isDesktop(context) ? const PreferredSize(preferredSize: Size.fromHeight(90), child: WebAppBarWidget()): null,
+      appBar: ResponsiveHelper.isDesktop(context) ? const PreferredSize(preferredSize: Size.fromHeight(130), child: WebAppBarWidget()): null,
       body: Center(
           child: CustomLoaderWidget(color: Theme.of(context).primaryColor)),
     );

@@ -39,5 +39,5 @@ class CustomAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
   }
 
   @override
-  Size get preferredSize => Size(double.maxFinite, ResponsiveHelper.isDesktop(Get.context!) ? 90 : 50);
+  Size get preferredSize => Size(double.maxFinite, ResponsiveHelper.isDesktop(Get.context!) ? 130 : 50);
 }

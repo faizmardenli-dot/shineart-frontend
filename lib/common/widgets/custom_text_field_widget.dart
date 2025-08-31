@@ -51,6 +51,8 @@ class CustomTextFieldWidget extends StatefulWidget {
   final EdgeInsetsGeometry? contentPadding;
   final int? maxLength;
   final TextStyle? titleTextStyle;
+  final TextAlign textAlign;
+  final TextDirection? textDirection;
 
   const CustomTextFieldWidget({super.key,  this.hintText = 'Write something...',
     this.controller,
@@ -85,7 +87,9 @@ class CustomTextFieldWidget extends StatefulWidget {
     this.hintFontSize,
     this.toolTipKey, this.toolTipMessage, this.isToolTipSuffix = false,
     this.isSuffixIconLoading = false,
-    this.borderColor, this.contentPadding, this.maxLength, this.titleTextStyle
+    this.borderColor, this.contentPadding, this.maxLength, this.titleTextStyle,
+    this.textAlign = TextAlign.start,
+    this.textDirection,
   });
 
   @override
@@ -157,6 +161,8 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
           textCapitalization: widget.capitalization,
           enabled: widget.isEnabled,
           autofocus: false,
+          textAlign: widget.textAlign,
+          textDirection: widget.textDirection,
           //onChanged: widget.isSearch ? widget.languageProvider.searchLanguage : null,
           obscureText: widget.isPassword ? _obscureText : false,
           inputFormatters: widget.inputType == TextInputType.phone ? <TextInputFormatter>[FilteringTextInputFormatter.allow(RegExp('[0-9+]'))] : null,

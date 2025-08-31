@@ -89,19 +89,23 @@ class ProductProvider extends ChangeNotifier {
   }
 
   Future<void> getProductDetails(Product product, CartModel? cart) async {
-    if(product.name != null) {
-      _product = product;
-    }else {
-      _product = null;
-      ApiResponseModel apiResponse = await productRepo!.getProductDetails(product.id.toString());
-      if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-        _productDetailsModel = ProductDetailsModel.fromJson(apiResponse.response!.data);
-        _product = _productDetailsModel?.product;
-      } else {
-        ApiCheckerHelper.checkApi(apiResponse);
+    final String? translatedName = product.name;
+    final String? translatedDescription = product.description;
+    _product = null;
+
+    ApiResponseModel apiResponse = await productRepo!.getProductDetails(product.id.toString());
+    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
+      _productDetailsModel = ProductDetailsModel.fromJson(apiResponse.response!.data);
+      _product = _productDetailsModel?.product;
+      if(_product != null) {
+        _product = _product!.copyWith(name: translatedName, description: translatedDescription);
       }
+    } else {
+      _product = product;
+      ApiCheckerHelper.checkApi(apiResponse);
     }
-    initDataLoad(_productDetailsModel?.product, cart);
+    initDataLoad(_product, cart);
+    notifyListeners();
   }
 
   Future<void> getOfferProductList(bool reload) async {

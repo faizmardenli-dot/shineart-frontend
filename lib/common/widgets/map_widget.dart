@@ -40,7 +40,7 @@ class _MapWidgetState extends State<MapWidget> {
   Widget build(BuildContext context) {
     final height = MediaQuery.of(context).size.height;
     return Scaffold(
-      appBar: (ResponsiveHelper.isDesktop(context)? const PreferredSize(preferredSize: Size.fromHeight(90), child: WebAppBarWidget()):  CustomAppBarWidget(title: getTranslated('delivery_address', context))) as PreferredSizeWidget?,
+      appBar: (ResponsiveHelper.isDesktop(context)? const PreferredSize(preferredSize: Size.fromHeight(130), child: WebAppBarWidget()):  CustomAppBarWidget(title: getTranslated('delivery_address', context))) as PreferredSizeWidget?,
       body: SingleChildScrollView(
         physics: ResponsiveHelper.isDesktop(context) ? const AlwaysScrollableScrollPhysics() : const NeverScrollableScrollPhysics(),
         child: Column(

@@ -75,7 +75,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       },
       child: Scaffold(
         key: _scaffold,
-        appBar: (ResponsiveHelper.isDesktop(context)? const PreferredSize(preferredSize: Size.fromHeight(90), child: WebAppBarWidget()) : CustomAppBarWidget(title: getTranslated('order_details', context),
+        appBar: (ResponsiveHelper.isDesktop(context)? const PreferredSize(preferredSize: Size.fromHeight(130), child: WebAppBarWidget()) : CustomAppBarWidget(title: getTranslated('order_details', context),
           onBackPressed: (){
             if(!Navigator.canPop(context)){
               RouteHelper.getMainRoute(context, action: RouteAction.pushNamedAndRemoveUntil);

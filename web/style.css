@@ -1,6 +1,6 @@
 /* Reset */
 :root {
-  --primary-color: #562E9C;
+  --primary-color: #c0c0c0ff;
 }
 *, *::before, *::after {
   box-sizing: border-box;
