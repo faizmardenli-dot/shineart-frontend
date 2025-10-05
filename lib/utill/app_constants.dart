@@ -8,8 +8,9 @@ class AppConstants {
   static const double appVersion = 1.1;  ///Flutter version 3.29.3
   static const AppMode appMode = AppMode.release;
   static const String fontFamily = 'Cairo';
+  // Prefer prod URL when available to avoid ngrok interstitial HTML pages in web builds
   static const String baseUrl = 'https://admin.shineart.com.sa';
-  //static const String baseUrl = 'https://63117c5d2e95.ngrok-free.app';
+  // static const String baseUrl = 'http://shineart-web:8080';
   static const LocalCachesTypeEnum cachesType = LocalCachesTypeEnum.all;
   static const String moyasarCallback = '/api/v1/payment/callback';
   static const String verifyPaymentUri = '/api/v1/payment/verify';

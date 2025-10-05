@@ -18,7 +18,6 @@ import 'package:shineart_user/features/order/widgets/custom_stepper_widget.dart'
 import 'package:shineart_user/features/order/widgets/delivery_man_widget.dart';
 import 'package:shineart_user/features/order/widgets/tracking_map_widget.dart';
 import 'package:shineart_user/features/order/widgets/aramex_tracking_widget.dart';
-import 'package:shineart_user/common/models/aramex_track_model.dart';
 import 'package:shineart_user/helper/date_converter_helper.dart';
 import 'package:shineart_user/helper/order_helper.dart';
 import 'package:shineart_user/helper/price_converter_helper.dart';
@@ -31,7 +30,6 @@ import 'package:shineart_user/utill/routes.dart';
 import 'package:shineart_user/utill/styles.dart';
 import 'package:provider/provider.dart';
 
-import 'package:url_launcher/url_launcher_string.dart';
 
 class TrackOrderScreen extends StatefulWidget {
   final String? orderID;

@@ -22,7 +22,6 @@ import 'package:shineart_user/features/wishlist/providers/wishlist_provider.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:shineart_user/utill/app_constants.dart';
 import 'package:shineart_user/utill/routes.dart';
 import 'package:provider/provider.dart';
 import '../../../helper/api_checker_helper.dart';

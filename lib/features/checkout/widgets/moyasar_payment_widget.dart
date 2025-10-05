@@ -1,3 +1,5 @@
+// ignore_for_file: unused_import
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../localization/language_constrants.dart';
@@ -11,10 +13,10 @@ class MoyasarPaymentWidget extends StatelessWidget {
   final bool isSelected;
 
   const MoyasarPaymentWidget({
-    Key? key,
+    super.key,
     required this.onTap,
     required this.isSelected,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +64,7 @@ class MoyasarPaymentWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      getTranslated('pay_with_moyasar', context)!,
+                      getTranslated('pay_with_moyasar', context),
                       style: rubikMedium.copyWith(
                         fontSize: Dimensions.fontSizeDefault,
                         color: Colors.black, // Replaced ColorResources.getTextColor(context)

@@ -100,9 +100,9 @@ class RouteHelper {
   static const String supportScreen = '/support';
   static const String termsScreen = '/terms';
   static const String policyScreen = '/privacy-policy';
-  static const String aboutUsScreen = '/about-us';
+  static const String aboutUsScreen = '/about-us-v3';
   static const String aboutUsScreen2 = '/about-us-v2';
-  static const String aboutUsScreenV3 = '/about-us-v3';
+  static const String aboutUsScreenV3 = '/about-us';
   static const String productDetails = '/product-details';
   static String productImages = '/product-images';
   static const String returnPolicyScreen = '/return-policy';

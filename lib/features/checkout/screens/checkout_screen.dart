@@ -1,3 +1,5 @@
+// ignore_for_file: unused_field
+
 import 'dart:ui';
 import 'package:shineart_user/common/enums/footer_type_enum.dart';
 import 'package:shineart_user/common/models/cart_model.dart';

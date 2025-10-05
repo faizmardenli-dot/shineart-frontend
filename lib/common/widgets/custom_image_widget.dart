@@ -1,6 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
-import 'package:shineart_user/utill/app_constants.dart';
 import 'package:shineart_user/utill/images.dart';
 import 'package:flutter/cupertino.dart';
 

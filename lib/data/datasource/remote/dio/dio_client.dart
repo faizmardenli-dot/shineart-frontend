@@ -32,14 +32,18 @@ class DioClient {
       ?..options.baseUrl = baseUrl
       ..options.connectTimeout = const Duration(seconds: 60)
       ..options.receiveTimeout = const Duration(seconds: 60)
+      ..options.responseType = ResponseType.json
       ..httpClientAdapter
       ..options.headers = {
 
         'Content-Type': 'application/json; charset=UTF-8',
+        'Accept': 'application/json',
         'X-localization': sharedPreferences.getString(AppConstants.languageCode)
             ?? AppConstants.languages[0].languageCode,
         'Authorization': 'Bearer $getToken',
         'guest-id': sharedPreferences.getString(AppConstants.guestId) ?? '',
+        // Bypass ngrok browser warning page so APIs return JSON instead of HTML
+        'ngrok-skip-browser-warning': 'true',
 
       };
     dio?.interceptors.add(loggingInterceptor);
@@ -60,6 +64,10 @@ class DioClient {
         cancelToken: cancelToken,
         onReceiveProgress: onReceiveProgress,
       );
+      // Guard: if server returned HTML (e.g., ngrok warning), fail fast with a friendly error
+      if (response.data is String && (response.data as String).trimLeft().startsWith('<!DOCTYPE html>')) {
+        throw const FormatException("Unexpected HTML response from server");
+      }
       return response;
     } on SocketException catch (e) {
       throw SocketException(e.toString());
@@ -88,6 +96,9 @@ class DioClient {
         onSendProgress: onSendProgress,
         onReceiveProgress: onReceiveProgress,
       );
+      if (response.data is String && (response.data as String).trimLeft().startsWith('<!DOCTYPE html>')) {
+        throw const FormatException("Unexpected HTML response from server");
+      }
       return response;
     } on FormatException catch (_) {
       throw const FormatException("Unable to process the data");
@@ -114,6 +125,9 @@ class DioClient {
         onSendProgress: onSendProgress,
         onReceiveProgress: onReceiveProgress,
       );
+      if (response.data is String && (response.data as String).trimLeft().startsWith('<!DOCTYPE html>')) {
+        throw const FormatException("Unexpected HTML response from server");
+      }
       return response;
     } on FormatException catch (_) {
       throw const FormatException("Unable to process the data");
@@ -136,6 +150,9 @@ class DioClient {
         options: options,
         cancelToken: cancelToken,
       );
+      if (response.data is String && (response.data as String).trimLeft().startsWith('<!DOCTYPE html>')) {
+        throw const FormatException("Unexpected HTML response from server");
+      }
       return response;
     } on FormatException catch (_) {
       throw const FormatException("Unable to process the data");
@@ -185,6 +202,9 @@ class DioClient {
         onSendProgress: onSendProgress,
         onReceiveProgress: onReceiveProgress,
       );
+      if (response.data is String && (response.data as String).trimLeft().startsWith('<!DOCTYPE html>')) {
+        throw const FormatException("Unexpected HTML response from server");
+      }
       return response;
     } on FormatException catch (_) {
       throw const FormatException("Unable to process the data");

@@ -194,6 +194,14 @@
   "no_category_available": "No category available",
   "no_offer_product_available": "No offer product available",
   "no_banner_available": "No banner available",
+  "next_day_delivery": "Next day delivery",
+  "next_day_delivery_subtitle": "For the big cities",
+  "more_than_8000_items": "More than 8,000 items",
+  "more_than_8000_items_subtitle": "For your workplace",
+  "corporate_discount": "Corporate discount",
+  "corporate_discount_subtitle": "Upon login or registration",
+  "years_of_experience": "14 Years of Experience",
+  "years_of_experience_subtitle": "In workplace essentials",
   "restaurant_is_close_now": "Restaurant is close now, will be open at",
   "not_available_now_break": "Not Available \nNow",
   "not_available_now": "Not Available Now",
@@ -586,5 +594,8 @@
   "login_banner_text_part5": " etc.",
   "enter_subject": "Enter subject",
   "enter_message": "Enter message",
-  "message_sent_successfully": "Message sent successfully"
+  "message_sent_successfully": "Message sent successfully",
+  "company_profile_title": "Download Company Profile",
+  "company_profile_description": "Get our detailed company profile to learn more about our services and offerings.",
+  "download_profile": "Download Profile"
 }

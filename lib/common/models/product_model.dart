@@ -59,6 +59,7 @@ class Product {
   String? _unit;
   int? _totalStock;
   List<Rating>? _rating;
+  String? _productCode;
 
   Product(
       {int? id,
@@ -81,7 +82,8 @@ class Product {
         int? wishlistCount,
         String? unit,
         int? totalStock,
-        List<Rating>? rating}) {
+        List<Rating>? rating,
+        String? productCode}) {
     _id = id;
     _name = name;
     _description = description;
@@ -103,6 +105,7 @@ class Product {
     _unit = unit;
     _totalStock = totalStock;
     _rating = rating;
+    _productCode = productCode;
   }
 
   int? get id => _id;
@@ -126,6 +129,7 @@ class Product {
   String? get unit => _unit;
   int? get totalStock => _totalStock;
   List<Rating>? get rating => _rating;
+  String? get productCode => _productCode;
 
   Product copyWith({
     int? id,
@@ -149,6 +153,7 @@ class Product {
     String? unit,
     int? totalStock,
     List<Rating>? rating,
+    String? productCode,
   }) {
     return Product(
       id: id ?? _id,
@@ -172,6 +177,7 @@ class Product {
       unit: unit ?? _unit,
       totalStock: totalStock ?? _totalStock,
       rating: rating ?? _rating,
+      productCode: productCode ?? _productCode,
     );
   }
 
@@ -217,6 +223,7 @@ class Product {
         _rating!.add(Rating.fromJson(v));
       });
     }
+    _productCode = json['product_code'];
   }
 
   Map<String, dynamic> toJson() {
@@ -251,6 +258,7 @@ class Product {
     if (_rating != null) {
       data['rating'] = _rating!.map((v) => v.toJson()).toList();
     }
+    data['product_code'] = _productCode;
     return data;
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:shineart_user/common/widgets/custom_app_bar_widget.dart';
 import 'package:shineart_user/common/widgets/footer_web_widget.dart';
 import 'package:shineart_user/common/enums/footer_type_enum.dart';
@@ -9,7 +10,6 @@ import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/utill/routes.dart';
 import 'package:shineart_user/utill/styles.dart';
 import 'package:shineart_user/utill/dimensions.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 
 class AboutUsScreenV3 extends StatefulWidget {
   const AboutUsScreenV3({super.key});
@@ -638,14 +638,14 @@ class _AboutUsScreenV3State extends State<AboutUsScreenV3> {
       child: Column(
         children: [
           Text(
-            teamSection.title,
+            getTranslated('company_profile_title', context),
             style: rubikBold.copyWith(
               fontSize: Dimensions.fontSizeOverLarge,
             ),
           ),
           const SizedBox(height: 20),
           Text(
-            teamSection.description,
+            getTranslated('company_profile_description', context),
             textAlign: TextAlign.center,
             style: rubikRegular.copyWith(
               fontSize: Dimensions.fontSizeLarge,
@@ -656,86 +656,79 @@ class _AboutUsScreenV3State extends State<AboutUsScreenV3> {
           LayoutBuilder(
             builder: (context, constraints) {
               if (constraints.maxWidth < 800) {
-                // Mobile layout - stack vertically
-                return Column(
-                  children: teamSection.members.map((member) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 30),
-                      child: _buildTeamMember(
-                        context,
-                        name: member.name,
-                        position: member.position,
-                        imageUrl: member.imageUrl,
+                // Mobile layout - center the button
+                return Center(
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      const url = 'https://admin.shineart.com.sa/public/storage/shineart.pdf';
+                      if (await canLaunchUrl(Uri.parse(url))) {
+                        await launchUrl(Uri.parse(url));
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Could not open the PDF file'),
+                          ),
+                        );
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Theme.of(context).primaryColor,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 40,
+                        vertical: 20,
                       ),
-                    );
-                  }).toList(),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(Dimensions.radiusSizeLarge),
+                      ),
+                      elevation: 10,
+                    ),
+                    child: Text(
+                      getTranslated('download_profile', context),
+                      style: rubikBold.copyWith(
+                        fontSize: Dimensions.fontSizeLarge,
+                      ),
+                    ),
+                  ),
                 );
               } else {
-                // Desktop layout - horizontal row
-                return Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: teamSection.members.map((member) {
-                    return _buildTeamMember(
-                      context,
-                      name: member.name,
-                      position: member.position,
-                      imageUrl: member.imageUrl,
-                    );
-                  }).toList(),
+                // Desktop layout - center the button
+                return Center(
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      const url = 'https://admin.shineart.com.sa/public/storage/shineart.pdf';
+                      if (await canLaunchUrl(Uri.parse(url))) {
+                        await launchUrl(Uri.parse(url));
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Could not open the PDF file'),
+                          ),
+                        );
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Theme.of(context).primaryColor,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 40,
+                        vertical: 20,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(Dimensions.radiusSizeLarge),
+                      ),
+                      elevation: 10,
+                    ),
+                    child: Text(
+                      getTranslated('download_profile', context),
+                      style: rubikBold.copyWith(
+                        fontSize: Dimensions.fontSizeLarge,
+                      ),
+                    ),
+                  ),
                 );
               }
             },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTeamMember(
-    BuildContext context, {
-    required String name,
-    required String position,
-    required String imageUrl,
-  }) {
-    return Container(
-      width: 250,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusSizeLarge),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(Dimensions.radiusSizeFifty),
-            child: CachedNetworkImage(
-              imageUrl: imageUrl,
-              width: 120,
-              height: 120,
-              fit: BoxFit.cover,
-              placeholder: (context, url) => const CircularProgressIndicator(),
-              errorWidget: (context, url, error) => const Icon(Icons.person),
-            ),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            name,
-            style: rubikBold.copyWith(fontSize: Dimensions.fontSizeLarge),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            position,
-            style: rubikRegular.copyWith(
-              fontSize: Dimensions.fontSizeDefault,
-              color: Colors.grey,
-            ),
           ),
         ],
       ),

@@ -1,7 +1,6 @@
 import 'package:shineart_user/common/enums/footer_type_enum.dart';
 import 'package:shineart_user/common/enums/product_filter_type_enum.dart';
 import 'package:shineart_user/common/widgets/custom_app_bar_widget.dart';
-import 'package:shineart_user/common/widgets/custom_single_child_list_widget.dart';
 import 'package:shineart_user/common/widgets/footer_web_widget.dart';
 import 'package:shineart_user/common/widgets/home_app_bar_widget.dart';
 import 'package:shineart_user/common/widgets/product_filter_popup_widget.dart';
@@ -15,11 +14,12 @@ import 'package:shineart_user/features/home/widgets/banner_widget.dart';
 import 'package:shineart_user/features/home/widgets/category_widget.dart';
 import 'package:shineart_user/features/home/widgets/feature_category_widget.dart';
 import 'package:shineart_user/features/home/widgets/flash_sale_widget.dart';
-import 'package:shineart_user/features/home/widgets/main_slider_shimmer_widget.dart';
 import 'package:shineart_user/features/home/widgets/main_slider_widget.dart';
 import 'package:shineart_user/features/home/widgets/new_arrival_widget.dart';
 import 'package:shineart_user/features/home/widgets/offer_product_widget.dart';
 import 'package:shineart_user/features/home/widgets/product_list_widget.dart';
+import 'package:shineart_user/features/home/widgets/video_banner_widget.dart';
+import 'package:shineart_user/features/home/widgets/features_bar_widget.dart';
 import 'package:shineart_user/features/menu/widgets/options_widget.dart';
 import 'package:shineart_user/features/product/providers/product_provider.dart';
 import 'package:shineart_user/features/profile/providers/profile_provider.dart';
@@ -121,22 +121,22 @@ class _HomeScreenState extends State<HomeScreen> {
               ResponsiveHelper.isDesktop(context) ? const SliverToBoxAdapter(child: SizedBox()) : HomeAppBarWidget(drawerGlobalKey: drawerGlobalKey),
 
               // Welcome Message (New Addition)
-              SliverToBoxAdapter(
-                child: Consumer<ProfileProvider>(
-                  builder: (context, profileProvider, child) {
-                    if (profileProvider.userInfoModel != null && profileProvider.userInfoModel!.fName != null) {
-                      return Padding(
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                        child: Text(
-                          '${getTranslated('hello', context)}, ${profileProvider.userInfoModel!.fName}!',
-                          style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeLarge),
-                        ),
-                      );
-                    }
-                    return const SizedBox();
-                  },
-                ),
-              ),
+              // SliverToBoxAdapter(
+              //   child: Consumer<ProfileProvider>(
+              //     builder: (context, profileProvider, child) {
+              //       if (profileProvider.userInfoModel != null && profileProvider.userInfoModel!.fName != null) {
+              //         return Padding(
+              //           padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+              //           child: Text(
+              //             '${getTranslated('hello', context)}, ${profileProvider.userInfoModel!.fName}!',
+              //             style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeLarge),
+              //           ),
+              //         );
+              //       }
+              //       return const SizedBox();
+              //     },
+              //   ),
+              // ),
 
               // Search Button
               ResponsiveHelper.isDesktop(context) ? const SliverToBoxAdapter(child: SizedBox()) : SliverPersistentHeader(
@@ -186,52 +186,24 @@ class _HomeScreenState extends State<HomeScreen> {
               SliverToBoxAdapter(
                 child: Column(
                   children: [
+                    ResponsiveHelper.isDesktop(context) ? const VideoBannerWidget() : const VideoBannerWidget(),
+                    ResponsiveHelper.isDesktop(context) ? const FeaturesBarWidget() : const SizedBox(),
                     Center(child: SizedBox(
                       width: Dimensions.webScreenWidth,
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
-                        ResponsiveHelper.isDesktop(context) ? Padding(
-                          padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault),
-                          child: Consumer<BannerProvider>(
-                            builder: (context, bannerProvider, _) {
-                              return bannerProvider.bannerList == null ? const MainSliderShimmerWidget() : (bannerProvider.bannerList?.isNotEmpty ?? false) ? SizedBox(
-                                height: 380,
-                                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-
-                                  if(bannerProvider.bannerList!.isNotEmpty) SizedBox(
-                                    width: bannerProvider.secondaryBannerList!.isNotEmpty ? 780 : Dimensions.webScreenWidth,
-                                    child: MainSliderWidget(
-                                      bannerList: bannerProvider.bannerList,
-                                      bannerType: BannerType.primary,
-                                      isMainOnly: bannerProvider.secondaryBannerList!.isEmpty,
-                                    ),
-                                  ),
-
-                                  if(bannerProvider.secondaryBannerList!.isNotEmpty) SizedBox(
-                                    width: 380,
-                                    child: MainSliderWidget(
-                                      bannerList: bannerProvider.secondaryBannerList,
-                                      bannerType: BannerType.secondary,
-                                    ),
-                                  ),
-
-                                ]),
-                              ) : const SizedBox();
-                            }
-                          ),
-                        ):  const SizedBox(),
-
+                        // Features Bar
                         const CategoryWidget(),
 
                         /// Flash Sale
                         const FlashSaleWidget(),
 
                         /// Banner
-                        ResponsiveHelper.isDesktop(context) ? const SizedBox() : Consumer<BannerProvider>(
-                          builder: (context, banner, child) {
-                            return banner.bannerList == null ? const BannerWidget() : banner.bannerList!.isEmpty ? const SizedBox() : const BannerWidget();
-                          },
-                        ) ,
+                        // ResponsiveHelper.isDesktop(context) ? const SizedBox() : Consumer<BannerProvider>(
+                        //   builder: (context, banner, child) {
+                        //     return banner.bannerList == null ? const BannerWidget() : banner.bannerList!.isEmpty ? const SizedBox() : const BannerWidget();
+                        //   },
+                        // ) ,
 
                         /// Offer Product
                         Consumer<ProductProvider>(
@@ -267,7 +239,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               ),
                               SizedBox(
-                                height: 417, // Adjust height as needed
+                                height: 540, // Adjust height as needed
                                 child: ListView.builder(
                                   scrollDirection: Axis.horizontal,
                                   itemCount: categoryProvider.featureCategoryMode?.featuredData?.length ?? 0,
@@ -306,6 +278,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ProductListWidget(scrollController: scrollController, filterType: filterType),
                         const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
+                       
                       ]),
                     )),
 

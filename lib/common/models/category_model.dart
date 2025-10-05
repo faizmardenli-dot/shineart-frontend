@@ -9,6 +9,7 @@ class CategoryModel {
   String? _image;
   String? _banner;
   int? _totalProductQuantity;
+  List<CategoryModel>? _subCategories;
 
   CategoryModel(
       {int? id,
@@ -21,6 +22,7 @@ class CategoryModel {
         String? image,
         String? banner,
         int? totalProductQuantity,
+        List<CategoryModel>? subCategories,
       }) {
     _id = id;
     _name = name;
@@ -30,6 +32,7 @@ class CategoryModel {
     _createdAt = createdAt;
     _updatedAt = updatedAt;
     _image = image;
+    _subCategories = subCategories;
     _banner = banner;
     _totalProductQuantity = totalProductQuantity;
   }
@@ -44,6 +47,7 @@ class CategoryModel {
   String? get image => _image;
   String? get banner => _banner;
   int? get totalProductQuantity => _totalProductQuantity;
+  List<CategoryModel>? get subCategories => _subCategories;
 
   CategoryModel.fromJson(Map<String, dynamic> json) {
     _id = json['id'];
@@ -52,6 +56,9 @@ class CategoryModel {
     _position = json['position'];
     _status = json['status'];
     _createdAt = json['created_at'];
+    _subCategories = (json['childes'] as List<dynamic>?)
+        ?.map((e) => CategoryModel.fromJson(e))
+        .toList();
     _updatedAt = json['updated_at'];
     _image = json['image_fullpath'];
     if(json['banner_image_fullpath']!=null){

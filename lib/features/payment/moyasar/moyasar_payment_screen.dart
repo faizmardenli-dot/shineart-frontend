@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:shineart_user/common/enums/footer_type_enum.dart';
-import 'package:webview_flutter/webview_flutter.dart';
 import 'package:shineart_user/features/payment/moyasar/widgets/webview_screen.dart';
 import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/utill/app_constants.dart';
@@ -23,10 +21,10 @@ class MoyasarPaymentScreen extends StatefulWidget {
   final Function(MoyasarPaymentResponse) onPaymentComplete;
 
   const MoyasarPaymentScreen({
-    Key? key,
+    super.key,
     required this.orderData,
     required this.onPaymentComplete,
-  }) : super(key: key);
+  });
 
   @override
   State<MoyasarPaymentScreen> createState() => _MoyasarPaymentScreenState();

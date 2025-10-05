@@ -1,14 +1,11 @@
 import 'package:shineart_user/common/models/order_model.dart';
 import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/features/splash/providers/splash_provider.dart';
-import 'package:shineart_user/utill/color_resources.dart';
 import 'package:shineart_user/utill/dimensions.dart';
 import 'package:shineart_user/utill/images.dart';
 import 'package:shineart_user/utill/styles.dart';
-import 'package:shineart_user/common/widgets/rating_bar_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 class DeliveryManWidget extends StatelessWidget {
   final DeliveryMan? deliveryMan;

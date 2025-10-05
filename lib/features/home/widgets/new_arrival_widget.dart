@@ -58,7 +58,7 @@ class _NewArrivalWidgetState extends State<NewArrivalWidget> {
               const SizedBox(height: Dimensions.paddingSizeDefault),
 
               SizedBox(
-                height: 170,
+                height: 200,
                 child: ListView.builder(
                   physics: const ClampingScrollPhysics(),
                   controller: scrollController,
@@ -67,7 +67,7 @@ class _NewArrivalWidgetState extends State<NewArrivalWidget> {
                   scrollDirection: Axis.horizontal,
                   itemBuilder: (ctx, index) => productProvider.newArrivalProductsModel == null ? SizedBox(
                     width: ResponsiveHelper.isDesktop(context) ? 380 : MediaQuery.of(context).size.width * 0.85,
-                    height: 170,
+                    height: 200,
                     child: const Padding(
                       padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
                       child: ProductShimmerWidget(isEnabled: true),
@@ -82,7 +82,7 @@ class _NewArrivalWidgetState extends State<NewArrivalWidget> {
                       right: isLtr ? 0 : Dimensions.paddingSizeExtraSmall,
                     ),
                     width: ResponsiveHelper.isDesktop(context) ? 360 : MediaQuery.of(context).size.width * 0.85,
-                    height: 170,
+                    height: 200,
                     child: ProductCardWidget(
                       product: productProvider.newArrivalProductsModel!.products![index],
                       direction: Axis.horizontal,

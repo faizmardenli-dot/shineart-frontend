@@ -133,7 +133,9 @@ class _ProductDescriptionView extends StatelessWidget {
 
       Text(
         product.name ?? '', maxLines: 2, textAlign: direction == Axis.vertical ? TextAlign.center : TextAlign.start,
-        overflow: TextOverflow.ellipsis, style: rubikRegular,
+        overflow: TextOverflow.ellipsis, style: rubikRegular.copyWith(
+              fontSize: Dimensions.fontSizeLarge,
+            ),
       ),
       const SizedBox(height: Dimensions.paddingSizeSmall),
 
@@ -144,6 +146,18 @@ class _ProductDescriptionView extends StatelessWidget {
         direction: direction,
         isFeaturedUser: isFeaturedUser,
       ),
+
+      if (product.productCode != null && product.productCode!.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
+          child: Text(
+            'SKU: ${product.productCode}',
+            style: rubikRegular.copyWith(
+              fontSize: Dimensions.fontSizeDefault,
+            ),
+            textAlign: direction == Axis.vertical ? TextAlign.center : TextAlign.start,
+          ),
+        ),
 
 
 
@@ -274,7 +288,7 @@ class ProductImageView extends StatelessWidget {
                   image: '${splashProvider.baseUrls!.productImageUrl}/${product.image![0]}',
                   width: isVertical ? 350 : 150,
                   fit: BoxFit.cover,
-                  height: 160,
+                  height: 280,
                 ),
 
                 if(isVertical) Positioned.fill(child: Padding(
@@ -417,7 +431,7 @@ class _PriceView extends StatelessWidget {
         child: FittedBox(child: CustomDirectionalityWidget(
           child: Text(
             PriceConverterHelper.convertPrice(isFeaturedUser ? (product.featuredPrice ?? price) : price, discount: product.discount, discountType: product.discountType),
-            style: rubikMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
+            style: rubikMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),

@@ -44,7 +44,6 @@ class RegistrationProvider with ChangeNotifier {
     ApiResponseModel apiResponse = await authRepo!.registration(signUpModel);
     ResponseModel responseModel;
     String? token;
-    String? tempToken;
 
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       showCustomSnackBar(getTranslated('registration_successful', context), Get.context!, isError: false);
@@ -54,7 +53,6 @@ class RegistrationProvider with ChangeNotifier {
       if(map.containsKey('token')){
         token = map["token"];
       }else if(map.containsKey('temporary_token')){
-        tempToken = map["temporary_token"];
       }
 
       if(token != null){

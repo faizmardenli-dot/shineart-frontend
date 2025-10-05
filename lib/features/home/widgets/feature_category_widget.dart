@@ -52,7 +52,7 @@ class _FeatureCategoryWidgetState extends State<FeatureCategoryWidget> {
                 verticalPosition: 125,
                 isShowForwardButton: (widget.featuredCategory?.products?.length ?? 0) > 5,
                 child: SizedBox(
-                  height: 320,
+                  height: 440,
                   width: MediaQuery.of(context).size.width,
                   child: ListView.builder(
                     controller: scrollController,
@@ -62,8 +62,8 @@ class _FeatureCategoryWidgetState extends State<FeatureCategoryWidget> {
                     padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
                     itemBuilder: (ctx, index) => widget.featuredCategory!.products![index].status! ? Container(
                       margin: const EdgeInsets.only(right: Dimensions.paddingSizeSmall),
-                      width: ResponsiveHelper.isDesktop(context) ? 210 : MediaQuery.of(context).size.width * 0.55,
-                      height: 320,
+                      width: ResponsiveHelper.isDesktop(context) ? 320 : MediaQuery.of(context).size.width * 0.55,
+                      height: 440,
                       child: ProductCardWidget(
                         product: widget.featuredCategory!.products![index],
                       ),

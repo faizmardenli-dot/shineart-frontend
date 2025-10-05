@@ -3,6 +3,7 @@ import 'package:shineart_user/features/category/providers/category_provider.dart
 import 'package:shineart_user/features/home/widgets/categories_web_widget.dart';
 import 'package:shineart_user/features/home/widgets/category_shimmer_widget.dart';
 import 'package:shineart_user/helper/responsive_helper.dart';
+import 'package:shineart_user/localization/app_localization.dart';
 import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/utill/dimensions.dart';
 import 'package:shineart_user/utill/images.dart';
@@ -26,7 +27,7 @@ class CategoryWidget extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraLarge,bottom: Dimensions.paddingSizeLarge),
               child: Align(
-                alignment: Alignment.centerLeft,
+                alignment: AppLocalization.of(context)!.locale.languageCode == 'ar' ? Alignment.centerRight : Alignment.centerLeft,
                 child: Text(getTranslated('all_categories', context), style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeOverLarge)),
               ),
             ) : Padding(
@@ -38,55 +39,63 @@ class CategoryWidget extends StatelessWidget {
                 },
               ),
             ),
-            ResponsiveHelper.isDesktop(context) ? const CategoriesWebWidget() : Row(children: [
-              Expanded(
-                child: SizedBox(
-                  height: 90,
-                  child: category.categoryList != null ? category.categoryList!.isNotEmpty ? ListView.builder(
-                    itemCount: category.categoryList!.length,
-                    padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
-                    physics: const BouncingScrollPhysics(),
-                    scrollDirection: Axis.horizontal,
-                    itemBuilder: (context, index) {
-                      return Padding(
-                        padding: const EdgeInsets.only(right: Dimensions.paddingSizeDefault),
-                        child: InkWell(
-                          onTap: ()=> RouteHelper.getCategoryRoute(context, category.categoryList![index], action: RouteAction.push),
-                          child: Column(children: [
-
-                            Container( width: 65, height: 65,
-                             
-                              child: ClipRRect(
-                                borderRadius: const BorderRadius.all(Radius.circular(15)),
-                                child: FadeInImage.assetNetwork(
-                                  placeholder: Images.placeholder(context),
-                                  image: '${category.categoryList![index].image}',
-                                  width: 65, height: 65, fit: BoxFit.cover,
-                                  imageErrorBuilder: (c,o,t)=> Image.asset(Images.placeholder(context),width: 65, height: 65, fit: BoxFit.cover,),
-                                ),
-                              ),
-                            ),
-
-                            SizedBox(
-                              width: 60,
-                              child: Center(
-                                child: Text(
-                                  category.categoryList![index].name!,
-                                  style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ),
-
-                          ]),
+            ResponsiveHelper.isDesktop(context) ? const CategoriesWebWidget() : (category.categoryList != null
+                ? category.categoryList!.isNotEmpty
+                    ? GridView.builder(
+                        // Let the grid take only needed height (no fixed 400 so items can be larger)
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 4, // four columns
+                          crossAxisSpacing: 16,
+                          mainAxisSpacing: 18,
+                          childAspectRatio: 1, // square cells
                         ),
-                      );
-                    },
-                  ) : Center(child: Text(getTranslated('no_category_available', context))) : const CategoryShimmerWidget(),
-                ),
-              ),
-            ]),
+                        // Show max 8 (2 rows)
+                        itemCount: category.categoryList!.length > 8 ? 8 : category.categoryList!.length,
+                        itemBuilder: (context, index) {
+                          final item = category.categoryList![index];
+                          return InkWell(
+                            onTap: () => RouteHelper.getCategoryRoute(context, item, action: RouteAction.push),
+                            child: Column(
+                              children: [
+                                // Square image fills available width of grid cell
+                                Expanded(
+                                  child: AspectRatio(
+                                    aspectRatio: 1,
+                                    child: ClipRRect(
+                                      // Fully square (no rounding). Change radius if tiny rounding desired.
+                                      borderRadius: BorderRadius.zero,
+                                      child: FadeInImage.assetNetwork(
+                                        placeholder: Images.placeholder(context),
+                                        image: '${item.image}',
+                                        fit: BoxFit.cover,
+                                        imageErrorBuilder: (c, o, t) => Image.asset(Images.placeholder(context), fit: BoxFit.cover),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                SizedBox(
+                                  height: 32, // reserve space for up to 2 lines
+                                  child: Center(
+                                    child: Text(
+                                      item.name ?? '',
+                                      style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      )
+                    : Center(child: Text(getTranslated('no_category_available', context)))
+                : const CategoryShimmerWidget()),
           ],
         ) : const SizedBox();
       },

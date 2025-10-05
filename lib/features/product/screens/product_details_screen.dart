@@ -153,6 +153,17 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         ]),
                         const SizedBox(height: Dimensions.paddingSizeDefault),
 
+                        if (productProvider.product?.productCode != null && productProvider.product!.productCode!.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+                            child: Text(
+                              'Product Code: ${productProvider.product!.productCode}',
+                              style: rubikRegular.copyWith(
+                                fontSize: Dimensions.fontSizeDefault,
+                                color: Theme.of(context).hintColor,
+                              ),
+                            ),
+                          ),
 
                         /// Variation
                         const VariationViewWidget(),
@@ -226,6 +237,18 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                               ),
                             ]),
                             const SizedBox(height: Dimensions.paddingSizeLarge),
+
+                            if (productProvider.product?.productCode != null && productProvider.product!.productCode!.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+                                child: Text(
+                                  'Product Code: ${productProvider.product!.productCode}',
+                                  style: rubikRegular.copyWith(
+                                    fontSize: Dimensions.fontSizeDefault,
+                                    color: Theme.of(context).hintColor,
+                                  ),
+                                ),
+                              ),
 
                             /// Variation
                             const VariationViewWidget(),

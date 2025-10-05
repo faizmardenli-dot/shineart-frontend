@@ -39,7 +39,7 @@ class ProductListWidget extends StatelessWidget {
                 crossAxisSpacing: ResponsiveHelper.isDesktop(context) ? 13 : 5,
                 mainAxisSpacing: ResponsiveHelper.isDesktop(context) ? 13 : 5,
                 childAspectRatio: ResponsiveHelper.isDesktop(context) ? (1/1.4) : 4,
-                crossAxisCount: ResponsiveHelper.isDesktop(context) ? 5 : ResponsiveHelper.isTab(context) ? 2 : 1),
+                crossAxisCount: ResponsiveHelper.isDesktop(context) ? 4 : ResponsiveHelper.isTab(context) ? 2 : 1),
             itemCount: productProvider.latestProductModel?.products?.length,
             itemBuilder: (BuildContext context, int index) {
               return ProductCardWidget(product: productProvider.latestProductModel!.products![index]);

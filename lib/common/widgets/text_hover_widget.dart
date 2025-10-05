@@ -18,6 +18,12 @@ class _TextHoverWidgetState extends State<TextHoverWidget> {
       onExit: (event) => onEntered(false),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
+        decoration: BoxDecoration(
+          color: isHovered ? Colors.grey.withOpacity(0.2) : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: const Color.fromARGB(0, 255, 255, 255), width: 1),
+        ),
+        padding: const EdgeInsets.only(left: 5, right: 5),
         child: widget.builder(isHovered),
       ),
     );

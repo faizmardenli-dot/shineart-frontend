@@ -13,7 +13,7 @@ class CartCountWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TextHoverWidget(builder: (isHover)=> Stack(clipBehavior: Clip.none, children: [
-      Icon(icon, color: isHover ? Theme.of(context).primaryColor : Theme.of(context).focusColor,
+      Icon(icon, color: isHover ? Theme.of(context).primaryColor : Colors.white,
         size: Dimensions.paddingSizeExtraLarge,
       ),
 

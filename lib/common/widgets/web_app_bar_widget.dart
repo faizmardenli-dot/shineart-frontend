@@ -1,10 +1,5 @@
 import 'package:shineart_user/common/enums/popup_menu_type_enum.dart';
-import 'package:shineart_user/common/widgets/cart_count_widget.dart';
-import 'package:shineart_user/helper/cart_helper.dart';
-import 'package:shineart_user/features/profile/providers/profile_provider.dart';
 import 'package:shineart_user/provider/theme_provider.dart';
-import 'package:shineart_user/features/wishlist/providers/wishlist_provider.dart';
-import 'package:shineart_user/common/widgets/custom_image_widget.dart';
 import 'package:shineart_user/common/widgets/on_hover.dart';
 import 'package:shineart_user/common/widgets/profile_hover_widget.dart';
 import 'package:shineart_user/common/widgets/theme_switch_button_widget.dart';
@@ -15,19 +10,15 @@ import '../models/category_model.dart';
 import '../models/language_model.dart';
 import '../../localization/language_constrants.dart';
 import '../../features/auth/providers/auth_provider.dart';
-import '../../features/cart/providers/cart_provider.dart';
 import '../../features/category/providers/category_provider.dart';
 import '../../provider/language_provider.dart';
 import '../../provider/localization_provider.dart';
 import '../../features/product/providers/product_provider.dart';
-import '../../features/search/providers/search_provider.dart';
 import '../../features/splash/providers/splash_provider.dart';
 import '../../utill/app_constants.dart';
 import '../../utill/dimensions.dart';
-import '../../utill/images.dart';
 import '../../utill/routes.dart';
 import '../../utill/styles.dart';
-import 'custom_text_field_widget.dart';
 import 'text_hover_widget.dart';
 import 'category_hover_widget.dart';
 import 'language_hover_widget.dart';
@@ -54,11 +45,15 @@ class _WebAppBarWidgetState extends State<WebAppBarWidget> {
   Widget build(BuildContext context) {
     Provider.of<LanguageProvider>(context, listen: false)
         .initializeAllLanguages(context);
-    final SplashProvider splashProvider =
-        Provider.of<SplashProvider>(context, listen: false);
+    Provider.of<SplashProvider>(context, listen: false);
+
+    // Check if current language is RTL
+    final bool isRTL = Directionality.of(context) == TextDirection.rtl ||
+        Localizations.localeOf(context).languageCode.toLowerCase().startsWith('ar');
 
     return Consumer<ThemeProvider>(builder: (context, themeProvider, _) {
       return Container(
+        height: 100,
         decoration: BoxDecoration(
           boxShadow: [
             BoxShadow(
@@ -131,44 +126,45 @@ class _WebAppBarWidgetState extends State<WebAppBarWidget> {
                       mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.center,
+                      textDirection: isRTL ? TextDirection.ltr : TextDirection.rtl,
                       children: [
                         Row(
                           children: [
-                            InkWell(
-                              onTap: () {
-                                Provider.of<ProductProvider>(context,
-                                        listen: false)
-                                    .offset = 1;
-                                RouteHelper.getMainRoute(context);
-                              },
-                              child: Consumer<SplashProvider>(
-                                  builder: (context, splash, child) =>
-                                      Row(children: [
-                                        SizedBox(
-                                            height: 30,
-                                            width: 30,
-                                            child: CustomImageWidget(
-                                              placeholder: Images.logo,
-                                              image: splash.baseUrls != null
-                                                  ? '${splash.baseUrls!.ecommerceImageUrl}/${splash.configModel!.appLogo}'
-                                                  : '',
-                                              fit: BoxFit.contain,
-                                            )),
-                                        const SizedBox(
-                                            width: Dimensions.paddingSizeSmall),
-                                        FittedBox(
-                                          child: Text(
-                                            splash.configModel?.ecommerceName ??
-                                                AppConstants.appName,
-                                            style: rubikBold.copyWith(
-                                                fontSize: 25,
-                                                color: Theme.of(context)
-                                                    .primaryColor),
-                                          ),
-                                        ),
-                                      ])),
-                            ),
-                            const SizedBox(width: 40),
+                            // InkWell(
+                            //   onTap: () {
+                            //     Provider.of<ProductProvider>(context,
+                            //             listen: false)
+                            //         .offset = 1;
+                            //     RouteHelper.getMainRoute(context);
+                            //   },
+                            //   child: Consumer<SplashProvider>(
+                            //       builder: (context, splash, child) =>
+                            //           Row(children: [
+                            //             SizedBox(
+                            //                 height: 30,
+                            //                 width: 30,
+                            //                 child: CustomImageWidget(
+                            //                   placeholder: Images.logo,
+                            //                   image: splash.baseUrls != null
+                            //                       ? '${splash.baseUrls!.ecommerceImageUrl}/${splash.configModel!.appLogo}'
+                            //                       : '',
+                            //                   fit: BoxFit.contain,
+                            //                 )),
+                            //             const SizedBox(
+                            //                 width: Dimensions.paddingSizeSmall),
+                            //             FittedBox(
+                            //               child: Text(
+                            //                 splash.configModel?.ecommerceName ??
+                            //                     AppConstants.appName,
+                            //                 style: rubikBold.copyWith(
+                            //                     fontSize: 25,
+                            //                     color: Theme.of(context)
+                            //                         .primaryColor),
+                            //               ),
+                            //             ),
+                            //           ])),
+                            // ),
+                            // const SizedBox(width: 40),
                             TextHoverWidget(
                                 builder: (isHovered) => OnHover(
                                       child: InkWell(
@@ -190,262 +186,296 @@ class _WebAppBarWidgetState extends State<WebAppBarWidget> {
                                       ),
                                     )),
                             const SizedBox(width: 25),
+                            // TextHoverWidget(
+                            //     builder: (isHovered) => OnHover(
+                            //           child: MouseRegion(
+                            //               onHover: (details) {
+                            //                 if (Provider.of<CategoryProvider>(
+                            //                             context,
+                            //                             listen: false)
+                            //                         .categoryList !=
+                            //                     null) {
+                            //                   _showPopupMenu(
+                            //                       details.position,
+                            //                       context,
+                            //                       PopupMenuType.category);
+                            //                 }
+                            //               },
+                            //               child: Row(children: [
+                            //                 Text(
+                            //                     getTranslated(
+                            //                         'categories', context),
+                            //                     style: rubikMedium),
+                            //                 const SizedBox(
+                            //                     width: Dimensions
+                            //                         .paddingSizeExtraSmall),
+                            //                 Icon(Icons.expand_more,
+                            //                     color: Theme.of(context)
+                            //                         .primaryColor,
+                            //                     size: Dimensions
+                            //                         .paddingSizeDefault),
+                            //               ])),
+                            //         )),
                             TextHoverWidget(
                                 builder: (isHovered) => OnHover(
-                                      child: MouseRegion(
-                                          onHover: (details) {
-                                            if (Provider.of<CategoryProvider>(
-                                                        context,
-                                                        listen: false)
-                                                    .categoryList !=
-                                                null) {
-                                              _showPopupMenu(
-                                                  details.position,
-                                                  context,
-                                                  PopupMenuType.category);
-                                            }
-                                          },
-                                          child: Row(children: [
-                                            Text(
-                                                getTranslated(
-                                                    'categories', context),
-                                                style: rubikMedium),
-                                            const SizedBox(
-                                                width: Dimensions
-                                                    .paddingSizeExtraSmall),
-                                            Icon(Icons.expand_more,
-                                                color: Theme.of(context)
-                                                    .primaryColor,
-                                                size: Dimensions
-                                                    .paddingSizeDefault),
-                                          ])),
+                                      child: InkWell(
+                                        onTap: () =>
+                                            RouteHelper.getAboutUsRouteV3(
+                                                context),
+                                        child: Text(
+                                          getTranslated('about_us', context),
+                                          style: rubikMedium.copyWith(
+                                            color: isHovered
+                                                ? Theme.of(context).primaryColor
+                                                : null,
+                                          ),
+                                        ),
+                                      ),
+                                    )),
+                            const SizedBox(width: 25),
+
+                            TextHoverWidget(
+                                builder: (isHovered) => OnHover(
+                                      child: InkWell(
+                                        onTap: () =>
+                                            RouteHelper.getSupportRoute(
+                                                context),
+                                        child: Text(
+                                          getTranslated('contact_us', context),
+                                          style: rubikMedium.copyWith(
+                                            color: isHovered
+                                                ? Theme.of(context).primaryColor
+                                                : null,
+                                          ),
+                                        ),
+                                      ),
                                     )),
                           ],
                         ),
                         Row(children: [
-                          TextHoverWidget(
-                              builder: (isHover) => Container(
-                                    width: 400,
-                                    height: 41,
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(
-                                          Dimensions.paddingSizeLarge),
-                                    ),
-                                    child: Consumer<SearchProvider>(
-                                        builder: (context, search, _) =>
-                                            Container(
-                                              decoration: BoxDecoration(
-                                                  border: Border.all(
-                                                      color: Theme.of(context)
-                                                          .primaryColor
-                                                          .withValues(
-                                                              alpha: 0.07),
-                                                      width: 1),
-                                                  borderRadius: BorderRadius
-                                                      .circular(Dimensions
-                                                          .paddingSizeLarge)),
-                                              child: CustomTextFieldWidget(
-                                                contentPadding:
-                                                    const EdgeInsets.symmetric(
-                                                        vertical: Dimensions
-                                                            .paddingSizeSmall,
-                                                        horizontal: Dimensions
-                                                            .paddingSizeSmall),
-                                                hintText: getTranslated(
-                                                    'search_items_here',
-                                                    context),
-                                                hintFontSize:
-                                                    Dimensions.fontSizeSmall,
-                                                fillColor: Colors.transparent,
-                                                isShowSuffixIcon: true,
-                                                isIcon: true,
-                                                suffixAssetUrl: search.isSearch
-                                                    ? Images.search
-                                                    : Images.close,
-                                                onChanged: (str) {
-                                                  str.length = 0;
-                                                  search.getSearchText(str);
-                                                },
-                                                onSuffixTap: () {
-                                                  if (search.searchController
-                                                          .text.isNotEmpty &&
-                                                      search.isSearch == true) {
-                                                    Provider.of<SearchProvider>(
-                                                            context,
-                                                            listen: false)
-                                                        .saveSearchAddress(search
-                                                            .searchController
-                                                            .text);
-                                                    RouteHelper
-                                                        .getSearchResultRoute(
-                                                            context,
-                                                            text: search
-                                                                .searchController
-                                                                .text);
+                          // TextHoverWidget(
+                          //     builder: (isHover) => Container(
+                          //           width: 400,
+                          //           height: 41,
+                          //           alignment: Alignment.center,
+                          //           decoration: BoxDecoration(
+                          //             borderRadius: BorderRadius.circular(
+                          //                 Dimensions.paddingSizeLarge),
+                          //           ),
+                          //           child: Consumer<SearchProvider>(
+                          //               builder: (context, search, _) =>
+                          //                   Container(
+                          //                     decoration: BoxDecoration(
+                          //                         border: Border.all(
+                          //                             color: Theme.of(context)
+                          //                                 .primaryColor
+                          //                                 .withValues(
+                          //                                     alpha: 0.07),
+                          //                             width: 1),
+                          //                         borderRadius: BorderRadius
+                          //                             .circular(Dimensions
+                          //                                 .paddingSizeLarge)),
+                          //                     child: CustomTextFieldWidget(
+                          //                       contentPadding:
+                          //                           const EdgeInsets.symmetric(
+                          //                               vertical: Dimensions
+                          //                                   .paddingSizeSmall,
+                          //                               horizontal: Dimensions
+                          //                                   .paddingSizeSmall),
+                          //                       hintText: getTranslated(
+                          //                           'search_items_here',
+                          //                           context),
+                          //                       hintFontSize:
+                          //                           Dimensions.fontSizeSmall,
+                          //                       fillColor: Colors.transparent,
+                          //                       isShowSuffixIcon: true,
+                          //                       isIcon: true,
+                          //                       suffixAssetUrl: search.isSearch
+                          //                           ? Images.search
+                          //                           : Images.close,
+                          //                       onChanged: (str) {
+                          //                         str.length = 0;
+                          //                         search.getSearchText(str);
+                          //                       },
+                          //                       onSuffixTap: () {
+                          //                         if (search.searchController
+                          //                                 .text.isNotEmpty &&
+                          //                             search.isSearch == true) {
+                          //                           Provider.of<SearchProvider>(
+                          //                                   context,
+                          //                                   listen: false)
+                          //                               .saveSearchAddress(search
+                          //                                   .searchController
+                          //                                   .text);
+                          //                           RouteHelper
+                          //                               .getSearchResultRoute(
+                          //                                   context,
+                          //                                   text: search
+                          //                                       .searchController
+                          //                                       .text);
 
-                                                    search.changeSearchStatus();
-                                                  } else if (search
-                                                          .searchController
-                                                          .text
-                                                          .isNotEmpty &&
-                                                      search.isSearch ==
-                                                          false) {
-                                                    search.searchController
-                                                        .clear();
-                                                    search.getSearchText('');
+                          //                           search.changeSearchStatus();
+                          //                         } else if (search
+                          //                                 .searchController
+                          //                                 .text
+                          //                                 .isNotEmpty &&
+                          //                             search.isSearch ==
+                          //                                 false) {
+                          //                           search.searchController
+                          //                               .clear();
+                          //                           search.getSearchText('');
 
-                                                    search.changeSearchStatus();
-                                                  }
-                                                },
-                                                controller:
-                                                    search.searchController,
-                                                inputAction:
-                                                    TextInputAction.search,
-                                                onSubmit: (text) {
-                                                  if (search.searchController
-                                                      .text.isNotEmpty) {
-                                                    Provider.of<SearchProvider>(
-                                                            context,
-                                                            listen: false)
-                                                        .saveSearchAddress(search
-                                                            .searchController
-                                                            .text);
-                                                    RouteHelper
-                                                        .getSearchResultRoute(
-                                                            context,
-                                                            text: search
-                                                                .searchController
-                                                                .text);
+                          //                           search.changeSearchStatus();
+                          //                         }
+                          //                       },
+                          //                       controller:
+                          //                           search.searchController,
+                          //                       inputAction:
+                          //                           TextInputAction.search,
+                          //                       onSubmit: (text) {
+                          //                         if (search.searchController
+                          //                             .text.isNotEmpty) {
+                          //                           Provider.of<SearchProvider>(
+                          //                                   context,
+                          //                                   listen: false)
+                          //                               .saveSearchAddress(search
+                          //                                   .searchController
+                          //                                   .text);
+                          //                           RouteHelper
+                          //                               .getSearchResultRoute(
+                          //                                   context,
+                          //                                   text: search
+                          //                                       .searchController
+                          //                                       .text);
 
-                                                    search.changeSearchStatus();
-                                                  }
-                                                },
-                                              ),
-                                            )),
-                                  )),
-                          const SizedBox(width: Dimensions.paddingSizeLarge),
-                          OnHover(
-                              child: InkWell(
-                            onTap: () => RouteHelper.getCouponRoute(context,
-                                action: RouteAction.push),
-                            child: Container(
-                              height: 40,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(32),
-                                color: Theme.of(context).secondaryHeaderColor,
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: Dimensions.paddingSizeDefault,
-                              ),
-                              child: Row(children: [
-                                const SizedBox(
-                                    width: Dimensions.paddingSizeExtraSmall),
-                                Image.asset(Images.coupon, height: 16),
-                                const SizedBox(
-                                    width: Dimensions.paddingSizeSmall),
-                                Text(getTranslated('coupon', context),
-                                    style: rubikMedium.copyWith(
-                                      fontSize: Dimensions.fontSizeSmall,
-                                      color: themeProvider.darkTheme
-                                          ? Theme.of(context).primaryColor
-                                          : Theme.of(context)
-                                              .textTheme
-                                              .titleMedium
-                                              ?.color,
-                                    )),
-                                const SizedBox(
-                                    width: Dimensions.paddingSizeExtraSmall),
-                              ]),
-                            ),
-                          )),
-                          const SizedBox(width: Dimensions.paddingSizeLarge),
-                          OnHover(
-                              child: InkWell(
-                            onTap: () => RouteHelper.getDashboardRoute(
-                                context, 'favourite'),
-                            child: Consumer<WishListProvider>(
-                                builder: (context, wishListProvider, _) =>
-                                    CartCountWidget(
-                                      count:
-                                          wishListProvider.wishList?.length ??
-                                              0,
-                                      icon: Icons.favorite,
-                                    )),
-                          )),
-                          const SizedBox(width: Dimensions.paddingSizeLarge),
-                          OnHover(
-                              child: InkWell(
-                            onTap: () => RouteHelper.getDashboardRoute(
-                                context, 'cart',
-                                action: RouteAction.push),
-                            child: Consumer<CartProvider>(
-                                builder: (context, cartProvider, _) =>
-                                    CartCountWidget(
-                                      count: CartHelper.getCartItemCount(
-                                          cartProvider.cartList),
-                                      icon: Icons.shopping_cart,
-                                    )),
-                          )),
-                          const SizedBox(width: Dimensions.paddingSizeLarge),
-                          Consumer<AuthProvider>(
-                              builder: (context, authProvider, _) => InkWell(
-                                    onTap: () => !authProvider.isLoggedIn()
-                                        ? RouteHelper.getLoginRoute(context)
-                                        : () {},
-                                    child: TextHoverWidget(
-                                        builder: (isHover) => OnHover(
-                                            child: MouseRegion(
-                                                onHover: (details) {
-                                                  if (authProvider
-                                                      .isLoggedIn()) {
-                                                    _showPopupMenu(
-                                                        details.position,
-                                                        context,
-                                                        PopupMenuType.profile);
-                                                  }
-                                                },
-                                                child: authProvider.isLoggedIn()
-                                                    ? Consumer<ProfileProvider>(
-                                                        builder: (context,
-                                                            profileProvider,
-                                                            child) {
-                                                        return ClipRRect(
-                                                          borderRadius: BorderRadius
-                                                              .circular(Dimensions
-                                                                  .radiusSizeFifty),
-                                                          child:
-                                                              CustomImageWidget(
-                                                            image:
-                                                                '${splashProvider.baseUrls!.customerImageUrl}/${profileProvider.userInfoModel != null ? profileProvider.userInfoModel!.image : ''}',
-                                                            placeholder:
-                                                                Images.profile,
-                                                            height: 24,
-                                                            width: 24,
-                                                          ),
-                                                        );
-                                                      })
-                                                    : Image.asset(
-                                                        Images.profile,
-                                                        height: 24,
-                                                        width: 24,
-                                                        color: isHover
-                                                            ? Theme.of(context)
-                                                                .primaryColor
-                                                            : Theme.of(context)
-                                                                .focusColor,
-                                                      )))),
-                                  )),
-                          const SizedBox(width: Dimensions.paddingSizeLarge),
-                          OnHover(
-                              child: IconButton(
-                            onPressed: () => RouteHelper.getDashboardRoute(
-                                context, 'menu',
-                                action: RouteAction.push),
-                            icon: Icon(Icons.menu,
-                                size: Dimensions.paddingSizeExtraLarge,
-                                color: Theme.of(context).primaryColor),
-                          )),
+                          //                           search.changeSearchStatus();
+                          //                         }
+                          //                       },
+                          //                     ),
+                          //                   )),
+                          //         )),
+                          // const SizedBox(width: Dimensions.paddingSizeLarge),
+                          // OnHover(
+                          //     child: InkWell(
+                          //   onTap: () => RouteHelper.getCouponRoute(context,
+                          //       action: RouteAction.push),
+                          //   child: Container(
+                          //     height: 40,
+                          //     decoration: BoxDecoration(
+                          //       borderRadius: BorderRadius.circular(32),
+                          //       color: Theme.of(context).secondaryHeaderColor,
+                          //     ),
+                          //     padding: const EdgeInsets.symmetric(
+                          //       horizontal: Dimensions.paddingSizeDefault,
+                          //     ),
+                          //     child: Row(children: [
+                          //       const SizedBox(
+                          //           width: Dimensions.paddingSizeExtraSmall),
+                          //       Image.asset(Images.coupon, height: 16),
+                          //       const SizedBox(
+                          //           width: Dimensions.paddingSizeSmall),
+                          //       Text(getTranslated('coupon', context),
+                          //           style: rubikMedium.copyWith(
+                          //             fontSize: Dimensions.fontSizeSmall,
+                          //             color: themeProvider.darkTheme
+                          //                 ? Theme.of(context).primaryColor
+                          //                 : Theme.of(context)
+                          //                     .textTheme
+                          //                     .titleMedium
+                          //                     ?.color,
+                          //           )),
+                          //       const SizedBox(
+                          //           width: Dimensions.paddingSizeExtraSmall),
+                          //     ]),
+                          //   ),
+                          // )),
+                          // const SizedBox(width: Dimensions.paddingSizeLarge),
+                          // OnHover(
+                          //     child: InkWell(
+                          //   onTap: () => RouteHelper.getDashboardRoute(
+                          //       context, 'favourite'),
+                          //   child: Consumer<WishListProvider>(
+                          //       builder: (context, wishListProvider, _) =>
+                          //           CartCountWidget(
+                          //             count:
+                          //                 wishListProvider.wishList?.length ??
+                          //                     0,
+                          //             icon: Icons.favorite,
+                          //           )),
+                          // )),
+                          // const SizedBox(width: Dimensions.paddingSizeLarge),
+                          // OnHover(
+                          //     child: InkWell(
+                          //   onTap: () => RouteHelper.getDashboardRoute(
+                          //       context, 'cart',
+                          //       action: RouteAction.push),
+                          //   child: Consumer<CartProvider>(
+                          //       builder: (context, cartProvider, _) =>
+                          //           CartCountWidget(
+                          //             count: CartHelper.getCartItemCount(
+                          //                 cartProvider.cartList),
+                          //             icon: Icons.shopping_cart,
+                          //           )),
+                          // )),
+                          // const SizedBox(width: Dimensions.paddingSizeLarge),
+                          // Consumer<AuthProvider>(
+                          //     builder: (context, authProvider, _) => InkWell(
+                          //           onTap: () => !authProvider.isLoggedIn()
+                          //               ? RouteHelper.getLoginRoute(context)
+                          //               : () {},
+                          //           child: TextHoverWidget(
+                          //               builder: (isHover) => OnHover(
+                          //                   child: MouseRegion(
+                          //                       onHover: (details) {
+                          //                         if (authProvider
+                          //                             .isLoggedIn()) {
+                          //                           _showPopupMenu(
+                          //                               details.position,
+                          //                               context,
+                          //                               PopupMenuType.profile);
+                          //                         }
+                          //                       },
+                          //                       child: authProvider.isLoggedIn()
+                          //                           ? Consumer<ProfileProvider>(
+                          //                               builder: (context,
+                          //                                   profileProvider,
+                          //                                   child) {
+                          //                               return ClipRRect(
+                          //                                 borderRadius: BorderRadius
+                          //                                     .circular(Dimensions
+                          //                                         .radiusSizeFifty),
+                          //                                 child:
+                          //                                     CustomImageWidget(
+                          //                                   image:
+                          //                                       '${splashProvider.baseUrls!.customerImageUrl}/${profileProvider.userInfoModel != null ? profileProvider.userInfoModel!.image : ''}',
+                          //                                   placeholder:
+                          //                                       Images.profile,
+                          //                                   height: 24,
+                          //                                   width: 24,
+                          //                                 ),
+                          //                               );
+                          //                             })
+                          //                           : Image.asset(
+                          //                               Images.profile,
+                          //                               height: 24,
+                          //                               width: 24,
+                          //                               color: isHover
+                          //                                   ? Theme.of(context)
+                          //                                       .primaryColor
+                          //                                   : Theme.of(context)
+                          //                                       .focusColor,
+                          //                             )))),
+                          //         )),
+                          // const SizedBox(width: Dimensions.paddingSizeLarge),
+                          // OnHover(
+                          //     child: IconButton(
+                          //   onPressed: () => RouteHelper.getDashboardRoute(
+                          //       context, 'menu',
+                          //       action: RouteAction.push),
+                          //   icon: Icon(Icons.menu,
+                          //       size: Dimensions.paddingSizeExtraLarge,
+                          //       color: Theme.of(context).primaryColor),
+                          // )),
                         ])
                       ],
                     ),
@@ -456,6 +486,7 @@ class _WebAppBarWidgetState extends State<WebAppBarWidget> {
                   ? const SizedBox.shrink()
                   : Container(
                       height: 30, // Adjust height as needed
+                      // ignore: deprecated_member_use
                       color: Colors.red.withOpacity(0.8),
                       width: double.infinity,
                       child: Center(
@@ -485,7 +516,8 @@ class _WebAppBarWidgetState extends State<WebAppBarWidget> {
                                 textAlign: TextAlign.center,
                               ),
                               InkWell(
-                                onTap: () => RouteHelper.getCreateAccountRoute(context),
+                                onTap: () =>
+                                    RouteHelper.getCreateAccountRoute(context),
                                 child: Text(
                                   getTranslated('login_banner_text_part3',
                                       context), // Register
@@ -524,7 +556,7 @@ class _WebAppBarWidgetState extends State<WebAppBarWidget> {
     });
   }
 
-Size get preferredSize => const Size(double.maxFinite, 200);
+  Size get preferredSize => const Size(double.maxFinite, 200);
 
   List<PopupMenuEntry<Object>> _categoryPopupList(BuildContext context) {
     List<PopupMenuEntry<Object>> list = <PopupMenuEntry<Object>>[];

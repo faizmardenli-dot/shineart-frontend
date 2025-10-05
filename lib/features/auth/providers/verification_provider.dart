@@ -228,6 +228,7 @@ class VerificationProvider with ChangeNotifier {
 
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
 
+      // ignore: unused_local_variable
       Map map = apiResponse.response!.data;
 
       final ProfileProvider profileProvider = Provider.of<ProfileProvider>(Get.context!, listen: false);

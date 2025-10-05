@@ -199,6 +199,14 @@
   "no_category_available": "لا توجد فئة متاحة",
   "no_offer_product_available": "لا يوجد منتج عرض متاح",
   "no_banner_available": "لا لافتة متاحة",
+  "next_day_delivery": "توصيل في اليوم التالي",
+  "next_day_delivery_subtitle": "للمدن الكبرى",
+  "more_than_8000_items": "أكثر من 8,000 منتج",
+  "more_than_8000_items_subtitle": "لمكان عملك",
+  "corporate_discount": "خصم الشركات",
+  "corporate_discount_subtitle": "عند تسجيل الدخول أو التسجيل",
+  "years_of_experience": "14 سنة من الخبرة",
+  "years_of_experience_subtitle": "في أساسيات مكان العمل",
   "restaurant_is_close_now": "المطعم قريب الآن ، سيفتح في",
   "not_available_now_break": "غير متوفر\nالآن",
   "not_available_now": "غير متوفر الآن",
@@ -577,5 +585,8 @@
   "login_banner_text_part2": " أو ",
   "login_banner_text_part3": "تسجيل",
   "login_banner_text_part4": " شركتك للاستفادة من",
-  "login_banner_text_part5": " جميع خدماتنا."
+  "login_banner_text_part5": " جميع خدماتنا.",
+  "company_profile_title": "تحميل ملف الشركة",
+  "company_profile_description": "احصل على ملف الشركة التفصيلي لمعرفة المزيد عن خدماتنا وعروضنا.",
+  "download_profile": "تحميل الملف"
 }
