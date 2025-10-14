@@ -6,11 +6,7 @@
 // طريقة الدفع للعميل المميز يجب ان تكون مثلا مدفوع
 import 'dart:async';
 import 'dart:io' as io;
-<<<<<<< HEAD
-import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
-=======
 // import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
->>>>>>> d978f0d (new edits)
 import 'package:go_router/go_router.dart';
 import 'package:shineart_user/common/models/notification_body.dart';
 import 'package:shineart_user/common/widgets/cookies_widget.dart';

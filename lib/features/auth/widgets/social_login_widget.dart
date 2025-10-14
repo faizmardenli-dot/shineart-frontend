@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
-<<<<<<< HEAD
-import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
-=======
-// import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
->>>>>>> d978f0d (new edits)
+// import 'package:s/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shineart_user/common/models/config_model.dart';
 import 'package:shineart_user/common/models/userinfo_model.dart';
