@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+<<<<<<< HEAD
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
+=======
+// import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
+>>>>>>> d978f0d (new edits)
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shineart_user/common/models/config_model.dart';
 import 'package:shineart_user/common/models/userinfo_model.dart';
@@ -97,6 +101,7 @@ class _SocialLoginWidgetState extends State<SocialLoginWidget> {
           if(AuthHelper.isFacebookLoginEnable(configModel))
             Expanded(child: InkWell(
               onTap: () async{
+<<<<<<< HEAD
                 LoginResult result = await FacebookAuth.instance.login();
 
                 if (result.status == LoginStatus.success) {
@@ -111,6 +116,22 @@ class _SocialLoginWidgetState extends State<SocialLoginWidget> {
                     ), route,
                   );
                 }
+=======
+                // LoginResult result = await FacebookAuth.instance.login();
+
+                // if (result.status == LoginStatus.success) {
+                //   Map userData = await FacebookAuth.instance.getUserData();
+
+
+                //   authProvider.socialLogin(
+                //     SocialLoginModel(
+                //       email: userData['email'], token: result.accessToken!.token, uniqueId: result.accessToken!.userId,
+                //       medium: SocialLoginOptionsEnum.facebook.name,
+                //       name: userData['name'],
+                //     ), route,
+                //   );
+                // }
+>>>>>>> d978f0d (new edits)
               },
               child: SocialButtonView(
                 text: getTranslated('continue_with_facebook', context),
@@ -186,6 +207,7 @@ class _SocialLoginWidgetState extends State<SocialLoginWidget> {
             Expanded(child: InkWell(
               onTap: () async{
 
+<<<<<<< HEAD
                 LoginResult result = await FacebookAuth.instance.login();
                 if (result.status == LoginStatus.success) {
                   Map userData = await FacebookAuth.instance.getUserData();
@@ -200,6 +222,22 @@ class _SocialLoginWidgetState extends State<SocialLoginWidget> {
                     ), route,
                   );
                 }
+=======
+                // LoginResult result = await FacebookAuth.instance.login();
+                // if (result.status == LoginStatus.success) {
+                //   Map userData = await FacebookAuth.instance.getUserData();
+
+                //   authProvider.socialLogin(
+                //     SocialLoginModel(
+                //       email: userData['email'],
+                //       token: result.accessToken!.token,
+                //       uniqueId: result.accessToken!.userId,
+                //       medium: SocialLoginOptionsEnum.facebook.name,
+                //       name: userData['name'],
+                //     ), route,
+                //   );
+                // }
+>>>>>>> d978f0d (new edits)
               },
               child: SocialButtonView(
                 text: getTranslated('facebook', context),
@@ -276,6 +314,7 @@ class _SocialLoginWidgetState extends State<SocialLoginWidget> {
           if(AuthHelper.isFacebookLoginEnable(configModel))...[
             InkWell(
               onTap: () async{
+<<<<<<< HEAD
                 LoginResult result = await FacebookAuth.instance.login();
 
                 if (result.status == LoginStatus.success) {
@@ -292,6 +331,24 @@ class _SocialLoginWidgetState extends State<SocialLoginWidget> {
                     ), route,
                   );
                 }
+=======
+                // LoginResult result = await FacebookAuth.instance.login();
+
+                // if (result.status == LoginStatus.success) {
+                //   Map userData = await FacebookAuth.instance.getUserData();
+
+
+                //   authProvider.socialLogin(
+                //     SocialLoginModel(
+                //       email: userData['email'],
+                //       token: result.accessToken!.token,
+                //       uniqueId: result.accessToken!.userId,
+                //       medium: SocialLoginOptionsEnum.facebook.name,
+                //       name: userData['name'],
+                //     ), route,
+                //   );
+                // }
+>>>>>>> d978f0d (new edits)
               },
               child: const SocialButtonView(
                 image: Images.facebookSocial,

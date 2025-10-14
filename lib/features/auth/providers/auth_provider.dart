@@ -20,7 +20,10 @@ import 'package:shineart_user/features/profile/providers/profile_provider.dart';
 import 'package:shineart_user/features/splash/providers/splash_provider.dart';
 import 'package:shineart_user/features/wishlist/providers/wishlist_provider.dart';
 import 'package:flutter/material.dart';
+<<<<<<< HEAD
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
+=======
+>>>>>>> d978f0d (new edits)
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shineart_user/utill/routes.dart';
 import 'package:provider/provider.dart';
@@ -467,7 +470,11 @@ class AuthProvider with ChangeNotifier {
         log("Error: $e");
       }
     }else if(user.loginMedium!.toLowerCase() == SocialLoginOptionsEnum.facebook.name){
+<<<<<<< HEAD
       await FacebookAuth.instance.logOut();
+=======
+      // await FacebookAuth.instance.logOut();
+>>>>>>> d978f0d (new edits)
     }
   }
 
