@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:provider/provider.dart';
 import 'package:shineart_user/data/datasource/remote/dio/dio_client.dart';
 import 'package:shineart_user/utill/app_constants.dart';
 import 'package:dio/dio.dart';

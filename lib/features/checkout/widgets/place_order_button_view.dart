@@ -243,7 +243,7 @@ class PlaceOrderButtonView extends StatelessWidget {
             } else {
               // Handle payment failure
               showCustomSnackBar(
-                response.errorMessage ?? getTranslated('payment_failed', context)!,
+                response.errorMessage ?? getTranslated('payment_failed', context),
                 context,
                 isError: true,
               );

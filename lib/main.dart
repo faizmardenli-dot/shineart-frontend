@@ -81,7 +81,8 @@ Future<void> main() async {
   if (!kIsWeb) { // التأكد إنه مو ويب
     if (io.Platform.isAndroid) {
       WebViewPlatform.instance = AndroidWebViewPlatform();
-    } else if (io.Platform.isIOS) {
+    } 
+    else if (io.Platform.isIOS) {
       WebViewPlatform.instance = WebKitWebViewPlatform();
     }
   }

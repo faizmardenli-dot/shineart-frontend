@@ -10,7 +10,6 @@ import 'package:shineart_user/features/category/providers/category_provider.dart
 import 'package:shineart_user/features/home/enums/banner_type_enum.dart';
 import 'package:shineart_user/features/home/providers/banner_provider.dart';
 import 'package:shineart_user/features/flash_sale/providers/flash_sale_provider.dart';
-import 'package:shineart_user/features/home/widgets/banner_widget.dart';
 import 'package:shineart_user/features/home/widgets/category_widget.dart';
 import 'package:shineart_user/features/home/widgets/feature_category_widget.dart';
 import 'package:shineart_user/features/home/widgets/flash_sale_widget.dart';
@@ -30,6 +29,7 @@ import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/utill/dimensions.dart';
 import 'package:shineart_user/utill/routes.dart';
 import 'package:shineart_user/utill/styles.dart';
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -186,7 +186,23 @@ class _HomeScreenState extends State<HomeScreen> {
               SliverToBoxAdapter(
                 child: Column(
                   children: [
-                    ResponsiveHelper.isDesktop(context) ? const VideoBannerWidget() : const VideoBannerWidget(),
+                    // Top banner: Web & Android -> video. iOS/others -> image slider (Consumer<BannerProvider>)
+                    Builder(builder: (context) {
+                      if (kIsWeb) {
+                        return const VideoBannerWidget();
+                      }
+                      final isAndroid = defaultTargetPlatform == TargetPlatform.android;
+                      if (isAndroid) {
+                        return const VideoBannerWidget();
+                      }
+                      // iOS and other platforms (macOS/Windows/Linux): show banner slider
+                      return Consumer<BannerProvider>(builder: (context, bannerProvider, _) {
+                        return MainSliderWidget(
+                          bannerType: BannerType.primary,
+                          bannerList: bannerProvider.bannerList,
+                        );
+                      });
+                    }),
                     ResponsiveHelper.isDesktop(context) ? const FeaturesBarWidget() : const SizedBox(),
                     Center(child: SizedBox(
                       width: Dimensions.webScreenWidth,

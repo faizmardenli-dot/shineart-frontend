@@ -17,12 +17,12 @@ class MoyasarPaymentForm extends StatefulWidget {
   final double totalAmount;
 
   const MoyasarPaymentForm({
-    Key? key,
+    super.key,
     required this.onCardInfoChanged,
     this.onPaymentPressed,
     this.isLoading = false,
     required this.totalAmount,
-  }) : super(key: key);
+  });
 
   @override
   State<MoyasarPaymentForm> createState() => _MoyasarPaymentFormState();
@@ -145,7 +145,7 @@ class _MoyasarPaymentFormState extends State<MoyasarPaymentForm> {
                     ),
                     const SizedBox(width: Dimensions.paddingSizeSmall),
                     Text(
-                      getTranslated('secure_payment_with_moyasar', context)!,
+                      getTranslated('secure_payment_with_moyasar', context),
                       style: rubikMedium.copyWith(
                         fontSize: Dimensions.fontSizeDefault,
                         color: Colors.black, // Replaced color
@@ -202,7 +202,7 @@ class _MoyasarPaymentFormState extends State<MoyasarPaymentForm> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          getTranslated('card_number', context)!,
+          getTranslated('card_number', context),
           style: rubikMedium.copyWith(
             fontSize: Dimensions.fontSizeDefault,
             color: Colors.black,
@@ -231,7 +231,7 @@ class _MoyasarPaymentFormState extends State<MoyasarPaymentForm> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          getTranslated('expiry_date', context)!,
+          getTranslated('expiry_date', context),
           style: rubikMedium.copyWith(
             fontSize: Dimensions.fontSizeDefault,
             color: Colors.black, // Replaced ColorResources.getTextColor(context)
@@ -259,7 +259,7 @@ class _MoyasarPaymentFormState extends State<MoyasarPaymentForm> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          getTranslated('cvv', context)!,
+          getTranslated('cvv', context),
           style: rubikMedium.copyWith(
             fontSize: Dimensions.fontSizeDefault,
             color: Colors.black, // Replaced ColorResources.getTextColor(context)
@@ -288,7 +288,7 @@ class _MoyasarPaymentFormState extends State<MoyasarPaymentForm> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          getTranslated('cardholder_name', context)!,
+          getTranslated('cardholder_name', context),
           style: rubikMedium.copyWith(
             fontSize: Dimensions.fontSizeDefault,
             color: Colors.black, // Replaced ColorResources.getTextColor(context)
@@ -317,7 +317,7 @@ class _MoyasarPaymentFormState extends State<MoyasarPaymentForm> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            getTranslated('total_amount', context)!,
+            getTranslated('total_amount', context),
             style: rubikMedium.copyWith(
               fontSize: Dimensions.fontSizeDefault,
               color: Colors.black, // Replaced ColorResources.getTextColor(context)
@@ -357,7 +357,7 @@ class _MoyasarPaymentFormState extends State<MoyasarPaymentForm> {
                 ),
               )
             : Text(
-                getTranslated('confirm_payment', context)!,
+                getTranslated('confirm_payment', context),
                 style: rubikMedium.copyWith(
                   fontSize: Dimensions.fontSizeDefault,
                   color: Colors.white,
@@ -370,7 +370,7 @@ class _MoyasarPaymentFormState extends State<MoyasarPaymentForm> {
   Widget _buildPoweredByMoyasar(BuildContext context) {
     return Center(
       child: Text(
-        getTranslated('powered_by_moyasar', context)!,
+        getTranslated('powered_by_moyasar', context),
         style: rubikRegular.copyWith(
           fontSize: Dimensions.fontSizeSmall,
           color: Theme.of(context).hintColor, // Replaced ColorResources.getHintColor(context)

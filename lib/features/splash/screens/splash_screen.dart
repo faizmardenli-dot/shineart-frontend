@@ -16,7 +16,6 @@ import 'package:shineart_user/features/splash/providers/splash_provider.dart';
 import 'package:shineart_user/utill/app_constants.dart';
 import 'package:shineart_user/utill/images.dart';
 import 'package:shineart_user/utill/routes.dart';
-import 'package:shineart_user/utill/styles.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
