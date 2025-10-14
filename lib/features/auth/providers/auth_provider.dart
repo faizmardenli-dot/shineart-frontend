@@ -466,11 +466,7 @@ class AuthProvider with ChangeNotifier {
         log("Error: $e");
       }
     }else if(user.loginMedium!.toLowerCase() == SocialLoginOptionsEnum.facebook.name){
-<<<<<<< HEAD
-      await FacebookAuth.instance.logOut();
-=======
       // await FacebookAuth.instance.logOut();
->>>>>>> d978f0d (new edits)
     }
   }
 

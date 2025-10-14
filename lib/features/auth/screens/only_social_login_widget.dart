@@ -186,21 +186,6 @@ class _OnlySocialLoginWidgetState extends State<OnlySocialLoginWidget> {
                       child: Consumer<AuthProvider>(builder: (context, authProvider, child) {
                         return InkWell(
                           onTap: () async{
-<<<<<<< HEAD
-                            LoginResult result = await FacebookAuth.instance.login();
-
-                            if (result.status == LoginStatus.success) {
-                              Map userData = await FacebookAuth.instance.getUserData();
-
-                              authProvider.socialLogin(
-                                SocialLoginModel(
-                                  email: userData['email'], token: result.accessToken!.token, uniqueId: result.accessToken!.userId,
-                                  medium: SocialLoginOptionsEnum.facebook.name,
-                                  name: userData['name'],
-                                ), route,
-                              );
-                            }
-=======
                             // LoginResult result = await FacebookAuth.instance.login();
 
                             // if (result.status == LoginStatus.success) {
@@ -214,7 +199,6 @@ class _OnlySocialLoginWidgetState extends State<OnlySocialLoginWidget> {
                             //     ), route,
                             //   );
                             // }
->>>>>>> d978f0d (new edits)
                           },
                           child: SocialButtonView(
                             text: getTranslated('continue_with_facebook', context),
