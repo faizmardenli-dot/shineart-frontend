@@ -36,13 +36,14 @@ class _MainSliderWidgetState extends State<MainSliderWidget> {
     return widget.bannerList == null ? const  MainSliderShimmerWidget() : widget.bannerList!.isNotEmpty ? Center(
       child: Stack(children: [
         Column(children: [
+          SizedBox(height: 0,),
           ClipRRect(
             borderRadius: BorderRadius.circular(Dimensions.paddingSizeDefault),
             child: CarouselSlider.builder(
               itemCount: widget.bannerList!.length,
               options: CarouselOptions(
                 autoPlayInterval: Duration(milliseconds: widget.bannerType == BannerType.primary ? 4200 : 5320),
-                height: ResponsiveHelper.isDesktop(context) ? 380 : (size.width - 32),
+                height: ResponsiveHelper.isDesktop(context) ? 380 : (size.width - 200),
                 aspectRatio: 1.0,
                 enlargeCenterPage: true,
                 viewportFraction: 1,
