@@ -32,6 +32,8 @@ import 'package:shineart_user/utill/styles.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:web_browser_detect/web_browser_detect.dart';
+
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -182,12 +184,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 )),
               ),
-
               SliverToBoxAdapter(
                 child: Column(
                   children: [
                     // Top banner: Web & Android -> video. iOS/others -> image slider (Consumer<BannerProvider>)
                     Builder(builder: (context) {
+<<<<<<< HEAD
                       // if (kIsWeb) {
                       //   return const VideoBannerWidget();
                       // }
@@ -195,6 +197,27 @@ class _HomeScreenState extends State<HomeScreen> {
                       // if (isAndroid) {
                       //   return const VideoBannerWidget();
                       // }
+=======
+                      if (kIsWeb) {
+                        // Check if the browser is Safari
+                        final browser = Browser();
+                        if (browser.browserAgent == BrowserAgent.safari) {
+                          // Safari: show MainSliderWidget
+                          return Consumer<BannerProvider>(builder: (context, bannerProvider, _) {
+                            return MainSliderWidget(
+                              bannerType: BannerType.primary,
+                              bannerList: bannerProvider.bannerList,
+                            );
+                          });
+                        }
+                        // Other browsers: show VideoBannerWidget
+                        return const VideoBannerWidget();
+                      }
+                      final isAndroid = defaultTargetPlatform == TargetPlatform.android;
+                      if (isAndroid) {
+                        return const VideoBannerWidget();
+                      }
+>>>>>>> e6f0ac0434e6dd10ad035df71bc8353c4501f539
                       // iOS and other platforms (macOS/Windows/Linux): show banner slider
                       return Consumer<BannerProvider>(builder: (context, bannerProvider, _) {
                         return MainSliderWidget(

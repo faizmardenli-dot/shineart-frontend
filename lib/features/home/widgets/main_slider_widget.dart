@@ -43,7 +43,7 @@ class _MainSliderWidgetState extends State<MainSliderWidget> {
               itemCount: widget.bannerList!.length,
               options: CarouselOptions(
                 autoPlayInterval: Duration(milliseconds: widget.bannerType == BannerType.primary ? 4200 : 5320),
-                height: ResponsiveHelper.isDesktop(context) ? 380 : (size.width - 200),
+                height: ResponsiveHelper.isDesktop(context) ? 380 : (size.width - 180),
                 aspectRatio: 1.0,
                 enlargeCenterPage: true,
                 viewportFraction: 1,
