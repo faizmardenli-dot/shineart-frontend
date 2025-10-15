@@ -149,7 +149,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       Images.logo,
                                       height: ResponsiveHelper.isDesktop(context) ? 100.0 : 80,
                                       fit: BoxFit.scaleDown,
-                                      matchTextDirection: true,
+                                      matchTextDirection: false,
                                     ),
                                   ): const SizedBox.shrink(),
                                   SizedBox(height: ResponsiveHelper.isDesktop(context) ? size.height * 0.03 :  Dimensions.paddingSizeSmall),
