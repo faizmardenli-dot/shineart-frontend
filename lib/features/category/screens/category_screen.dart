@@ -115,23 +115,32 @@ class _CategoryScreenState extends State<CategoryScreen> with TickerProviderStat
                   ),
                   leading: ResponsiveHelper.isDesktop(context)
                       ? const SizedBox()
-                      : SizedBox(
-                          width: ResponsiveHelper.isDesktop(context)
-                              ? Dimensions.webScreenWidth
-                              : MediaQuery.of(context).size.width,
-                          child: IconButton(
-                              icon: const Icon(Icons.chevron_left,
-                                  color: Colors.white),
-                              onPressed: () => Navigator.pop(context)),
-                        ),
+                                  : Container(
+                                    width: ResponsiveHelper.isDesktop(context)
+                                      ? Dimensions.webScreenWidth
+                                      : MediaQuery.of(context).size.width,
+                                    decoration: BoxDecoration(
+                                    color: Colors.grey.withOpacity(0.8),
+                                    shape: BoxShape.circle,
+                                    ),
+                                    child: IconButton(
+                                      icon: const Icon(Icons.chevron_left,
+                                        color: Colors.white),
+                                      onPressed: () => Navigator.pop(context)),
+                                  ),
                   bottom: PreferredSize(
-                    preferredSize: const Size.fromHeight(30.0),
+                    preferredSize: Size.fromHeight(
+                      (category.subCategoryList != null)
+                          ? (ResponsiveHelper.isDesktop(context) ? 120 : 80)
+                          : 60,
+                    ),
                     child: Container(
                       color: Theme.of(context).canvasColor,
                       width: ResponsiveHelper.isDesktop(context)
                           ? Dimensions.webScreenWidth
                           : MediaQuery.of(context).size.width,
                       child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Padding(

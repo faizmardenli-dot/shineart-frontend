@@ -6,14 +6,16 @@ import 'package:flutter/material.dart';
 class CartCountWidget extends StatelessWidget {
   final int count;
   final IconData icon;
+  final Color? color;
+  final Color? hoverColor;
   const CartCountWidget({
-    super.key, required this.count, required this.icon,
+    super.key, required this.count, required this.icon, this.color, this.hoverColor,
   });
 
   @override
   Widget build(BuildContext context) {
     return TextHoverWidget(builder: (isHover)=> Stack(clipBehavior: Clip.none, children: [
-      Icon(icon, color: isHover ? Theme.of(context).primaryColor : Colors.white,
+      Icon(icon, color: isHover ? (hoverColor ?? Theme.of(context).primaryColor) : (color ?? Colors.white),
         size: Dimensions.paddingSizeExtraLarge,
       ),
 

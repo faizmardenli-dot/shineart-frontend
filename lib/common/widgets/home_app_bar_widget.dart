@@ -73,9 +73,12 @@ class HomeAppBarWidget extends StatelessWidget {
         ),
 
         if(ResponsiveHelper.isTab(context))IconButton(
+          color: Theme.of(context).secondaryHeaderColor,
           onPressed: () => RouteHelper.getDashboardRoute(context, 'cart', action: RouteAction.push),
           icon: Consumer<CartProvider>(builder: (context, cartProvider, _)=> CartCountWidget(
             count: CartHelper.getCartItemCount(cartProvider.cartList), icon: Icons.shopping_cart,
+            color: Theme.of(context).focusColor,
+            hoverColor: Theme.of(context).primaryColor,
           )),
         ),
       ],
