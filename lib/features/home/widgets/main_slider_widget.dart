@@ -36,6 +36,7 @@ class _MainSliderWidgetState extends State<MainSliderWidget> {
     return widget.bannerList == null ? const  MainSliderShimmerWidget() : widget.bannerList!.isNotEmpty ? Center(
       child: Stack(children: [
         Column(children: [
+          SizedBox(height: 0,),
           ClipRRect(
             borderRadius: BorderRadius.circular(Dimensions.paddingSizeDefault),
             child: CarouselSlider.builder(
