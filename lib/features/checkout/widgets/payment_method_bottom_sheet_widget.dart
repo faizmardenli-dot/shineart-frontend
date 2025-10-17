@@ -6,7 +6,6 @@ import 'package:shineart_user/features/auth/providers/auth_provider.dart';
 import 'package:shineart_user/features/checkout/providers/checkout_provider.dart';
 import 'package:shineart_user/features/checkout/widgets/bring_change_input_widget.dart';
 import 'package:shineart_user/features/checkout/widgets/payment_button_widget.dart';
-import 'package:shineart_user/features/checkout/widgets/payment_method_widget.dart';
 import 'package:shineart_user/features/checkout/widgets/moyasar_payment_widget.dart';
 import 'package:shineart_user/features/profile/providers/profile_provider.dart';
 import 'package:shineart_user/features/splash/providers/splash_provider.dart';

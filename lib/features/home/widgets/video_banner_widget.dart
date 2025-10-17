@@ -19,7 +19,6 @@ import 'package:shineart_user/common/widgets/text_hover_widget.dart';
 import 'package:shineart_user/features/home/widgets/side_menu_widget.dart';
 import 'package:shineart_user/common/widgets/custom_text_field_widget.dart';
 import 'package:shineart_user/features/search/providers/search_provider.dart';
-import 'package:shineart_user/utill/styles.dart';
 import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/helper/responsive_helper.dart';
 

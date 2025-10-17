@@ -8,7 +8,7 @@ import 'package:shineart_user/utill/styles.dart';
 class ImageUploadWidget extends StatefulWidget {
   final Function(XFile? imageFile) onImageSelected;
 
-  const ImageUploadWidget({Key? key, required this.onImageSelected}) : super(key: key);
+  const ImageUploadWidget({super.key, required this.onImageSelected});
 
   @override
   State<ImageUploadWidget> createState() => _ImageUploadWidgetState();

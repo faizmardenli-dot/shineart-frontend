@@ -72,7 +72,7 @@ class MoyasarPaymentWidget extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      getTranslated('credit_debit_card', context)!,
+                      getTranslated('credit_debit_card', context),
                       style: rubikRegular.copyWith(
                         fontSize: Dimensions.fontSizeSmall,
                         color: Theme.of(context).hintColor, // Replaced ColorResources.getHintColor(context)

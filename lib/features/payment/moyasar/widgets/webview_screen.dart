@@ -9,7 +9,7 @@ import 'package:shineart_user/localization/language_constrants.dart';
 class WebViewScreen extends StatefulWidget {
   final String url;
 
-  const WebViewScreen({Key? key, required this.url}) : super(key: key);
+  const WebViewScreen({super.key, required this.url});
 
   @override
   State<WebViewScreen> createState() => _WebViewScreenState();
