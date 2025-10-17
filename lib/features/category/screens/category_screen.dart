@@ -93,7 +93,7 @@ class _CategoryScreenState extends State<CategoryScreen> with TickerProviderStat
                 SliverAppBar(
                   scrolledUnderElevation: 0,
                   backgroundColor: Theme.of(context).canvasColor,
-                  expandedHeight: 500,
+                  expandedHeight: ResponsiveHelper.isDesktop(context) ? 500 : 300,
                   toolbarHeight: 80 + MediaQuery.of(context).padding.top,
                   pinned: true,
                   floating: false,
@@ -115,23 +115,16 @@ class _CategoryScreenState extends State<CategoryScreen> with TickerProviderStat
                   ),
                   leading: ResponsiveHelper.isDesktop(context)
                       ? const SizedBox()
-                                  : Container(
-                                    width: ResponsiveHelper.isDesktop(context)
-                                      ? Dimensions.webScreenWidth
-                                      : MediaQuery.of(context).size.width,
-                                    decoration: BoxDecoration(
-                                    color: Colors.grey.withOpacity(0.8),
-                                    shape: BoxShape.circle,
-                                    ),
-                                    child: IconButton(
+                      : IconButton(
+                                      
                                       icon: const Icon(Icons.chevron_left,
-                                        color: Colors.white),
+                                      size: 30,
+                                        color: Colors.black),
                                       onPressed: () => Navigator.pop(context)),
-                                  ),
                   bottom: PreferredSize(
                     preferredSize: Size.fromHeight(
                       (category.subCategoryList != null)
-                          ? (ResponsiveHelper.isDesktop(context) ? 120 : 80)
+                          ? (ResponsiveHelper.isDesktop(context) ? 120 : 100)
                           : 60,
                     ),
                     child: Container(

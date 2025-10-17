@@ -65,11 +65,11 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyAniPgcWLKyU5cgP2yUIu-5b3EiJa5Q4_I',
-    appId: '1:574397319751:ios:8f1d3b01ac08b5e40f3f62',
+    apiKey: 'AIzaSyBK9Da3wXoVwyMVJSzGdrg988UQTQW0e-I',
+    appId: '1:574397319751:ios:615903b2540efb0f0f3f62',
     messagingSenderId: '574397319751',
     projectId: 'shineart-97d39',
     storageBucket: 'shineart-97d39.firebasestorage.app',
-    iosBundleId: 'com.raqeemimprints.shineartuser',
+    iosBundleId: 'com.raqeemimprints.shineart-user',
   );
 }

@@ -8,7 +8,7 @@ workflows:
     environment:
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: com.raqeemimprints.shineartuser
+        bundle_identifier: com.raqeemimprints.shineart-user
       vars:
         APP_ID: 6753646556 # <-- Put your APP ID here
       flutter: stable

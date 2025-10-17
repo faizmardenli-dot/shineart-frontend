@@ -134,7 +134,7 @@ class _ProductDescriptionView extends StatelessWidget {
       Text(
         product.name ?? '', maxLines: 2, textAlign: direction == Axis.vertical ? TextAlign.center : TextAlign.start,
         overflow: TextOverflow.ellipsis, style: rubikRegular.copyWith(
-              fontSize: Dimensions.fontSizeLarge,
+              fontSize: Dimensions.fontSizeDefault,
             ),
       ),
       const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -288,7 +288,7 @@ class ProductImageView extends StatelessWidget {
                   image: '${splashProvider.baseUrls!.productImageUrl}/${product.image![0]}',
                   width: isVertical ? 350 : 150,
                   fit: BoxFit.cover,
-                  height: 280,
+                  height: ResponsiveHelper.isDesktop(context) ? 280 : 170,
                 ),
 
                 if(isVertical) Positioned.fill(child: Padding(
@@ -431,7 +431,7 @@ class _PriceView extends StatelessWidget {
         child: FittedBox(child: CustomDirectionalityWidget(
           child: Text(
             PriceConverterHelper.convertPrice(isFeaturedUser ? (product.featuredPrice ?? price) : price, discount: product.discount, discountType: product.discountType),
-            style: rubikMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge),
+            style: rubikMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeDefault),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
