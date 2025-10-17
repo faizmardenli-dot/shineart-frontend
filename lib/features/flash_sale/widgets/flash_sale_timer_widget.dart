@@ -53,7 +53,7 @@ class FlashSaleTimerWidget extends StatelessWidget {
 class _TimerWidget extends StatelessWidget {
   final int timeCount;
   final String timeUnit;
-  const _TimerWidget({super.key, required this.timeUnit, required this.timeCount});
+  const _TimerWidget({required this.timeUnit, required this.timeCount});
 
   @override
   Widget build(BuildContext context) {

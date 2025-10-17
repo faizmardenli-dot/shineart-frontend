@@ -70,8 +70,7 @@ class _QuantityButtonWidget extends StatelessWidget {
   final int? stock;
   final bool isExistInCart;
   final CartModel? cart;
-  const _QuantityButtonWidget({super.key,
-    required this.isIncrement,
+  const _QuantityButtonWidget({required this.isIncrement,
     required this.quantity,
     required this.stock,
     required this.isExistInCart,

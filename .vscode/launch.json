@@ -4,20 +4,19 @@
     // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
-        
         {
-            "name": "android",
+            "name": "shineart-app-main",
             "request": "launch",
             "type": "dart"
         },
         {
-            "name": "android (profile mode)",
+            "name": "shineart-app-main (profile mode)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "profile"
         },
         {
-            "name": "android (release mode)",
+            "name": "shineart-app-main (release mode)",
             "request": "launch",
             "type": "dart",
             "flutterMode": "release"

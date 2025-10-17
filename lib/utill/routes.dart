@@ -320,8 +320,8 @@ class RouteHelper {
 
   static final  goRoutes = GoRouter(
     navigatorKey: navigatorKey,
-
-    initialLocation: ResponsiveHelper.isMobilePhone() ? getSplashRoute(Get.context) : getMainRoute(Get.context),
+    // Avoid calling navigation helpers before context is available
+    initialLocation: ResponsiveHelper.isMobilePhone() ? splashScreen : dashboard,
     errorBuilder: (ctx, _)=> const NotFound(),
     routes: [
       GoRoute(path: splashScreen, builder: (context, state) {

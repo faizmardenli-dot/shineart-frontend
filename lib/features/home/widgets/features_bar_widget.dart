@@ -15,7 +15,7 @@ class FeaturesBarWidget extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Container(
+          SizedBox(
             height: 130,
             child: Row(
               children: [
