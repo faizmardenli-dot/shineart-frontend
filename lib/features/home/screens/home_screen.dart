@@ -189,15 +189,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     // Top banner: Web & Android -> video. iOS/others -> image slider (Consumer<BannerProvider>)
                     Builder(builder: (context) {
-<<<<<<< HEAD
-                      // if (kIsWeb) {
-                      //   return const VideoBannerWidget();
-                      // }
-                      // final isAndroid = defaultTargetPlatform == TargetPlatform.android;
-                      // if (isAndroid) {
-                      //   return const VideoBannerWidget();
-                      // }
-=======
                       if (kIsWeb) {
                         // Check if the browser is Safari
                         final browser = Browser();
@@ -217,7 +208,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       if (isAndroid) {
                         return const VideoBannerWidget();
                       }
->>>>>>> e6f0ac0434e6dd10ad035df71bc8353c4501f539
                       // iOS and other platforms (macOS/Windows/Linux): show banner slider
                       return Consumer<BannerProvider>(builder: (context, bannerProvider, _) {
                         return MainSliderWidget(
