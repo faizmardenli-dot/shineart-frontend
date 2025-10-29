@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/provider/theme_provider.dart';
-import 'package:shineart_user/utill/color_resources.dart'; // Keep import for now, though methods are replaced
 import 'package:shineart_user/utill/dimensions.dart';
 import 'package:shineart_user/utill/styles.dart';
 import 'package:shineart_user/common/widgets/custom_text_field_widget.dart';
@@ -324,7 +322,7 @@ class _MoyasarPaymentFormState extends State<MoyasarPaymentForm> {
             ),
           ),
           Text(
-            '${widget.totalAmount.toStringAsFixed(2)} ${getTranslated('currency', context) ?? 'SAR'}',
+            '${widget.totalAmount.toStringAsFixed(2)} ${getTranslated('currency', context)}',
             style: rubikBold.copyWith(
               fontSize: Dimensions.fontSizeLarge,
               color: Colors.blue, // Replaced ColorResources.getPrimaryColor(context)
@@ -380,21 +378,4 @@ class _MoyasarPaymentFormState extends State<MoyasarPaymentForm> {
   }
 }
 
-class _ExpiryDateFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    String text = newValue.text;
-    
-    if (text.length == 2 && oldValue.text.length == 1) {
-      text = '$text/';
-    }
-    
-    return TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: text.length),
-    );
-  }
-}
+

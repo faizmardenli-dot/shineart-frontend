@@ -137,7 +137,6 @@ class _ContactItemWidget extends StatelessWidget {
   final IconData icon;
   final String? title;
   const _ContactItemWidget({
-    super.key,
     required this.icon, this.title,
   });
 

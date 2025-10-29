@@ -13,6 +13,8 @@ class CookiesWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final double width  = MediaQuery.of(context).size.width;
     final double padding = (width - Dimensions.webScreenWidth) / 2;
+    // Guard against negative padding which triggers an assertion in Container
+    final double safeHorizontalPadding = padding < 0 ? 0 : padding;
 
     return Consumer<SplashProvider>(
         builder: (context, splashProvide, _) {
@@ -28,7 +30,7 @@ class CookiesWidget extends StatelessWidget {
 
                 padding: EdgeInsets.symmetric(
                   vertical: Dimensions.paddingSizeDefault,
-                  horizontal: ResponsiveHelper.isDesktop(context) ? padding : Dimensions.paddingSizeSmall,
+                  horizontal: ResponsiveHelper.isDesktop(context) ? safeHorizontalPadding : Dimensions.paddingSizeSmall,
                 ),
 
                 child: SizedBox(width: Dimensions.webScreenWidth, child: Column(

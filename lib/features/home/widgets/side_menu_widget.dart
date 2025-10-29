@@ -47,7 +47,7 @@ class SideMenuWidget extends StatelessWidget {
                   Text(
                     'شاين آرت',
                     style: TextStyle(
-                      color: textColor,
+                      color: Color.fromARGB(255, 229, 35, 42),
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
                     ),
@@ -66,7 +66,7 @@ class SideMenuWidget extends StatelessWidget {
                   Text(
                     'ShineArt',
                     style: TextStyle(
-                      color: textColor,
+                      color: Color.fromARGB(255, 229, 35, 42),
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
                     ),
@@ -310,11 +310,21 @@ class _SubMenuWidgetState extends State<SubMenuWidget> {
         child: ListTile(
           title: Text(
             widget.category.name ?? '',
-            style: TextStyle(color: widget.textColor, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Colors.white
+                  : widget.textColor,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           trailing: (widget.category.subCategories != null &&
                   widget.category.subCategories!.isNotEmpty)
-              ? Icon(isRTL ? Icons.chevron_right : Icons.chevron_left, color: widget.textColor)
+              ? Icon(
+                  isRTL ? Icons.chevron_right : Icons.chevron_left,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? Colors.white
+                      : widget.textColor,
+                )
               : null,
           onTap: () {
             RouteHelper.getCategoryRoute(

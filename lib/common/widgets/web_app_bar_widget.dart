@@ -487,7 +487,7 @@ class _WebAppBarWidgetState extends State<WebAppBarWidget> {
                   : Container(
                       height: 30, // Adjust height as needed
                       // ignore: deprecated_member_use
-                      color: Colors.red.withOpacity(0.8),
+                      color: Color.fromARGB(255, 229, 35, 42),
                       width: double.infinity,
                       child: Center(
                         child: Padding(

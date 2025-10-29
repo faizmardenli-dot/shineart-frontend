@@ -64,7 +64,6 @@ class _WebViewScreenState extends State<WebViewScreen> {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } else {
       // Handle error if URL cannot be launched
-      print('Could not launch $url');
       // Optionally, pop with false to indicate failure or no action taken
       Navigator.of(context).pop(false);
     }
@@ -84,7 +83,7 @@ class _WebViewScreenState extends State<WebViewScreen> {
                 children: [
                   const CircularProgressIndicator(),
                   const SizedBox(height: 16),
-                  Text(getTranslated('redirecting_to_payment', context) ?? 'Redirecting to payment...')
+                  Text(getTranslated('redirecting_to_payment', context))
                 ],
               ),
             )

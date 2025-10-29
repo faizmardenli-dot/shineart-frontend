@@ -43,14 +43,11 @@ class ImageUploadProvider extends ChangeNotifier {
         String fullImageUrl = response.data['image_url'];
         Uri uri = Uri.parse(fullImageUrl);
         _uploadedImageUrl = "/${uri.pathSegments.sublist(uri.pathSegments.indexOf('storage')).join('/')}";
-        print('Image uploaded successfully: $_uploadedImageUrl');
       } else {
         _uploadedImageUrl = null;
-        print('Failed to upload image: ${response.statusMessage}');
       }
     } catch (e) {
       _uploadedImageUrl = null;
-      print('Error uploading image: $e');
     } finally {
       _isLoading = false;
       notifyListeners();

@@ -29,7 +29,6 @@ class AboutUsProvider extends ChangeNotifier {
       _aboutUsModel = AboutUsModel.fromJson(apiResponse.response!.data, languageCode);
     } else {
       //log error
-      print('Error fetching About Us data: ${apiResponse.error}');
     }
     notifyListeners();
   }

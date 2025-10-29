@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 ThemeData light = ThemeData(
   fontFamily: AppConstants.fontFamily,
-  primaryColor: const Color(0xFFE32329),
+  primaryColor: const Color.fromARGB(255, 229, 35, 42),
   secondaryHeaderColor: const Color.fromARGB(255, 241, 241, 241),
   brightness: Brightness.light,
   cardColor: Colors.white,

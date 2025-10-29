@@ -339,6 +339,7 @@ class ClientLogo extends StatefulWidget {
   const ClientLogo({super.key, required this.imageUrl});
 
   @override
+  // ignore: library_private_types_in_public_api
   _ClientLogoState createState() => _ClientLogoState();
 }
 

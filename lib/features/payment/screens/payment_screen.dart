@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:go_router/go_router.dart';
 import 'package:shineart_user/common/models/place_order_model.dart';
 import 'package:shineart_user/common/widgets/custom_alert_dialog_widget.dart';
-import 'package:shineart_user/features/checkout/widgets/order_cancel_dialog_widget.dart';
 import 'package:shineart_user/features/cart/providers/cart_provider.dart';
 import 'package:shineart_user/features/order/providers/order_provider.dart';
 import 'package:shineart_user/helper/responsive_helper.dart';
@@ -74,10 +73,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
     );
   }
 
-  Future<bool?> _exitApp(BuildContext context) async {
-    return showDialog(context: context,
-        builder: (context) => OrderCancelDialogWidget(orderID: widget.orderId, fromCheckout: true,));
-  }
 }
 
 

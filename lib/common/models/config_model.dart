@@ -1,3 +1,5 @@
+// ignore_for_file: unnecessary_getters_setters
+
 import 'package:shineart_user/common/models/category_model.dart';
 
 class ConfigModel {

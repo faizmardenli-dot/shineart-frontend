@@ -126,7 +126,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     bool kmWiseCharge = splashProvider.deliveryInfoModelList?[checkoutProvider.branchIndex].deliveryChargeSetup?.deliveryChargeType == 'distance';
     bool selfPickup = widget.orderType == 'self_pickup';
 
-    print("----------(Guest ID)----${authProvider.getGuestId()}");
+    // print("----------(Guest ID)----${authProvider.getGuestId()}");
 
     final bool isRoute = (_isLoggedIn || (configModel.isGuestCheckout! && authProvider.getGuestId() != null));
 

@@ -260,7 +260,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     selector: (context, authProvider) => authProvider.isNumberLogin,
                     builder: (context, isNumberLogin, child) {
 
-                      final AuthProvider authProvider = Provider.of<AuthProvider>(context, listen: false);
+                      Provider.of<AuthProvider>(context, listen: false);
 
                       return Selector<VerificationProvider, bool>(
                         selector: (context, verificationProvider) => verificationProvider.isLoading,

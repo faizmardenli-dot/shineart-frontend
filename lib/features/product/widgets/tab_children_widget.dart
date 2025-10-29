@@ -24,7 +24,7 @@ class _TabChildrenWidgetState extends State<TabChildrenWidget> {
   @override
   Widget build(BuildContext context) {
 
-    final ProductProvider productProvider = context.read<ProductProvider>();
+    context.read<ProductProvider>();
 
     return Consumer<ProductProvider>(builder: (context, productProvider, _){
       return productProvider.product == null ? const SizedBox() : productProvider.tabIndex == 0 ? (productProvider.product!.description == null || productProvider.product!.description!.isEmpty)

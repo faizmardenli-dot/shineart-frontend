@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shineart_user/common/enums/footer_type_enum.dart';
 import 'package:shineart_user/common/enums/product_filter_type_enum.dart';
 import 'package:shineart_user/common/widgets/custom_app_bar_widget.dart';
@@ -7,18 +10,18 @@ import 'package:shineart_user/common/widgets/product_filter_popup_widget.dart';
 import 'package:shineart_user/common/widgets/title_widget.dart';
 import 'package:shineart_user/features/auth/providers/auth_provider.dart';
 import 'package:shineart_user/features/category/providers/category_provider.dart';
+import 'package:shineart_user/features/flash_sale/providers/flash_sale_provider.dart';
 import 'package:shineart_user/features/home/enums/banner_type_enum.dart';
 import 'package:shineart_user/features/home/providers/banner_provider.dart';
-import 'package:shineart_user/features/flash_sale/providers/flash_sale_provider.dart';
 import 'package:shineart_user/features/home/widgets/category_widget.dart';
 import 'package:shineart_user/features/home/widgets/feature_category_widget.dart';
+import 'package:shineart_user/features/home/widgets/features_bar_widget.dart';
 import 'package:shineart_user/features/home/widgets/flash_sale_widget.dart';
 import 'package:shineart_user/features/home/widgets/main_slider_widget.dart';
 import 'package:shineart_user/features/home/widgets/new_arrival_widget.dart';
 import 'package:shineart_user/features/home/widgets/offer_product_widget.dart';
 import 'package:shineart_user/features/home/widgets/product_list_widget.dart';
 import 'package:shineart_user/features/home/widgets/video_banner_widget.dart';
-import 'package:shineart_user/features/home/widgets/features_bar_widget.dart';
 import 'package:shineart_user/features/menu/widgets/options_widget.dart';
 import 'package:shineart_user/features/product/providers/product_provider.dart';
 import 'package:shineart_user/features/profile/providers/profile_provider.dart';
@@ -29,10 +32,6 @@ import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/utill/dimensions.dart';
 import 'package:shineart_user/utill/routes.dart';
 import 'package:shineart_user/utill/styles.dart';
-import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:web_browser_detect/web_browser_detect.dart';
 
 
 class HomeScreen extends StatefulWidget {
@@ -191,30 +190,34 @@ class _HomeScreenState extends State<HomeScreen> {
                     Builder(builder: (context) {
                       if (kIsWeb) {
                         // Check if the browser is Safari
-                        final browser = Browser();
-                        if (browser.browserAgent == BrowserAgent.safari) {
-                          // Safari: show MainSliderWidget
-                          return Consumer<BannerProvider>(builder: (context, bannerProvider, _) {
-                            return MainSliderWidget(
-                              bannerType: BannerType.primary,
-                              bannerList: bannerProvider.bannerList,
-                            );
-                          });
-                        }
+                        // final browser = Browser();
+                        // if (browser.browserAgent == BrowserAgent.safari) {
+                        //   // Safari: show MainSliderWidget
+                        //   return Consumer<BannerProvider>(builder: (context, bannerProvider, _) {
+                        //     return MainSliderWidget(
+                        //       bannerType: BannerType.primary,
+                        //       bannerList: bannerProvider.bannerList,
+                        //     );
+                        //   });
+                        // }
                         // Other browsers: show VideoBannerWidget
                         return const VideoBannerWidget();
-                      }
-                      final isAndroid = defaultTargetPlatform == TargetPlatform.android;
-                      if (isAndroid) {
+                      }else {
                         return const VideoBannerWidget();
+
+                        // final isAndroid = defaultTargetPlatform == TargetPlatform.android;
+                        // if (isAndroid) {
+                        //   return const VideoBannerWidget();
+                        // }
+                        // // iOS and other platforms (macOS/Windows/Linux): show banner slider
+                        // return Consumer<BannerProvider>(builder: (context, bannerProvider, _) {
+                        //   return MainSliderWidget(
+                        //     bannerType: BannerType.primary,
+                        //     bannerList: bannerProvider.bannerList,
+                        //   );
+                        // });
                       }
-                      // iOS and other platforms (macOS/Windows/Linux): show banner slider
-                      return Consumer<BannerProvider>(builder: (context, bannerProvider, _) {
-                        return MainSliderWidget(
-                          bannerType: BannerType.primary,
-                          bannerList: bannerProvider.bannerList,
-                        );
-                      });
+                      
                     }),
                     ResponsiveHelper.isDesktop(context) ? const FeaturesBarWidget() : const SizedBox(),
                     Center(child: SizedBox(

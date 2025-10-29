@@ -287,7 +287,7 @@ class ProductImageView extends StatelessWidget {
                 CustomImageWidget(
                   image: '${splashProvider.baseUrls!.productImageUrl}/${product.image![0]}',
                   width: isVertical ? 350 : 150,
-                  fit: BoxFit.cover,
+                  fit: BoxFit.contain,
                   height: ResponsiveHelper.isDesktop(context) ? 280 : 170,
                 ),
 
