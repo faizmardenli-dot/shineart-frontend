@@ -1,7 +1,7 @@
 name: shineart_user
 description: A new Flutter restaurant application.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
-version: 1.0.1+13
+version: 1.0.2+14
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -73,6 +73,7 @@ dependencies:
   video_player: ^2.10.0
   video_player_web: ^2.3.1
   web_browser_detect: ^2.2.0
+  sqlite3_flutter_libs: ^0.5.40
 
 dependency_overrides:
   http: ^1.4.0

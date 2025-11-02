@@ -49,6 +49,7 @@ class ConfigModel {
   AppleLogin? _appleLogin;
   bool? _fetchedFromOnline;
   CustomerSetupWalletEarning? _customerSetupWalletEarning;
+  String? _moyasarPublicKey;
 
 
   ConfigModel(
@@ -96,7 +97,8 @@ class ConfigModel {
         ForgetPassword? forgetPassword,
         AppleLogin? appleLogin,
         bool? isOnline,
-        CustomerSetupWalletEarning? customerSetupWalletEarning
+        CustomerSetupWalletEarning? customerSetupWalletEarning,
+        String? moyasarPublicKey
       }) {
     _ecommerceName = ecommerceName;
     _appLogo = appLogo;
@@ -152,6 +154,7 @@ class ConfigModel {
 
     _fetchedFromOnline = isOnline;
     _customerSetupWalletEarning = customerSetupWalletEarning;
+    _moyasarPublicKey = moyasarPublicKey;
 
   }
 
@@ -201,6 +204,7 @@ class ConfigModel {
   AppleLogin? get appleLogin => _appleLogin;
   bool? get fetchedFromOnline => _fetchedFromOnline;
   CustomerSetupWalletEarning? get customerSetupWalletEarning => _customerSetupWalletEarning;
+  String? get moyasarPublicKey => _moyasarPublicKey;
 
   set setFetchedFromOnline(bool value) => _fetchedFromOnline = value;
 
@@ -305,6 +309,8 @@ class ConfigModel {
         : null;
     _customerSetupWalletEarning = json['customer_setup_wallet_earning'] != null ?
     CustomerSetupWalletEarning.fromJson(json['customer_setup_wallet_earning']) : null;
+    // Moyasar publishable key (from backend)
+    _moyasarPublicKey = json['moyasar_public_key'];
   }
 
 
@@ -365,6 +371,9 @@ class ConfigModel {
     }
 
     data['customer_setup_wallet_earning'] = _customerSetupWalletEarning!.toJson();
+    if (_moyasarPublicKey != null) {
+      data['moyasar_public_key'] = _moyasarPublicKey;
+    }
 
     return data;
   }

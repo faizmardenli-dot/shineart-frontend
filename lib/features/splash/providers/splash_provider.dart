@@ -40,6 +40,10 @@ class SplashProvider extends ChangeNotifier {
 
   bool get cookiesShow => _cookiesShow;
 
+  /// Returns the Moyasar publishable key fetched from backend config (key: "moyasar_public_key").
+  /// Will be null until [initConfig] completes and the config is available.
+  String? getMoyasarPublishableKey() => _configModel?.moyasarPublicKey;
+
 
   Future<bool> initConfig({bool? fromNotification, DataSourceEnum source = DataSourceEnum.local}) async {
     if(source == DataSourceEnum.local) {
