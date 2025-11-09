@@ -597,5 +597,8 @@
   "message_sent_successfully": "Message sent successfully",
   "company_profile_title": "Download Company Profile",
   "company_profile_description": "Get our detailed company profile to learn more about our services and offerings.",
-  "download_profile": "Download Profile"
+  "download_profile": "Download Profile",
+  "Product Code":"Product Code",
+  "contact_for_price": "Ask about the price",
+  "failed_to_open_whatsapp": "Failed to open WhatsApp"
 }

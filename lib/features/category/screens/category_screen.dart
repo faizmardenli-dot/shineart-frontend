@@ -1,6 +1,7 @@
 
 import 'package:shineart_user/common/enums/footer_type_enum.dart';
 import 'package:shineart_user/common/widgets/home_app_bar_widget.dart';
+import 'package:shineart_user/features/category/widgets/sub_category_grid_widget.dart';
 import 'package:shineart_user/helper/responsive_helper.dart';
 import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/features/category/providers/category_provider.dart';
@@ -81,6 +82,40 @@ class _CategoryScreenState extends State<CategoryScreen> with TickerProviderStat
   }
 
   Widget _buildContent(CategoryProvider category, bool isLtr, double marginWidth) {
+
+      // طباعة معلومات البانر الحالي
+    print('=== Current Banner Information ===');
+    print('Current Banner URL: $_currentBanner');
+    print('Current Banner is null: ${_currentBanner == null}');
+    print('Current Banner is empty: ${_currentBanner?.isEmpty ?? true}');
+    
+    // طباعة معلومات الفئة المحددة
+    print('=== Selected Category Information ===');
+    print('Selected Category Name: ${category.selectedCategoryModel?.name}');
+    print('Selected Category Banner: ${category.selectedCategoryModel?.banner}');
+    print('Selected Category is null: ${category.selectedCategoryModel == null}');
+    
+    // طباعة معلومات الفئات الفرعية
+    print('=== Sub Categories Information ===');
+    if (category.subCategoryList != null) {
+      print('Sub Categories count: ${category.subCategoryList!.length}');
+      for (int i = 0; i < category.subCategoryList!.length; i++) {
+        print('Sub Category $i: ${category.subCategoryList![i].name}');
+        print('Sub Category $i Banner: ${category.subCategoryList![i].banner}');
+      }
+    } else {
+      print('Sub Categories: null');
+    }
+    
+    // طباعة معلومات المنتجات
+    print('=== Products Information ===');
+    print('Category Products count: ${category.categoryProductList?.length ?? 0}');
+    if (category.categoryProductList != null && category.categoryProductList!.isNotEmpty) {
+      for (int i = 0; i < category.categoryProductList!.length; i++) {
+        print('Product $i: ${category.categoryProductList![i].name}');
+        print('Product $i Image: ${category.categoryProductList![i].image}');
+      }
+    }
     return category.subCategoryList != null && category.categoryList != null
         ? Center(
             child: CustomScrollView(
@@ -206,52 +241,71 @@ class _CategoryScreenState extends State<CategoryScreen> with TickerProviderStat
                             SizedBox(
                               height: 20,
                             ),
-                            TabBar(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal:
-                                      ResponsiveHelper.isDesktop(context)
-                                          ? 0
-                                          : Dimensions.paddingSizeDefault),
-                              labelPadding: EdgeInsets.only(
-                                left: isLtr
-                                    ? 0
-                                    : Dimensions.paddingSizeDefault,
-                                right: isLtr
-                                    ? Dimensions.paddingSizeDefault
-                                    : 0,
-                              ),
-                              controller: TabController(
-                                  initialIndex: _tabIndex,
-                                  length:
-                                      category.subCategoryList!.length + 1,
-                                  vsync: this),
-                              isScrollable: true,
-                              unselectedLabelColor:
-                                  ColorResources.getGreyColor(context),
-                              indicatorWeight: 3,
-                              indicatorSize: TabBarIndicatorSize.label,
-                              indicatorColor: Theme.of(context).primaryColor,
-                              labelColor: Theme.of(context)
-                                  .textTheme
-                                  .bodyLarge!
-                                  .color,
-                              tabAlignment: TabAlignment.start,
-                              tabs: _tabs(category),
-                              onTap: (int index) {
-                                _tabIndex = index;
-                                if (index == 0) {
-                                  category.getCategoryProductList(
-                                      widget.categoryId);
-                                  _currentBanner = category.selectedCategoryModel?.banner;
-                                } else {
-                                  category.getCategoryProductList(
-                                      category.subCategoryList![index - 1]
-                                          .id);
-                                  _currentBanner = category.subCategoryList![index - 1].banner ?? category.selectedCategoryModel?.banner;
-                                }
-                                _filterProducts(_searchController.text);
-                              },
-                            ),
+                           SubCategoryGridWidget(
+  selectedIndex: _tabIndex,
+  onSelect: (int index) {
+    setState(() {
+      _tabIndex = index;
+      if (index == 0) {
+        category.getCategoryProductList(widget.categoryId);
+        _currentBanner = category.selectedCategoryModel?.banner;
+      } else {
+        final sub = category.subCategoryList![index - 1];
+        category.getCategoryProductList(sub.id);
+        _currentBanner = sub.banner ?? category.selectedCategoryModel?.banner;
+      }
+      _filterProducts(_searchController.text);
+    });
+  },
+),
+
+                            // TabBar(
+                            //   padding: EdgeInsets.symmetric(
+                            //       horizontal:
+                            //           ResponsiveHelper.isDesktop(context)
+                            //               ? 0
+                            //               : Dimensions.paddingSizeDefault),
+                            //   labelPadding: EdgeInsets.only(
+                            //     left: isLtr
+                            //         ? 0
+                            //         : Dimensions.paddingSizeDefault,
+                            //     right: isLtr
+                            //         ? Dimensions.paddingSizeDefault
+                            //         : 0,
+                            //   ),
+                            //   controller: TabController(
+                            //       initialIndex: _tabIndex,
+                            //       length:
+                            //           category.subCategoryList!.length + 1,
+                            //       vsync: this),
+                            //   isScrollable: true,
+                            //   unselectedLabelColor:
+                            //       ColorResources.getGreyColor(context),
+                            //   indicatorWeight: 3,
+                            //   indicatorSize: TabBarIndicatorSize.label,
+                            //   indicatorColor: Theme.of(context).primaryColor,
+                            //   labelColor: Theme.of(context)
+                            //       .textTheme
+                            //       .bodyLarge!
+                            //       .color,
+                            //   tabAlignment: TabAlignment.start,
+                            //   tabs: _tabs(category),
+                            //   onTap: (int index) {
+                            //     _tabIndex = index;
+                            //     if (index == 0) {
+                            //       category.getCategoryProductList(
+                            //           widget.categoryId);
+                            //       _currentBanner = category.selectedCategoryModel?.banner;
+                            //     } else {
+                            //       category.getCategoryProductList(
+                            //           category.subCategoryList![index - 1]
+                            //               .id);
+                            //       _currentBanner = category.subCategoryList![index - 1].banner ?? category.selectedCategoryModel?.banner;
+                            //     }
+                            //     _filterProducts(_searchController.text);
+                            //   },
+                            // ),
+                         
                           ],
                         ],
                       ),
@@ -288,7 +342,7 @@ class _CategoryScreenState extends State<CategoryScreen> with TickerProviderStat
                         duration: const Duration(seconds: 2),
                         enabled: true,
                         child: Container(
-                            height: 200,
+                        height: 200,
                             width: double.infinity,
                             color: Theme.of(context).shadowColor)),
                     GridView.builder(

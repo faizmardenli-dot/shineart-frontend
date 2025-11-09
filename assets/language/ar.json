@@ -588,5 +588,8 @@
   "login_banner_text_part5": " جميع خدماتنا.",
   "company_profile_title": "تحميل ملف الشركة",
   "company_profile_description": "احصل على ملف الشركة التفصيلي لمعرفة المزيد عن خدماتنا وعروضنا.",
-  "download_profile": "تحميل الملف"
+  "download_profile": "تحميل الملف",
+  "Product Code":"كود المنتج",
+  "contact_for_price": "استفسر عن السعر",
+ "failed_to_open_whatsapp": "فشل فتح واتساب"
 }
