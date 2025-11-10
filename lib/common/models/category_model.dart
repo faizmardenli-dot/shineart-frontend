@@ -8,6 +8,7 @@ class CategoryModel {
   String? _updatedAt;
   String? _image;
   String? _banner;
+  String? _image_thumb;
   int? _totalProductQuantity;
   List<CategoryModel>? _subCategories;
 
@@ -21,6 +22,7 @@ class CategoryModel {
         String? updatedAt,
         String? image,
         String? banner,
+        String? image_thumb,
         int? totalProductQuantity,
         List<CategoryModel>? subCategories,
       }) {
@@ -34,6 +36,7 @@ class CategoryModel {
     _image = image;
     _subCategories = subCategories;
     _banner = banner;
+    _image_thumb = image_thumb;
     _totalProductQuantity = totalProductQuantity;
   }
 
@@ -46,6 +49,7 @@ class CategoryModel {
   String? get updatedAt => _updatedAt;
   String? get image => _image;
   String? get banner => _banner;
+  String? get image_thumb => _image_thumb;
   int? get totalProductQuantity => _totalProductQuantity;
   List<CategoryModel>? get subCategories => _subCategories;
 
@@ -61,6 +65,7 @@ class CategoryModel {
         .toList();
     _updatedAt = json['updated_at'];
     _image = json['image_fullpath'];
+    _image_thumb = json['image_thumb_fullpath'];
     if(json['banner_image_fullpath']!=null){
       _banner = json['banner_image_fullpath'];
     }
@@ -79,6 +84,7 @@ class CategoryModel {
     data['updated_at'] = _updatedAt;
     data['image'] = _image;
     data['banner_image'] = _banner;
+    data['image_thumb'] = _image_thumb;
     data['products_count'] = _totalProductQuantity;
     return data;
   }

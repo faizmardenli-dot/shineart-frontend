@@ -35,7 +35,6 @@ class DioClient {
       ..options.responseType = ResponseType.json
       ..httpClientAdapter
       ..options.headers = {
-
         'Content-Type': 'application/json; charset=UTF-8',
         'Accept': 'application/json',
         'X-localization': sharedPreferences.getString(AppConstants.languageCode)

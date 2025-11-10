@@ -156,97 +156,252 @@ class _CategoryScreenState extends State<CategoryScreen> with TickerProviderStat
                                       size: 30,
                                         color: Colors.black),
                                       onPressed: () => Navigator.pop(context)),
-                  bottom: PreferredSize(
-                    preferredSize: Size.fromHeight(
-                      (category.subCategoryList != null)
-                          ? (ResponsiveHelper.isDesktop(context) ? 120 : 100)
-                          : 60,
-                    ),
-                    child: Container(
-                      color: Theme.of(context).canvasColor,
-                      width: ResponsiveHelper.isDesktop(context)
-                          ? Dimensions.webScreenWidth
-                          : MediaQuery.of(context).size.width,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                                vertical: Dimensions.paddingSizeExtraSmall,
-                                horizontal: ResponsiveHelper.isDesktop(context)
-                                    ? 0
-                                    : Dimensions.paddingSizeDefault),
-                            child: Text(
-                                category.selectedCategoryModel?.name ?? '',
-                                style: rubikMedium.copyWith(
-                                  fontSize: Dimensions.fontSizeOverLarge,
-                                )),
-                          ),
-                          if (category.subCategoryList != null) ...[
-                            Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: ResponsiveHelper.isDesktop(context)
-                                    ? 0
-                                    : Dimensions.paddingSizeDefault,
-                                vertical: Dimensions.paddingSizeSmall,
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Container(
-                                      height: 40,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(
-                                            Dimensions.radiusSizeDefault),
-                                        border: Border.all(
-                                          color: Theme.of(context)
-                                              .primaryColor
-                                              .withOpacity(0.3),
-                                          width: 1,
-                                        ),
-                                      ),
-                                      child: TextField(
-                                        controller: _searchController,
-                                        onChanged: (value) =>
-                                            _filterProducts(value),
-                                        decoration: InputDecoration(
-                                          hintText: getTranslated(
-                                              'search_for_products', context),
-                                          hintStyle: rubikRegular.copyWith(
-                                            fontSize: Dimensions.fontSizeSmall,
-                                            color: Theme.of(context).hintColor,
-                                          ),
-                                          prefixIcon: Icon(
-                                            Icons.search,
-                                            color:
-                                                Theme.of(context).primaryColor,
-                                            size: Dimensions.paddingSizeLarge,
-                                          ),
-                                          border: InputBorder.none,
-                                          contentPadding:
-                                              const EdgeInsets.symmetric(
-                                            horizontal:
-                                                Dimensions.paddingSizeDefault,
-                                            vertical:
-                                                Dimensions.paddingSizeSmall,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            SizedBox(
-                              height: 20,
-                            ),
-                           SubCategoryGridWidget(
+//                   bottom: PreferredSize(
+//                     preferredSize: Size.fromHeight(
+//                       (category.subCategoryList != null)
+//                           ? (ResponsiveHelper.isDesktop(context) ? 120 : 100)
+//                           : 60,
+//                     ),
+//                     child: Container(
+//                       color: Theme.of(context).canvasColor,
+//                       width: ResponsiveHelper.isDesktop(context)
+//                           ? Dimensions.webScreenWidth
+//                           : MediaQuery.of(context).size.width,
+//                       child: Column(
+//                         mainAxisSize: MainAxisSize.min,
+//                         crossAxisAlignment: CrossAxisAlignment.start,
+//                         children: [
+//                           Padding(
+//                             padding: EdgeInsets.symmetric(
+//                                 vertical: Dimensions.paddingSizeExtraSmall,
+//                                 horizontal: ResponsiveHelper.isDesktop(context)
+//                                     ? 0
+//                                     : Dimensions.paddingSizeDefault),
+//                             child: Text(
+//                                 category.selectedCategoryModel?.name ?? '',
+//                                 style: rubikMedium.copyWith(
+//                                   fontSize: Dimensions.fontSizeOverLarge,
+//                                 )),
+//                           ),
+//                           if (category.subCategoryList != null) ...[
+//                             Padding(
+//                               padding: EdgeInsets.symmetric(
+//                                 horizontal: ResponsiveHelper.isDesktop(context)
+//                                     ? 0
+//                                     : Dimensions.paddingSizeDefault,
+//                                 vertical: Dimensions.paddingSizeSmall,
+//                               ),
+//                               child: Row(
+//                                 children: [
+//                                   Expanded(
+//                                     child: Container(
+//                                       height: 40,
+//                                       decoration: BoxDecoration(
+//                                         borderRadius: BorderRadius.circular(
+//                                             Dimensions.radiusSizeDefault),
+//                                         border: Border.all(
+//                                           color: Theme.of(context)
+//                                               .primaryColor
+//                                               .withOpacity(0.3),
+//                                           width: 1,
+//                                         ),
+//                                       ),
+//                                       child: TextField(
+//                                         controller: _searchController,
+//                                         onChanged: (value) =>
+//                                             _filterProducts(value),
+//                                         decoration: InputDecoration(
+//                                           hintText: getTranslated(
+//                                               'search_for_products', context),
+//                                           hintStyle: rubikRegular.copyWith(
+//                                             fontSize: Dimensions.fontSizeSmall,
+//                                             color: Theme.of(context).hintColor,
+//                                           ),
+//                                           prefixIcon: Icon(
+//                                             Icons.search,
+//                                             color:
+//                                                 Theme.of(context).primaryColor,
+//                                             size: Dimensions.paddingSizeLarge,
+//                                           ),
+//                                           border: InputBorder.none,
+//                                           contentPadding:
+//                                               const EdgeInsets.symmetric(
+//                                             horizontal:
+//                                                 Dimensions.paddingSizeDefault,
+//                                             vertical:
+//                                                 Dimensions.paddingSizeSmall,
+//                                           ),
+//                                         ),
+//                                       ),
+//                                     ),
+//                                   ),
+//                                 ],
+//                               ),
+//                             ),
+//                             SizedBox(
+//                               height: 20,
+//                             ),
+//                            SubCategoryGridWidget(
+//   selectedIndex: _tabIndex,
+//   onSelect: (int index) {
+//     setState(() {
+//       _tabIndex = index;
+//       if (index == 0) {
+//         category.getCategoryProductList(widget.categoryId);
+//         _currentBanner = category.selectedCategoryModel?.banner;
+//       } else {
+//         final sub = category.subCategoryList![index - 1];
+//         category.getCategoryProductList(sub.id);
+//         _currentBanner = sub.banner ?? category.selectedCategoryModel?.banner;
+//       }
+//       _filterProducts(_searchController.text);
+//     });
+//   },
+// ),
+
+//                             // TabBar(
+//                             //   padding: EdgeInsets.symmetric(
+//                             //       horizontal:
+//                             //           ResponsiveHelper.isDesktop(context)
+//                             //               ? 0
+//                             //               : Dimensions.paddingSizeDefault),
+//                             //   labelPadding: EdgeInsets.only(
+//                             //     left: isLtr
+//                             //         ? 0
+//                             //         : Dimensions.paddingSizeDefault,
+//                             //     right: isLtr
+//                             //         ? Dimensions.paddingSizeDefault
+//                             //         : 0,
+//                             //   ),
+//                             //   controller: TabController(
+//                             //       initialIndex: _tabIndex,
+//                             //       length:
+//                             //           category.subCategoryList!.length + 1,
+//                             //       vsync: this),
+//                             //   isScrollable: true,
+//                             //   unselectedLabelColor:
+//                             //       ColorResources.getGreyColor(context),
+//                             //   indicatorWeight: 3,
+//                             //   indicatorSize: TabBarIndicatorSize.label,
+//                             //   indicatorColor: Theme.of(context).primaryColor,
+//                             //   labelColor: Theme.of(context)
+//                             //       .textTheme
+//                             //       .bodyLarge!
+//                             //       .color,
+//                             //   tabAlignment: TabAlignment.start,
+//                             //   tabs: _tabs(category),
+//                             //   onTap: (int index) {
+//                             //     _tabIndex = index;
+//                             //     if (index == 0) {
+//                             //       category.getCategoryProductList(
+//                             //           widget.categoryId);
+//                             //       _currentBanner = category.selectedCategoryModel?.banner;
+//                             //     } else {
+//                             //       category.getCategoryProductList(
+//                             //           category.subCategoryList![index - 1]
+//                             //               .id);
+//                             //       _currentBanner = category.subCategoryList![index - 1].banner ?? category.selectedCategoryModel?.banner;
+//                             //     }
+//                             //     _filterProducts(_searchController.text);
+//                             //   },
+//                             // ),
+                         
+//                           ],
+//                         ],
+//                       ),
+//                     ),
+//                   ),
+              
+                ),
+                // SliverToBoxAdapter(
+                //   child: Column(
+                //     children: [
+                //       ConstrainedBox(
+                //         constraints: BoxConstraints(
+                //             minHeight: ResponsiveHelper.isDesktop(context)
+                //                 ? MediaQuery.of(context).size.height - 560
+                //                 : MediaQuery.of(context).size.height),
+                //         child: SizedBox(
+                //           width: Dimensions.webScreenWidth,
+                //           child: _buildProductDisplay(category),
+                //         ),
+                //       ),
+                //       const FooterWebWidget(footerType: FooterType.nonSliver),
+                //     ],
+                //   ),
+                // ),
+             
+             SliverToBoxAdapter(
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      // اسم الفئة
+      Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: ResponsiveHelper.isDesktop(context)
+              ? 0
+              : Dimensions.paddingSizeDefault,
+          vertical: Dimensions.paddingSizeSmall,
+        ),
+        child: Text(
+          category.selectedCategoryModel?.name ?? '',
+          style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeOverLarge),
+        ),
+      ),
+
+      // حقل البحث
+      if (category.subCategoryList != null && category.subCategoryList!.isNotEmpty)
+        Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: ResponsiveHelper.isDesktop(context)
+                ? 0
+                : Dimensions.paddingSizeDefault,
+            vertical: Dimensions.paddingSizeSmall,
+          ),
+          child: Container(
+            height: 40,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(Dimensions.radiusSizeDefault),
+              border: Border.all(
+                color: Theme.of(context).primaryColor.withOpacity(0.3),
+                width: 1,
+              ),
+            ),
+            child: TextField(
+              controller: _searchController,
+              onChanged: _filterProducts,
+              decoration: InputDecoration(
+                hintText: getTranslated('search_for_products', context),
+                hintStyle: rubikRegular.copyWith(
+                  fontSize: Dimensions.fontSizeSmall,
+                  color: Theme.of(context).hintColor,
+                ),
+                prefixIcon: Icon(
+                  Icons.search,
+                  color: Theme.of(context).primaryColor,
+                  size: Dimensions.paddingSizeLarge,
+                ),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: Dimensions.paddingSizeDefault,
+                  vertical: Dimensions.paddingSizeSmall,
+                ),
+              ),
+            ),
+          ),
+        ),
+
+      const SizedBox(height: 16),
+
+      // التصنيفات الفرعية (Grid)
+      if (category.subCategoryList != null && category.subCategoryList!.isNotEmpty)
+        SubCategoryGridWidget(
   selectedIndex: _tabIndex,
   onSelect: (int index) {
     setState(() {
       _tabIndex = index;
       if (index == 0) {
+        // جميع المنتجات
         category.getCategoryProductList(widget.categoryId);
         _currentBanner = category.selectedCategoryModel?.banner;
       } else {
@@ -259,76 +414,13 @@ class _CategoryScreenState extends State<CategoryScreen> with TickerProviderStat
   },
 ),
 
-                            // TabBar(
-                            //   padding: EdgeInsets.symmetric(
-                            //       horizontal:
-                            //           ResponsiveHelper.isDesktop(context)
-                            //               ? 0
-                            //               : Dimensions.paddingSizeDefault),
-                            //   labelPadding: EdgeInsets.only(
-                            //     left: isLtr
-                            //         ? 0
-                            //         : Dimensions.paddingSizeDefault,
-                            //     right: isLtr
-                            //         ? Dimensions.paddingSizeDefault
-                            //         : 0,
-                            //   ),
-                            //   controller: TabController(
-                            //       initialIndex: _tabIndex,
-                            //       length:
-                            //           category.subCategoryList!.length + 1,
-                            //       vsync: this),
-                            //   isScrollable: true,
-                            //   unselectedLabelColor:
-                            //       ColorResources.getGreyColor(context),
-                            //   indicatorWeight: 3,
-                            //   indicatorSize: TabBarIndicatorSize.label,
-                            //   indicatorColor: Theme.of(context).primaryColor,
-                            //   labelColor: Theme.of(context)
-                            //       .textTheme
-                            //       .bodyLarge!
-                            //       .color,
-                            //   tabAlignment: TabAlignment.start,
-                            //   tabs: _tabs(category),
-                            //   onTap: (int index) {
-                            //     _tabIndex = index;
-                            //     if (index == 0) {
-                            //       category.getCategoryProductList(
-                            //           widget.categoryId);
-                            //       _currentBanner = category.selectedCategoryModel?.banner;
-                            //     } else {
-                            //       category.getCategoryProductList(
-                            //           category.subCategoryList![index - 1]
-                            //               .id);
-                            //       _currentBanner = category.subCategoryList![index - 1].banner ?? category.selectedCategoryModel?.banner;
-                            //     }
-                            //     _filterProducts(_searchController.text);
-                            //   },
-                            // ),
-                         
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                SliverToBoxAdapter(
-                  child: Column(
-                    children: [
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                            minHeight: ResponsiveHelper.isDesktop(context)
-                                ? MediaQuery.of(context).size.height - 560
-                                : MediaQuery.of(context).size.height),
-                        child: SizedBox(
-                          width: Dimensions.webScreenWidth,
-                          child: _buildProductDisplay(category),
-                        ),
-                      ),
-                      const FooterWebWidget(footerType: FooterType.nonSliver),
-                    ],
-                  ),
-                ),
+      const SizedBox(height: 16),
+
+      // المنتجات
+      _buildProductDisplay(category),
+    ],
+  ),
+),
               ],
             ),
           )
@@ -474,14 +566,16 @@ class _CategoryScreenState extends State<CategoryScreen> with TickerProviderStat
     );
 
 
-    if(widget.subCategoryId != null && categoryProvider.subCategoryList != null){
-      for(int i = 0; i < categoryProvider.subCategoryList!.length; i++){
-        if(categoryProvider.subCategoryList![i].id == widget.subCategoryId){
-          _tabIndex = i + 1;
-          break;
-        }
-      }
+    if (widget.subCategoryId != null && categoryProvider.subCategoryList != null) {
+  for (int i = 0; i < categoryProvider.subCategoryList!.length; i++) {
+    if (categoryProvider.subCategoryList![i].id == widget.subCategoryId) {
+      _tabIndex = i + 1; // +1 لأن 0 لـ "جميع"
+      break;
     }
+  }
+} else {
+  _tabIndex = 0; // افتراضي: جميع
+}
 
     // Set initial banner
     if (_tabIndex == 0) {
