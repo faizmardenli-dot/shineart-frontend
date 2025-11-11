@@ -9,6 +9,7 @@ class CategoryModel {
   String? _image;
   String? _banner;
   String? _image_thumb;
+  String? _color;
   int? _totalProductQuantity;
   List<CategoryModel>? _subCategories;
 
@@ -37,6 +38,7 @@ class CategoryModel {
     _subCategories = subCategories;
     _banner = banner;
     _image_thumb = image_thumb;
+    _color = color;
     _totalProductQuantity = totalProductQuantity;
   }
 
@@ -50,6 +52,7 @@ class CategoryModel {
   String? get image => _image;
   String? get banner => _banner;
   String? get image_thumb => _image_thumb;
+  String? get color => _color;
   int? get totalProductQuantity => _totalProductQuantity;
   List<CategoryModel>? get subCategories => _subCategories;
 
@@ -85,6 +88,7 @@ class CategoryModel {
     data['image'] = _image;
     data['banner_image'] = _banner;
     data['image_thumb'] = _image_thumb;
+    data['color'] = _color;
     data['products_count'] = _totalProductQuantity;
     return data;
   }
