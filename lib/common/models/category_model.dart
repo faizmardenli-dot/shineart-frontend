@@ -16,6 +16,7 @@ class CategoryModel {
   CategoryModel(
       {int? id,
         String? name,
+        String? color,
         int? parentId,
         int? position,
         int? status,
@@ -59,6 +60,7 @@ class CategoryModel {
   CategoryModel.fromJson(Map<String, dynamic> json) {
     _id = json['id'];
     _name = json['name'];
+    _color = json['color'];
     _parentId = json['parent_id'];
     _position = json['position'];
     _status = json['status'];

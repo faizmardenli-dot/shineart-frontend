@@ -30,7 +30,7 @@ class SubCategoryGridWidget extends StatelessWidget {
         height: itemHeight,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
-          color: Theme.of(context).cardColor,
+      //    color: Theme.of(context).cardColor,
           // border: Border.all(
           //   color: isSelected ? Theme.of(context).primaryColor : Colors.transparent,
           //   width: 2,
@@ -94,7 +94,7 @@ class SubCategoryGridWidget extends StatelessWidget {
         height: itemHeight,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
-          color: Theme.of(context).cardColor,
+         // color: Theme.of(context).cardColor,
           // border: Border.all(
           //  // color: isSelected ? Theme.of(context).primaryColor : Colors.transparent,
           //   width: 2,

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:shineart_user/common/enums/footer_type_enum.dart';
 import 'package:shineart_user/features/payment/moyasar/widgets/webview_screen.dart';
@@ -32,7 +34,7 @@ class MoyasarPaymentScreen extends StatefulWidget {
 
 class _MoyasarPaymentScreenState extends State<MoyasarPaymentScreen> {
   final MoyasarPaymentService _paymentService = MoyasarPaymentService();
-  
+
   MoyasarCardInfo? _cardInfo;
   bool _isProcessing = false;
   String? _errorMessage;
@@ -56,7 +58,8 @@ class _MoyasarPaymentScreenState extends State<MoyasarPaymentScreen> {
                 ? _buildDesktopView()
                 : _buildMobileView(),
           ),
-          if (ResponsiveHelper.isDesktop(context)) const FooterWebWidget(footerType: FooterType.nonSliver),
+          if (ResponsiveHelper.isDesktop(context))
+            const FooterWebWidget(footerType: FooterType.nonSliver),
         ],
       ),
     );
@@ -96,15 +99,15 @@ class _MoyasarPaymentScreenState extends State<MoyasarPaymentScreen> {
       children: [
         // Order Summary
         _buildOrderSummary(),
-        
+
         const SizedBox(height: Dimensions.paddingSizeLarge),
-        
+
         // Error Message
         if (_errorMessage != null) ...[
           _buildErrorMessage(),
           const SizedBox(height: Dimensions.paddingSizeDefault),
         ],
-        
+
         // Payment Form
         MoyasarPaymentForm(
           totalAmount: widget.orderData.totalAmount,
@@ -128,7 +131,7 @@ class _MoyasarPaymentScreenState extends State<MoyasarPaymentScreen> {
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(Dimensions.radiusSizeDefault),
         border: Border.all(
-          color: Colors.grey ,//ColorResources.getBorderColor(context),
+          color: Colors.grey, //ColorResources.getBorderColor(context),
           width: 1,
         ),
       ),
@@ -139,32 +142,32 @@ class _MoyasarPaymentScreenState extends State<MoyasarPaymentScreen> {
             getTranslated('order_details', context),
             style: rubikMedium.copyWith(
               fontSize: Dimensions.fontSizeLarge,
-              color: Colors.black,//ColorResources.getTextColor(context),
+              color: Colors.black, //ColorResources.getTextColor(context),
             ),
           ),
-          
+
           const SizedBox(height: Dimensions.paddingSizeDefault),
-          
+
           // Order ID
           _buildOrderDetailRow(
             getTranslated('order_id', context),
             '#${widget.orderData.orderId}',
           ),
-          
+
           // Customer Info
           _buildOrderDetailRow(
             getTranslated('customer_name', context),
             widget.orderData.customerName,
           ),
-          
+
           // Items Count
           _buildOrderDetailRow(
             getTranslated('items', context),
             '${widget.orderData.items.length} ${getTranslated('items', context).toLowerCase()}',
           ),
-          
+
           const Divider(height: Dimensions.paddingSizeLarge),
-          
+
           // Total Amount
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -180,7 +183,7 @@ class _MoyasarPaymentScreenState extends State<MoyasarPaymentScreen> {
                 '${widget.orderData.totalAmount.toStringAsFixed(2)} SAR',
                 style: rubikBold.copyWith(
                   fontSize: Dimensions.fontSizeLarge,
-color: Colors.black,
+                  color: Colors.black,
                 ),
               ),
             ],
@@ -260,6 +263,10 @@ color: Colors.black,
     });
 
     try {
+      print('`1111111 amount: ${widget.orderData.totalAmount}`');
+      print('`1111111 orderId: ${widget.orderData.orderId}`');
+      print('🔹 before paymentRequest ');
+
       final paymentRequest = _paymentService.createPaymentRequest(
         amount: widget.orderData.totalAmount,
         orderId: widget.orderData.orderId,
@@ -267,69 +274,74 @@ color: Colors.black,
         callbackUrl: AppConstants.baseUrl + AppConstants.moyasarCallback,
       );
 
+      print('🔹 after paymentRequest:  ');
+
       final initialResponse = await _paymentService.processCardPayment(
         paymentRequest: paymentRequest,
         cardInfo: _cardInfo!,
       );
+      print('🔹 Payment status result: ${initialResponse.status}');
 
-        if (initialResponse.status == 'initiated' &&
-            initialResponse.transactionUrl != null) {
-          // Original logic for WebViewScreen
-          // await Navigator.push(
-          //   context,
-          //   MaterialPageRoute(
-          //     builder: (context) => WebViewScreen(
-          //       url: initialResponse.transactionUrl!,
-          //     ),
-          //   ),
-          // );
 
-          // New logic for handling web vs non-web
-          if (kIsWeb) {
-            // If on web, open URL in a new tab
-            await launchUrl(Uri.parse(initialResponse.transactionUrl!),
-                mode: LaunchMode.externalApplication);
-            // Show dialog to prompt user to return and verify
-            _showVerificationDialog(initialResponse.id);
-          } else {
-            // Otherwise, use WebViewScreen and wait for a result
-            final result = await Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => WebViewScreen(
-                  url: initialResponse.transactionUrl!,
-                ),
-              ),
-            );
-            // If WebViewScreen returned true (payment callback detected)
-            if (result == true) {
-              await _verifyPaymentAndComplete(initialResponse.id);
-            } else {
-              // Handle cases where WebView was closed without callback or returned false
-              setState(() {
-                _errorMessage = getTranslated('payment_process_cancelled', context);
-              });
-            }
-          }
+      if (initialResponse.status == 'initiated' &&
+          initialResponse.transactionUrl != null) {
+        // Original logic for WebViewScreen
+        // await Navigator.push(
+        //   context,
+        //   MaterialPageRoute(
+        //     builder: (context) => WebViewScreen(
+        //       url: initialResponse.transactionUrl!,
+        //     ),
+        //   ),
+        // );
 
-          // After returning from WebView or external link, verify the payment
-          // This part is now handled within _verifyPaymentAndComplete
-          // final finalResponse =
-          //     await _paymentService.verifyPayment(initialResponse.id);
-
-          // if (finalResponse.status == 'success') {
-          //   widget.onPaymentComplete(finalResponse);
-          //   _showSuccessDialog(finalResponse);
-          // } else {
-          //   setState(() {
-          //     _errorMessage = _getErrorMessage(finalResponse.errorMessage);
-          //   });
-          // }
+        // New logic for handling web vs non-web
+        if (kIsWeb) {
+          // If on web, open URL in a new tab
+          await launchUrl(Uri.parse(initialResponse.transactionUrl!),
+              mode: LaunchMode.externalApplication);
+          // Show dialog to prompt user to return and verify
+          _showVerificationDialog(initialResponse.id);
         } else {
-          setState(() {
-            _errorMessage = _getErrorMessage(initialResponse.errorMessage);
-          });
+          // Otherwise, use WebViewScreen and wait for a result
+          final result = await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => WebViewScreen(
+                url: initialResponse.transactionUrl!,
+              ),
+            ),
+          );
+          // If WebViewScreen returned true (payment callback detected)
+          if (result == true) {
+            await _verifyPaymentAndComplete(initialResponse.id);
+          } else {
+            // Handle cases where WebView was closed without callback or returned false
+            setState(() {
+              _errorMessage =
+                  getTranslated('payment_process_cancelled', context);
+            });
+          }
         }
+
+        // After returning from WebView or external link, verify the payment
+        // This part is now handled within _verifyPaymentAndComplete
+        // final finalResponse =
+        //     await _paymentService.verifyPayment(initialResponse.id);
+
+        // if (finalResponse.status == 'success') {
+        //   widget.onPaymentComplete(finalResponse);
+        //   _showSuccessDialog(finalResponse);
+        // } else {
+        //   setState(() {
+        //     _errorMessage = _getErrorMessage(finalResponse.errorMessage);
+        //   });
+        // }
+      } else {
+        setState(() {
+          _errorMessage = _getErrorMessage(initialResponse.errorMessage);
+        });
+      }
     } catch (e) {
       setState(() {
         _errorMessage = _paymentService.getErrorMessage(e.toString(), context);
@@ -413,11 +425,13 @@ color: Colors.black,
                   Navigator.of(context).pop(); // Close dialog
                   _verifyPaymentAndComplete(transactionId); // Verify payment
                 },
-                style:ElevatedButton.styleFrom(
-          backgroundColor: Colors.blue, // Replaced ColorResources.getPrimaryColor(context)
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(Dimensions.radiusSizeDefault),
-          ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors
+                      .blue, // Replaced ColorResources.getPrimaryColor(context)
+                  shape: RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.circular(Dimensions.radiusSizeDefault),
+                  ),
                 ),
                 child: Text(
                   getTranslated('verify_payment', context),
@@ -438,7 +452,7 @@ color: Colors.black,
     if (error == null) {
       return getTranslated('payment_failed_try_again', context);
     }
-    
+
     return _paymentService.getErrorMessage(error, context);
   }
 
@@ -487,7 +501,8 @@ color: Colors.black,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: ColorResources.getBackgroundColor(context),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(Dimensions.radiusSizeDefault),
+                    borderRadius:
+                        BorderRadius.circular(Dimensions.radiusSizeDefault),
                   ),
                 ),
                 child: Text(

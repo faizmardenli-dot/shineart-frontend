@@ -101,6 +101,7 @@ class _CategoryScreenState extends State<CategoryScreen>
     // طباعة معلومات الفئة المحددة
     print('=== Selected Category Information ===');
     print('Selected Category Name: ${category.selectedCategoryModel?.name}');
+    print('Selected Category color: ${category.selectedCategoryModel?.color}');
     print(
         'Selected Category Banner: ${category.selectedCategoryModel?.banner}');
     print(
@@ -142,7 +143,7 @@ class _CategoryScreenState extends State<CategoryScreen>
                   scrolledUnderElevation: 0,
                   backgroundColor: Theme.of(context).canvasColor,
                   expandedHeight:
-                      ResponsiveHelper.isDesktop(context) ? 500 : 150,
+                      ResponsiveHelper.isDesktop(context) ? 300 : 150,
                   toolbarHeight: 80 + MediaQuery.of(context).padding.top,
                   pinned: true,
                   floating: false,
@@ -459,23 +460,37 @@ class _CategoryScreenState extends State<CategoryScreen>
   }
 
   Color? _getCurrentColor() {
-    final categoryProvider =
+    final CategoryProvider categoryProvider =
         Provider.of<CategoryProvider>(context, listen: false);
 
-    if (_tabIndex == 0) {
-      // "جميع" → لا لون
-      return null;
-    } else if (categoryProvider.subCategoryList != null &&
+    // إذا لم يكن هناك تصنيف محدد، نرجع null
+    if (categoryProvider.selectedCategoryModel == null) return null;
+
+    // نتحقق إن كنا على تبويب فرعي
+    if (_tabIndex > 0 &&
+        categoryProvider.subCategoryList != null &&
         _tabIndex - 1 < categoryProvider.subCategoryList!.length) {
-      final sub = categoryProvider.subCategoryList![_tabIndex - 1];
-      if (sub.color != null && sub.color!.isNotEmpty) {
-        try {
-          return Color(int.parse(sub.color!.replaceFirst('#', '0xFF')));
-        } catch (e) {
-          return null;
-        }
+      final subCategory = categoryProvider.subCategoryList![_tabIndex - 1];
+      if (subCategory.color != null && subCategory.color!.isNotEmpty) {
+        return _parseColor(subCategory.color!);
       }
     }
+
+    // وإلا نرجع لون التصنيف الرئيسي
+    final category = categoryProvider.selectedCategoryModel!;
+    if (category.color != null && category.color!.isNotEmpty) {
+      return _parseColor(category.color!);
+    }
+
+    // إذا لا يوجد لون محدد، نرجع null
     return null;
+  }
+
+  Color _parseColor(String colorString) {
+    String hexColor = colorString.replaceAll('#', '');
+    if (hexColor.length == 6) {
+      hexColor = 'FF$hexColor'; // إضافة الشفافية الكاملة
+    }
+    return Color(int.parse('0x$hexColor'));
   }
 }
