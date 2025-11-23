@@ -8,6 +8,7 @@ class CategoryModel {
   String? _updatedAt;
   String? _image;
   String? _banner;
+  String? _mobile_banner;
   String? _image_thumb;
   String? _color;
   int? _totalProductQuantity;
@@ -24,6 +25,7 @@ class CategoryModel {
         String? updatedAt,
         String? image,
         String? banner,
+        String? mobile_banner,
         String? image_thumb,
         int? totalProductQuantity,
         List<CategoryModel>? subCategories,
@@ -38,6 +40,7 @@ class CategoryModel {
     _image = image;
     _subCategories = subCategories;
     _banner = banner;
+    _mobile_banner = mobile_banner;
     _image_thumb = image_thumb;
     _color = color;
     _totalProductQuantity = totalProductQuantity;
@@ -52,6 +55,7 @@ class CategoryModel {
   String? get updatedAt => _updatedAt;
   String? get image => _image;
   String? get banner => _banner;
+  String? get mobile_banner => _mobile_banner;
   String? get image_thumb => _image_thumb;
   String? get color => _color;
   int? get totalProductQuantity => _totalProductQuantity;
@@ -73,6 +77,8 @@ class CategoryModel {
     _image_thumb = json['image_thumb_fullpath'];
     if(json['banner_image_fullpath']!=null){
       _banner = json['banner_image_fullpath'];
+    }if(json['banner_mobile_image_fullpath']!=null){
+      _mobile_banner = json['banner_mobile_image_fullpath'];
     }
     _totalProductQuantity = int.tryParse('${json['products_count']}');
 
@@ -89,6 +95,7 @@ class CategoryModel {
     data['updated_at'] = _updatedAt;
     data['image'] = _image;
     data['banner_image'] = _banner;
+    data['banner_mobile_image'] = _mobile_banner;
     data['image_thumb'] = _image_thumb;
     data['color'] = _color;
     data['products_count'] = _totalProductQuantity;

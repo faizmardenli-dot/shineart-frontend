@@ -103,7 +103,9 @@ class _CategoryScreenState extends State<CategoryScreen>
     print('Selected Category Name: ${category.selectedCategoryModel?.name}');
     print('Selected Category color: ${category.selectedCategoryModel?.color}');
     print(
-        'Selected Category Banner: ${category.selectedCategoryModel?.banner}');
+        'Selected Category Banner: ${category.selectedCategoryModel?.banner}'); 
+    print(
+        'Selected Category Mobile Banner: ${category.selectedCategoryModel?.mobile_banner}');
     print(
         'Selected Category is null: ${category.selectedCategoryModel == null}');
 
@@ -254,13 +256,21 @@ class _CategoryScreenState extends State<CategoryScreen>
                                 category
                                     .getCategoryProductList(widget.categoryId);
                                 _currentBanner =
-                                    category.selectedCategoryModel?.banner;
+                                   ResponsiveHelper.isDesktop(context)? category.selectedCategoryModel?.banner:category.selectedCategoryModel?.mobile_banner;
                               } else {
                                 final sub =
                                     category.subCategoryList![index - 1];
                                 category.getCategoryProductList(sub.id);
-                                _currentBanner = sub.banner ??
+                                if(ResponsiveHelper.isDesktop(context)){
+                                  _currentBanner =
+                                 sub.banner ??
                                     category.selectedCategoryModel?.banner;
+                                }else{
+                                  _currentBanner =
+                                 sub.mobile_banner ??
+                                    category.selectedCategoryModel?.mobile_banner;
+                                }
+                                
                               }
 
                               _filterProducts(_searchController.text);
@@ -449,12 +459,20 @@ class _CategoryScreenState extends State<CategoryScreen>
 
     // Set initial banner
     if (_tabIndex == 0) {
-      _currentBanner = categoryProvider.selectedCategoryModel?.banner;
+      _currentBanner = ResponsiveHelper.isDesktop(context)? categoryProvider.selectedCategoryModel?.banner:categoryProvider.selectedCategoryModel?.mobile_banner;
     } else if (categoryProvider.subCategoryList != null &&
         _tabIndex - 1 < categoryProvider.subCategoryList!.length) {
-      _currentBanner =
-          categoryProvider.subCategoryList![_tabIndex - 1].banner ??
+
+          if(ResponsiveHelper.isDesktop(context)){
+            _currentBanner =
+            categoryProvider.subCategoryList![_tabIndex - 1].banner ??
               categoryProvider.selectedCategoryModel?.banner;
+          }else{
+            _currentBanner =
+            categoryProvider.subCategoryList![_tabIndex - 1].mobile_banner ??
+              categoryProvider.selectedCategoryModel?.mobile_banner;
+          }
+      
     }
     setState(() {});
   }
