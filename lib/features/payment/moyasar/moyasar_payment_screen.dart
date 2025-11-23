@@ -14,6 +14,8 @@ import 'package:shineart_user/common/widgets/web_app_bar_widget.dart';
 import 'package:shineart_user/common/widgets/footer_web_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/foundation.dart' show kIsWeb; // Added import
+import 'package:provider/provider.dart';
+import 'package:shineart_user/features/splash/providers/splash_provider.dart';
 import 'models/moyasar_payment_model.dart';
 import 'widgets/moyasar_payment_form.dart';
 import 'moyasar_payment_service.dart';
@@ -267,11 +269,15 @@ class _MoyasarPaymentScreenState extends State<MoyasarPaymentScreen> {
       print('`1111111 orderId: ${widget.orderData.orderId}`');
       print('🔹 before paymentRequest ');
 
+      final splashProvider = Provider.of<SplashProvider>(context, listen: false);
+      final publishableKey = splashProvider.getMoyasarPublishableKey();
+
       final paymentRequest = _paymentService.createPaymentRequest(
         amount: widget.orderData.totalAmount,
         orderId: widget.orderData.orderId,
         orderData: widget.orderData,
         callbackUrl: AppConstants.baseUrl + AppConstants.moyasarCallback,
+        publishableKey: publishableKey,
       );
 
       print('🔹 after paymentRequest:  ');

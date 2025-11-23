@@ -19,20 +19,17 @@ class MoyasarPaymentService {
     required String orderId,
     required MoyasarOrderData orderData,
     String? callbackUrl,
+    String? publishableKey,
   }) {
     // Convert amount to halalas (smallest currency unit)
-    print('🔹 Entered createPaymentRequest');
 
     int amountInHalalas = (amount * 100).round();
-    print('`22222 amount: ${amountInHalalas}`');
-    print('`22222 MoyasarConstants.currency: ${MoyasarConstants.currency}`');
-    print(
-        '`22222 MoyasarConstants.publishableKeyy: ${MoyasarConstants.publishableKey}`');
+    
     return MoyasarPaymentRequest(
       amount: amountInHalalas,
       currency: MoyasarConstants.currency,
       description: 'Order #$orderId - ${orderData.items.length} items',
-      publishableApiKey: MoyasarConstants.publishableKey,
+      publishableApiKey: publishableKey ?? MoyasarConstants.publishableKey,
       metadata: orderData.toMetadata(),
       callbackUrl: callbackUrl,
     );
@@ -43,7 +40,6 @@ class MoyasarPaymentService {
     required MoyasarPaymentRequest paymentRequest,
     required MoyasarCardInfo cardInfo,
   }) async {
-    print('🔹 Entered processCardPayment');
 
     try {
       final cardData = CardFormModel(

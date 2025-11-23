@@ -11,6 +11,8 @@ import 'package:shineart_user/features/cart/widgets/cart_details_widget.dart';
 import 'package:shineart_user/features/cart/widgets/cart_product_list_widget.dart';
 import 'package:shineart_user/features/checkout/providers/checkout_provider.dart';
 import 'package:shineart_user/features/coupon/providers/coupon_provider.dart';
+import 'package:shineart_user/helper/checkout_helper.dart';
+import 'package:shineart_user/features/order/enums/delivery_charge_type.dart';
 import 'package:shineart_user/helper/responsive_helper.dart';
 import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/utill/dimensions.dart';
@@ -48,7 +50,27 @@ class _CartScreenState extends State<CartScreen> {
       appBar: CustomAppBarWidget(title: getTranslated('my_cart', context), isBackButtonExist: widget.fromDetails),
       body: Consumer<CartProvider>(
         builder: (context, cart, child) {
-          double deliveryCharge = Provider.of<SplashProvider>(context, listen: false).configModel?.deliveryCharge ?? 0;
+          final checkoutProvider = Provider.of<CheckoutProvider>(context, listen: false);
+          final splashProvider = Provider.of<SplashProvider>(context, listen: false);
+
+          double deliveryCharge = 0;
+          if(checkoutProvider.orderType == 'self_pickup') {
+            deliveryCharge = 0;
+          }else {
+            if(CheckOutHelper.getDeliveryChargeType(context) == DeliveryChargeType.fixed.name) {
+              deliveryCharge = splashProvider.deliveryInfoModelList?[checkoutProvider.branchIndex].deliveryChargeSetup?.fixedDeliveryCharge?.toDouble() ?? 0.0;
+            }else if(CheckOutHelper.getDeliveryChargeType(context) == DeliveryChargeType.distance.name) {
+              double distance = checkoutProvider.distance;
+              if(distance != -1 && distance > CheckOutHelper.getMinimumDistanceForFreeDelivery(context)) {
+                deliveryCharge = distance * CheckOutHelper.getDeliveryChargePerKm(context);
+              }else {
+                deliveryCharge = 0;
+              }
+            }else if(CheckOutHelper.getDeliveryChargeType(context) == DeliveryChargeType.area.name) {
+              deliveryCharge = CheckOutHelper.getAreaWiseDeliveryCharge(context);
+            }
+          }
+
           double itemPrice = 0;
           double discount = 0;
           double tax = 0;

@@ -40,6 +40,8 @@ class SplashProvider extends ChangeNotifier {
 
   bool get cookiesShow => _cookiesShow;
 
+  String? getMoyasarPublishableKey() => _configModel?.moyasarPublicKey;
+
 
   Future<bool> initConfig({bool? fromNotification, DataSourceEnum source = DataSourceEnum.local}) async {
     if(source == DataSourceEnum.local) {

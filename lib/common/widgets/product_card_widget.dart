@@ -1,5 +1,6 @@
 import 'package:shineart_user/common/models/cart_model.dart';
 import 'package:shineart_user/common/models/product_model.dart';
+import 'package:shineart_user/common/widgets/custom_button_widget.dart';
 import 'package:shineart_user/helper/cart_helper.dart';
 import 'package:shineart_user/helper/price_converter_helper.dart';
 import 'package:shineart_user/helper/responsive_helper.dart';
@@ -20,6 +21,7 @@ import 'package:shineart_user/common/widgets/on_hover.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shineart_user/features/profile/providers/profile_provider.dart'; // Added import
+import 'package:shineart_user/helper/contact_helper.dart';
 
 class ProductCardWidget extends StatelessWidget {
   final Product product;
@@ -138,14 +140,36 @@ class _ProductDescriptionView extends StatelessWidget {
             ),
       ),
       const SizedBox(height: Dimensions.paddingSizeSmall),
-
+      product.priceType == 'fixed' ?
       _PriceView(
         product: product,
         discountedPrice: discountedPrice,
         price: isFeaturedUser ? (product.featuredPrice ?? priceRange.startPrice ?? 0) : (priceRange.startPrice ?? 0),
         direction: direction,
         isFeaturedUser: isFeaturedUser,
-      ),
+      ):
+      SizedBox(
+                                                                height: 30,
+                                                                width: 130,
+                                                                child:
+                                                                    CustomButtonWidget(
+                                                                      fontSize: Dimensions.fontSizeSmall,
+                                                                  btnTxt: 
+                                                                      '${getTranslated('contact_for_price', context)}',
+                                                                  backgroundColor: Theme.of(
+                                                                          context)
+                                                                      .primaryColor,
+                                                                  radius: Dimensions
+                                                                      .radiusSizeFifty,
+                                                                   iconData: Icons.contact_support,
+                                                                  onTap: () {
+                                                                    ContactHelper.contactSupportOnWhatsApp(context,
+                                                                        product
+                                                                        .name);
+                                                                  },
+                                                                ))
+
+      ,
 
       if (product.productCode != null && product.productCode!.isNotEmpty)
         Padding(
@@ -299,6 +323,7 @@ class ProductImageView extends StatelessWidget {
                   ),
                 )),
 
+                if(product.priceType == 'fixed')
                 Positioned.fill(child: Padding(
                   padding: const EdgeInsets.all(Dimensions.paddingSizeSmall).copyWith(top: isVertical ? 55 : 10),
                   child: Align(

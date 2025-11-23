@@ -154,14 +154,14 @@ class DetailsViewWidget extends StatelessWidget {
               if(ResponsiveHelper.isDesktop(context)) const SizedBox(height: Dimensions.paddingSizeDefault),
 
 
+              if(ResponsiveHelper.isDesktop(context))  
               if(ResponsiveHelper.isDesktop(context))  PlaceOrderButtonView(
                 amount: amount, deliveryCharge: deliveryCharge,
                 orderType: orderType,
                 kmWiseCharge: kmWiseCharge,
                 cartList: cartList,
-                orderNote: orderNoteController.text,
-                customeProduct: customeProductController.text,
-                customProductImage: Provider.of<ImageUploadProvider>(context, listen: false).uploadedImageUrl,
+                orderNoteController: orderNoteController,
+                customeProductController: customeProductController,
                 scrollController: scrollController,
                 dropdownKey: dropdownKey,
               )

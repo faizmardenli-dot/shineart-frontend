@@ -18,7 +18,6 @@ import 'package:shineart_user/features/product/widgets/related_product_widget.da
 import 'package:shineart_user/features/product/widgets/tab_children_widget.dart';
 import 'package:shineart_user/features/product/widgets/tabbar_widget.dart';
 import 'package:shineart_user/features/product/widgets/variation_view_widget.dart';
-import 'package:shineart_user/features/splash/providers/splash_provider.dart';
 import 'package:shineart_user/features/wishlist/providers/wishlist_provider.dart';
 import 'package:shineart_user/helper/cart_helper.dart';
 import 'package:shineart_user/helper/custom_snackbar_helper.dart';
@@ -29,8 +28,7 @@ import 'package:shineart_user/utill/dimensions.dart';
 import 'package:shineart_user/utill/styles.dart';
 import 'package:provider/provider.dart';
 import 'package:shineart_user/features/profile/providers/profile_provider.dart'; // Added import
-import 'package:url_launcher/url_launcher.dart';
-import 'package:url_launcher/url_launcher_string.dart';
+import 'package:shineart_user/helper/contact_helper.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   final Product? product;
@@ -63,24 +61,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
     super.initState();
   }
-
-  void _contactSupportOnWhatsApp(BuildContext context, String? productName) {
-  final splashProvider = Provider.of<SplashProvider>(context, listen: false);
-  final String phoneNumber = splashProvider.configModel?.ecommercePhone ?? '0123456789';
-  final String message = "مرحبًا، أريد الاستفسار عن سعر المنتج: ${productName ?? ''}";
-  final String encodedMessage = Uri.encodeFull(message);
-  final String whatsappUrl = "https://wa.me/$phoneNumber?text=$encodedMessage";
-
-  try {
-    launchUrlString(whatsappUrl);
-  } catch (e) {
-    showCustomSnackBar(
-      getTranslated('failed_to_open_whatsapp', context), 
-      context,
-      isError: true
-    );
-  }
-}
 
   @override
   Widget build(BuildContext context) {
@@ -274,7 +254,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                                                       .radiusSizeFifty,
                                                                    iconData: Icons.contact_support,
                                                                   onTap: () {
-                                                                    _contactSupportOnWhatsApp(context,productProvider
+                                                                    ContactHelper.contactSupportOnWhatsApp(context,productProvider
                                                                         .product
                                                                         ?.name);
                                                                   },
@@ -532,7 +512,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                                                       .radiusSizeFifty,
                                                                    iconData: Icons.contact_support,
                                                                   onTap: () {
-                                                                    _contactSupportOnWhatsApp(context,productProvider
+                                                                    ContactHelper.contactSupportOnWhatsApp(context,productProvider
                                                                         .product
                                                                         ?.name);
                                                                   },
@@ -551,6 +531,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                                           const SizedBox(
                                                               width: Dimensions
                                                                   .paddingSizeExtraLarge),
+                                                                   productProvider.product?.priceType ==
+                                                  'fixed'?
                                                           SizedBox(
                                                             height: 40,
                                                             width: 300,
@@ -590,7 +572,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                                                 }
                                                               },
                                                             ),
-                                                          ),
+                                                          )
+                                                          : SizedBox(),
                                                           const SizedBox(
                                                               width: Dimensions
                                                                   .paddingSizeLarge),
@@ -627,7 +610,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                   footerType: FooterType.sliver),
                             ],
                           )),
-                          if (!ResponsiveHelper.isDesktop(context))
+                          if (!ResponsiveHelper.isDesktop(context) && productProvider.product?.priceType == 'fixed')
                             SafeArea(
                               child: Container(
                                 width: Dimensions.webScreenWidth,
