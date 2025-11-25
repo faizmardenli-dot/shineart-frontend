@@ -6,8 +6,13 @@ class ProductModel {
   double? maxPrice;
   List<Product>? products;
 
-  ProductModel({this.totalSize, this.limit, this.offset, this.products, this.maxPrice, this.minPrice});
-
+  ProductModel(
+      {this.totalSize,
+      this.limit,
+      this.offset,
+      this.products,
+      this.maxPrice,
+      this.minPrice});
 
   ProductModel.fromJson(Map<String, dynamic> json) {
     totalSize = int.tryParse('${json['total_size']}');
@@ -60,30 +65,32 @@ class Product {
   int? _totalStock;
   List<Rating>? _rating;
   String? _productCode;
+  String? _priceType;
 
   Product(
       {int? id,
-        String? name,
-        String? description,
-        List<String>? image,
-        double? price,
-        double? featuredPrice,
-        List<Variation>? variations,
-        double? tax,
-        bool? status,
-        String? createdAt,
-        String? updatedAt,
-        List<String>? attributes,
-        List<CategoryId>? categoryIds,
-        List<ChoiceOption>? choiceOptions,
-        double? discount,
-        String? discountType,
-        String? taxType,
-        int? wishlistCount,
-        String? unit,
-        int? totalStock,
-        List<Rating>? rating,
-        String? productCode}) {
+      String? name,
+      String? description,
+      List<String>? image,
+      double? price,
+      double? featuredPrice,
+      List<Variation>? variations,
+      double? tax,
+      bool? status,
+      String? createdAt,
+      String? updatedAt,
+      List<String>? attributes,
+      List<CategoryId>? categoryIds,
+      List<ChoiceOption>? choiceOptions,
+      double? discount,
+      String? discountType,
+      String? taxType,
+      int? wishlistCount,
+      String? unit,
+      int? totalStock,
+      List<Rating>? rating,
+      String? productCode,
+      String? priceType}) {
     _id = id;
     _name = name;
     _description = description;
@@ -106,6 +113,7 @@ class Product {
     _totalStock = totalStock;
     _rating = rating;
     _productCode = productCode;
+    _priceType = priceType;
   }
 
   int? get id => _id;
@@ -130,6 +138,7 @@ class Product {
   int? get totalStock => _totalStock;
   List<Rating>? get rating => _rating;
   String? get productCode => _productCode;
+  String? get priceType => _priceType;
 
   Product copyWith({
     int? id,
@@ -178,6 +187,7 @@ class Product {
       totalStock: totalStock ?? _totalStock,
       rating: rating ?? _rating,
       productCode: productCode ?? _productCode,
+      priceType: priceType ?? _priceType,
     );
   }
 
@@ -187,7 +197,9 @@ class Product {
     _description = json['description'];
     _image = json['image'].cast<String>();
     _price = json['price'].toDouble();
-    _featuredPrice = json['featured_price'] != null ? json['featured_price'].toDouble() : json['price'].toDouble();
+    _featuredPrice = json['featured_price'] != null
+        ? json['featured_price'].toDouble()
+        : json['price'].toDouble();
     if (json['variations'] != null) {
       _variations = [];
       json['variations'].forEach((v) {
@@ -224,6 +236,7 @@ class Product {
       });
     }
     _productCode = json['product_code'];
+    _priceType = json['price_type'];
   }
 
   Map<String, dynamic> toJson() {
@@ -246,8 +259,7 @@ class Product {
       data['category_ids'] = _categoryIds!.map((v) => v.toJson()).toList();
     }
     if (_choiceOptions != null) {
-      data['choice_options'] =
-          _choiceOptions!.map((v) => v.toJson()).toList();
+      data['choice_options'] = _choiceOptions!.map((v) => v.toJson()).toList();
     }
     data['discount'] = _discount;
     data['discount_type'] = _discountType;
@@ -259,6 +271,7 @@ class Product {
       data['rating'] = _rating!.map((v) => v.toJson()).toList();
     }
     data['product_code'] = _productCode;
+    data['price_type'] = _priceType;
     return data;
   }
 }
@@ -280,7 +293,7 @@ class Variation {
 
   Variation.fromJson(Map<String, dynamic> json) {
     _type = json['type'];
-    if(json['price'] != null) {
+    if (json['price'] != null) {
       _price = json['price'].toDouble();
     }
     _stock = json['stock'];
@@ -370,7 +383,7 @@ class Rating {
   }
 }
 
-class PriceRange{
+class PriceRange {
   final double? startPrice;
   final double? endPrice;
 

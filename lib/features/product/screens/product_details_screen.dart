@@ -28,6 +28,7 @@ import 'package:shineart_user/utill/dimensions.dart';
 import 'package:shineart_user/utill/styles.dart';
 import 'package:provider/provider.dart';
 import 'package:shineart_user/features/profile/providers/profile_provider.dart'; // Added import
+import 'package:shineart_user/helper/contact_helper.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   final Product? product;
@@ -39,18 +40,20 @@ class ProductDetailsScreen extends StatefulWidget {
 }
 
 class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
-
   final GlobalKey<DetailsAppBarWidgetState> _key = GlobalKey();
-
-
 
   @override
   void initState() {
-    final ProductProvider productProvider = Provider.of<ProductProvider>(context, listen: false);
-    final WishListProvider wishListProvider = Provider.of<WishListProvider>(context, listen: false);
-    final CartProvider cartProvider = Provider.of<CartProvider>(context, listen: false);
+    final ProductProvider productProvider =
+        Provider.of<ProductProvider>(context, listen: false);
+    final WishListProvider wishListProvider =
+        Provider.of<WishListProvider>(context, listen: false);
+    final CartProvider cartProvider =
+        Provider.of<CartProvider>(context, listen: false);
 
-    productProvider.getProductDetails(widget.product!, widget.cart).then((value){
+    productProvider
+        .getProductDetails(widget.product!, widget.cart)
+        .then((value) {
       wishListProvider.wishProduct = productProvider.product;
     });
 
@@ -61,291 +64,593 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return Consumer<CartProvider>(
+        builder: (context, cartProvider, _) => Consumer<ProductProvider>(
+              builder: (context, productProvider, child) {
+                double? priceWithQuantity;
+                double? priceWithDiscount;
+                bool isExistInCart = false;
+                CartModel? cartModel;
 
-    return Consumer<CartProvider>(builder: (context, cartProvider, _)=> Consumer<ProductProvider>(
-      builder: (context, productProvider, child) {
-        double? priceWithQuantity;
-        double? priceWithDiscount;
-        bool isExistInCart = false;
-        CartModel? cartModel;
+                if (productProvider.product != null) {
+                  cartModel = CartHelper.getCartModel(productProvider.product!,
+                      variationIndexList: productProvider.variationIndex,
+                      quantity: productProvider.quantity);
+                  priceWithDiscount = PriceConverterHelper.convertWithDiscount(
+                      (cartModel?.price ?? 0),
+                      productProvider.product!.discount,
+                      productProvider.product!.discountType);
 
+                  isExistInCart =
+                      cartProvider.isExistInCart(cartModel, false, null);
 
-        if(productProvider.product != null){
+                  if (isExistInCart) {
+                    priceWithQuantity = priceWithDiscount! *
+                        cartProvider
+                            .cartList[
+                                cartProvider.getCartProductIndex(cartModel)!]!
+                            .quantity!;
+                  } else {
+                    priceWithQuantity =
+                        priceWithDiscount! * productProvider.quantity!;
+                  }
+                }
 
-          cartModel = CartHelper.getCartModel(productProvider.product!, variationIndexList: productProvider.variationIndex, quantity: productProvider.quantity);
-          priceWithDiscount = PriceConverterHelper.convertWithDiscount((cartModel?.price ?? 0), productProvider.product!.discount, productProvider.product!.discountType);
+                return Scaffold(
+                  backgroundColor: Theme.of(context).cardColor,
+                  appBar: ResponsiveHelper.isDesktop(context)
+                      ? const CustomAppBarWidget()
+                      : DetailsAppBarWidget(key: _key),
+                  body: productProvider.product != null
+                      ? Column(children: [
+                          Expanded(
+                              child: CustomScrollView(
+                            slivers: [
+                              if (!ResponsiveHelper.isDesktop(context))
+                                SliverToBoxAdapter(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal:
+                                            Dimensions.paddingSizeSmall),
+                                    child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          ProductImageWidget(
+                                              productModel:
+                                                  productProvider.product),
+                                          const SizedBox(
+                                              height:
+                                                  Dimensions.paddingSizeSmall),
 
-          isExistInCart = cartProvider.isExistInCart(cartModel, false, null);
+                                          ImageSelectionWidget(
+                                              productModel:
+                                                  productProvider.product),
+                                          const SizedBox(
+                                              height: Dimensions
+                                                  .paddingSizeDefault),
 
-          if(isExistInCart) {
-            priceWithQuantity = priceWithDiscount! * cartProvider.cartList[cartProvider.getCartProductIndex(cartModel)!]!.quantity!;
+                                          ProductTitleWidget(
+                                              productModel:
+                                                  productProvider.product),
+                                          const SizedBox(
+                                              height: Dimensions
+                                                  .paddingSizeDefault),
 
-          }else {
-            priceWithQuantity = priceWithDiscount! * productProvider.quantity!;
+                                          /// Quantity
+                                          Row(children: [
+                                            Text(
+                                                getTranslated(
+                                                    'quantity', context),
+                                                style: rubikMedium.copyWith(
+                                                    fontSize: Dimensions
+                                                        .fontSizeLarge,
+                                                    color: Theme.of(context)
+                                                        .disabledColor)),
+                                            const Expanded(child: SizedBox()),
+                                            QuantityWidget(
+                                                cartModel: cartModel,
+                                                isExistInCart: isExistInCart,
+                                                stock:
+                                                    cartModel?.stock ?? 10000),
+                                          ]),
+                                          const SizedBox(
+                                              height: Dimensions
+                                                  .paddingSizeDefault),
 
-          }
-        }
+                                          /// Price
+                                          productProvider.product?.priceType ==
+                                                  'fixed'
+                                              ? Row(children: [
+                                                  Consumer<ProfileProvider>(
+                                                    builder: (context,
+                                                        profileProvider,
+                                                        child) {
+                                                      final bool
+                                                          isFeaturedUser =
+                                                          profileProvider
+                                                                  .userInfoModel
+                                                                  ?.isFeatured ??
+                                                              false;
+                                                      final double
+                                                          displayPrice =
+                                                          isFeaturedUser
+                                                              ? (productProvider
+                                                                      .product
+                                                                      ?.featuredPrice ??
+                                                                  priceWithDiscount!)
+                                                              : priceWithDiscount!;
 
-        return Scaffold(
-          backgroundColor: Theme.of(context).cardColor,
+                                                      return Row(
+                                                        children: [
+                                                          if ((productProvider
+                                                                      .product
+                                                                      ?.price ??
+                                                                  0) >
+                                                              priceWithDiscount!)
+                                                            Directionality(
+                                                              textDirection:
+                                                                  TextDirection
+                                                                      .ltr,
+                                                              child: Text(
+                                                                PriceConverterHelper.convertPrice(
+                                                                    productProvider
+                                                                        .product
+                                                                        ?.price),
+                                                                style: rubikRegular.copyWith(
+                                                                    color: Theme.of(
+                                                                            context)
+                                                                        .disabledColor,
+                                                                    fontSize:
+                                                                        Dimensions
+                                                                            .fontSizeDefault,
+                                                                    decoration:
+                                                                        TextDecoration
+                                                                            .lineThrough),
+                                                              ),
+                                                            ),
+                                                          if ((productProvider
+                                                                      .product
+                                                                      ?.price ??
+                                                                  0) >
+                                                              priceWithDiscount)
+                                                            const SizedBox(
+                                                              width: Dimensions
+                                                                  .paddingSizeExtraSmall,
+                                                            ),
+                                                          Directionality(
+                                                            textDirection:
+                                                                TextDirection
+                                                                    .ltr,
+                                                            child: Text(
+                                                              PriceConverterHelper
+                                                                  .convertPrice(
+                                                                      displayPrice),
+                                                              style: rubikBold.copyWith(
+                                                                  color: Theme.of(
+                                                                          context)
+                                                                      .primaryColor,
+                                                                  fontSize:
+                                                                      Dimensions
+                                                                          .fontSizeExtraLarge),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      );
+                                                    },
+                                                  ),
+                                                ])
+                                              :  SizedBox(
+                                                                height: 40,
+                                                                width: 180,
+                                                                child:
+                                                                    CustomButtonWidget(
+                                                                  btnTxt: 
+                                                                      '${getTranslated('contact_for_price', context)}',
+                                                                  backgroundColor: Theme.of(
+                                                                          context)
+                                                                      .primaryColor,
+                                                                  radius: Dimensions
+                                                                      .radiusSizeFifty,
+                                                                   iconData: Icons.contact_support,
+                                                                  onTap: () {
+                                                                    ContactHelper.contactSupportOnWhatsApp(context,productProvider
+                                                                        .product
+                                                                        ?.name);
+                                                                  },
+                                                                )),
 
-          appBar: ResponsiveHelper.isDesktop(context) ? const CustomAppBarWidget() : DetailsAppBarWidget(key: _key),
+                                          const SizedBox(
+                                                  height: Dimensions
+                                                      .paddingSizeDefault),
 
-          body: productProvider.product != null ? Column(children: [
-            Expanded(child: CustomScrollView(
-              slivers: [
+                                          if (productProvider
+                                                      .product?.productCode !=
+                                                  null &&
+                                              productProvider.product!
+                                                  .productCode!.isNotEmpty)
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                  bottom: Dimensions
+                                                      .paddingSizeSmall),
+                                              child: Text(
+                                                '${getTranslated('Product Code', context)}: ${productProvider.product!.productCode}',
+                                                style: rubikRegular.copyWith(
+                                                  fontSize: Dimensions
+                                                      .fontSizeDefault,
+                                                  color: Theme.of(context)
+                                                      .hintColor,
+                                                ),
+                                              ),
+                                            ),
 
-                if(!ResponsiveHelper.isDesktop(context))  SliverToBoxAdapter(child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                                          /// Variation
+                                          const VariationViewWidget(),
 
-                        ProductImageWidget(productModel: productProvider.product),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
+                                          productProvider.product!
+                                                  .choiceOptions!.isNotEmpty
+                                              ? const SizedBox(
+                                                  height: Dimensions
+                                                      .paddingSizeLarge)
+                                              : const SizedBox(),
 
-                        ImageSelectionWidget(productModel: productProvider.product),
-                        const SizedBox(height: Dimensions.paddingSizeDefault),
+                                          TabBarWidget(
+                                              productId: widget.product?.id,
+                                              child: TabChildrenWidget(
+                                                  productId:
+                                                      widget.product?.id)),
+                                          const SizedBox(
+                                              height: Dimensions
+                                                  .paddingSizeDefault),
 
-                        ProductTitleWidget(productModel: productProvider.product),
-                        const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                        /// Quantity
-                        Row(children: [
-                          Text(getTranslated('quantity', context), style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).disabledColor)),
-                          const Expanded(child: SizedBox()),
-
-                          QuantityWidget(cartModel: cartModel, isExistInCart: isExistInCart, stock: cartModel?.stock ?? 10000),
-                        ]),
-                        const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                        /// Price
-                        Row(children: [
-                          Consumer<ProfileProvider>(
-                            builder: (context, profileProvider, child) {
-                              final bool isFeaturedUser = profileProvider.userInfoModel?.isFeatured ?? false;
-                              final double displayPrice = isFeaturedUser ? (productProvider.product?.featuredPrice ?? priceWithDiscount!) : priceWithDiscount!;
-
-                              return Row(
-                                children: [
-                                  if( (productProvider.product?.price ?? 0) > priceWithDiscount!) Directionality(
-                                    textDirection: TextDirection.ltr,
-                                    child: Text(
-                                      PriceConverterHelper.convertPrice(productProvider.product?.price),
-                                      style: rubikRegular.copyWith(color: Theme.of(context).disabledColor, fontSize: Dimensions.fontSizeDefault, decoration: TextDecoration.lineThrough),
-                                    ),
-                                  ),
-                                  if( (productProvider.product?.price ?? 0) > priceWithDiscount) const SizedBox(
-                                    width: Dimensions.paddingSizeExtraSmall,
-                                  ),
-
-                                  Directionality(
-                                    textDirection: TextDirection.ltr,
-                                    child: Text(
-                                      PriceConverterHelper.convertPrice(displayPrice),
-                                      style: rubikBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeExtraLarge),
-                                    ),
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
-                        ]),
-                        const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                        if (productProvider.product?.productCode != null && productProvider.product!.productCode!.isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                            child: Text(
-                              'Product Code: ${productProvider.product!.productCode}',
-                              style: rubikRegular.copyWith(
-                                fontSize: Dimensions.fontSizeDefault,
-                                color: Theme.of(context).hintColor,
-                              ),
-                            ),
-                          ),
-
-                        /// Variation
-                        const VariationViewWidget(),
-
-
-                        productProvider.product!.choiceOptions!.isNotEmpty ? const SizedBox(height: Dimensions.paddingSizeLarge) : const SizedBox(),
-
-
-                        TabBarWidget(productId: widget.product?.id, child: TabChildrenWidget(productId: widget.product?.id)),
-                        const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                        RelatedProductWidget(productDetailsModel: productProvider.productDetailsModel),
-
-
-                      ]),
-                ),),
-
-                if(ResponsiveHelper.isDesktop(context))  SliverToBoxAdapter(child: Column(mainAxisAlignment: MainAxisAlignment.start, children: [
-
-                  const SizedBox(height: Dimensions.paddingSizeLarge),
-
-                  Center(child: SizedBox(
-                    width: Dimensions.webScreenWidth,
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.start,  children: [
-
-                      Expanded(flex: 4, child: Column(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-
-                        ProductImageWidget(productModel: productProvider.product),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                        ImageSelectionWidget(productModel: productProvider.product),
-
-                      ])),
-
-                      const SizedBox(width: Dimensions.paddingSizeLarge),
-
-                      Expanded(
-                        flex: 6,
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 40),
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-                            ///Product Title
-                            ProductTitleWidget(productModel: productProvider.product),
-                            const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                            /// Price
-                            Row(children: [
-                              Consumer<ProfileProvider>(
-                                builder: (context, profileProvider, child) {
-                                  final bool isFeaturedUser = profileProvider.userInfoModel?.isFeatured ?? false;
-                                  final double displayPrice = isFeaturedUser ? (productProvider.product?.featuredPrice ?? priceWithDiscount!) : priceWithDiscount!;
-
-                                  return Row(
-                                    children: [
-                                      if( (productProvider.product?.price ?? 0) > priceWithDiscount!) Text(
-                                        PriceConverterHelper.convertPrice(productProvider.product?.price),
-                                        style: rubikRegular.copyWith(color: Theme.of(context).disabledColor, fontSize: Dimensions.fontSizeDefault, decoration: TextDecoration.lineThrough),
-                                      ),
-                                      if( (productProvider.product?.price ?? 0) > priceWithDiscount) const SizedBox(
-                                        width: Dimensions.paddingSizeExtraSmall,
-                                      ),
-
-                                      Text(
-                                        PriceConverterHelper.convertPrice(displayPrice),
-                                        style: rubikBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeExtraLarge),
-                                      ),
-                                    ],
-                                  );
-                                },
-                              ),
-                            ]),
-                            const SizedBox(height: Dimensions.paddingSizeLarge),
-
-                            if (productProvider.product?.productCode != null && productProvider.product!.productCode!.isNotEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                                child: Text(
-                                  'Product Code: ${productProvider.product!.productCode}',
-                                  style: rubikRegular.copyWith(
-                                    fontSize: Dimensions.fontSizeDefault,
-                                    color: Theme.of(context).hintColor,
+                                          RelatedProductWidget(
+                                              productDetailsModel:
+                                                  productProvider
+                                                      .productDetailsModel),
+                                        ]),
                                   ),
                                 ),
-                              ),
+                              if (ResponsiveHelper.isDesktop(context))
+                                SliverToBoxAdapter(
+                                    child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
+                                        children: [
+                                      const SizedBox(
+                                          height: Dimensions.paddingSizeLarge),
+                                      Center(
+                                          child: SizedBox(
+                                        width: Dimensions.webScreenWidth,
+                                        child: Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Expanded(
+                                                  flex: 4,
+                                                  child: Column(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .spaceEvenly,
+                                                      children: [
+                                                        ProductImageWidget(
+                                                            productModel:
+                                                                productProvider
+                                                                    .product),
+                                                        const SizedBox(
+                                                            height: Dimensions
+                                                                .paddingSizeSmall),
+                                                        ImageSelectionWidget(
+                                                            productModel:
+                                                                productProvider
+                                                                    .product),
+                                                      ])),
+                                              const SizedBox(
+                                                  width: Dimensions
+                                                      .paddingSizeLarge),
+                                              Expanded(
+                                                flex: 6,
+                                                child: Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          left: 40),
+                                                  child: Column(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .start,
+                                                      children: [
+                                                        ///Product Title
+                                                        ProductTitleWidget(
+                                                            productModel:
+                                                                productProvider
+                                                                    .product),
+                                                        const SizedBox(
+                                                            height: Dimensions
+                                                                .paddingSizeDefault),
 
-                            /// Variation
-                            const VariationViewWidget(),
-                            productProvider.product!.choiceOptions!.isNotEmpty ? const SizedBox(height: Dimensions.paddingSizeLarge) : const SizedBox(),
+                                                        /// Price
+                                                        productProvider.product
+                                                                    ?.priceType ==
+                                                                'fixed'
+                                                            ? Row(children: [
+                                                                Consumer<
+                                                                    ProfileProvider>(
+                                                                  builder: (context,
+                                                                      profileProvider,
+                                                                      child) {
+                                                                    final bool
+                                                                        isFeaturedUser =
+                                                                        profileProvider.userInfoModel?.isFeatured ??
+                                                                            false;
+                                                                    final double
+                                                                        displayPrice =
+                                                                        isFeaturedUser
+                                                                            ? (productProvider.product?.featuredPrice ??
+                                                                                priceWithDiscount!)
+                                                                            : priceWithDiscount!;
 
-                            const SizedBox(height: Dimensions.paddingSizeLarge),
+                                                                    return Row(
+                                                                      children: [
+                                                                        if ((productProvider.product?.price ??
+                                                                                0) >
+                                                                            priceWithDiscount!)
+                                                                          Text(
+                                                                            PriceConverterHelper.convertPrice(productProvider.product?.price),
+                                                                            style: rubikRegular.copyWith(
+                                                                                color: Theme.of(context).disabledColor,
+                                                                                fontSize: Dimensions.fontSizeDefault,
+                                                                                decoration: TextDecoration.lineThrough),
+                                                                          ),
+                                                                        if ((productProvider.product?.price ??
+                                                                                0) >
+                                                                            priceWithDiscount)
+                                                                          const SizedBox(
+                                                                            width:
+                                                                                Dimensions.paddingSizeExtraSmall,
+                                                                          ),
+                                                                        Text(
+                                                                          PriceConverterHelper.convertPrice(
+                                                                              displayPrice),
+                                                                          style: rubikBold.copyWith(
+                                                                              color: Theme.of(context).primaryColor,
+                                                                              fontSize: Dimensions.fontSizeExtraLarge),
+                                                                        ),
+                                                                      ],
+                                                                    );
+                                                                  },
+                                                                ),
+                                                              ])
+                                                            : const SizedBox(),
 
-                            /// Total Amount
-                            Row(children: [
+                                                        productProvider.product
+                                                                    ?.priceType ==
+                                                                'fixed'
+                                                            ? const SizedBox(
+                                                                height: Dimensions
+                                                                    .paddingSizeLarge)
+                                                            : const SizedBox(),
 
-                              Text('${getTranslated('total_amount', context)}:', style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
-                              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                                                        if (productProvider
+                                                                    .product
+                                                                    ?.productCode !=
+                                                                null &&
+                                                            productProvider
+                                                                .product!
+                                                                .productCode!
+                                                                .isNotEmpty)
+                                                          Padding(
+                                                            padding: const EdgeInsets
+                                                                .only(
+                                                                bottom: Dimensions
+                                                                    .paddingSizeSmall),
+                                                            child: Text(
+                                                              '${getTranslated('Product Code', context)}: ${productProvider.product!.productCode}',
+                                                              style:
+                                                                  rubikRegular
+                                                                      .copyWith(
+                                                                fontSize: Dimensions
+                                                                    .fontSizeDefault,
+                                                                color: Theme.of(
+                                                                        context)
+                                                                    .hintColor,
+                                                              ),
+                                                            ),
+                                                          ),
 
-                              CustomDirectionalityWidget(
-                                child: Text(PriceConverterHelper.convertPrice(priceWithQuantity), style: rubikBold.copyWith(
-                                  color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge,
-                                )),
-                              ),
+                                                        /// Variation
+                                                        const VariationViewWidget(),
+                                                        productProvider
+                                                                .product!
+                                                                .choiceOptions!
+                                                                .isNotEmpty
+                                                            ? const SizedBox(
+                                                                height: Dimensions
+                                                                    .paddingSizeLarge)
+                                                            : const SizedBox(),
 
-                            ]),
-                            const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+                                                        const SizedBox(
+                                                            height: Dimensions
+                                                                .paddingSizeLarge),
 
-                            Row( children: [
+                                                        /// Total Amount
+                                                        productProvider.product
+                                                                    ?.priceType ==
+                                                                'fixed'
+                                                            ? Row(children: [
+                                                                Text(
+                                                                    '${getTranslated('total_amount', context)}:',
+                                                                    style: rubikMedium.copyWith(
+                                                                        fontSize:
+                                                                            Dimensions.fontSizeLarge)),
+                                                                const SizedBox(
+                                                                    width: Dimensions
+                                                                        .paddingSizeExtraSmall),
+                                                                CustomDirectionalityWidget(
+                                                                  child: Text(
+                                                                      PriceConverterHelper
+                                                                          .convertPrice(
+                                                                              priceWithQuantity),
+                                                                      style: rubikBold
+                                                                          .copyWith(
+                                                                        color: Theme.of(context)
+                                                                            .primaryColor,
+                                                                        fontSize:
+                                                                            Dimensions.fontSizeLarge,
+                                                                      )),
+                                                                ),
+                                                              ])
+                                                            : SizedBox(
+                                                                height: 40,
+                                                                width: 180,
+                                                                child:
+                                                                    CustomButtonWidget(
+                                                                  btnTxt: 
+                                                                      '${getTranslated('contact_for_price', context)}',
+                                                                  backgroundColor: Theme.of(
+                                                                          context)
+                                                                      .primaryColor,
+                                                                  radius: Dimensions
+                                                                      .radiusSizeFifty,
+                                                                   iconData: Icons.contact_support,
+                                                                  onTap: () {
+                                                                    ContactHelper.contactSupportOnWhatsApp(context,productProvider
+                                                                        .product
+                                                                        ?.name);
+                                                                  },
+                                                                )),
+                                                        const SizedBox(
+                                                            height: Dimensions
+                                                                .paddingSizeExtraLarge),
 
-                              QuantityWidget(cartModel: cartModel, isExistInCart: isExistInCart, stock: 10000),
-                              const SizedBox(width: Dimensions.paddingSizeExtraLarge),
-
-                              SizedBox(
-                                height: 40, width: 300,
+                                                        Row(children: [
+                                                          QuantityWidget(
+                                                              cartModel:
+                                                                  cartModel,
+                                                              isExistInCart:
+                                                                  isExistInCart,
+                                                              stock: 10000),
+                                                          const SizedBox(
+                                                              width: Dimensions
+                                                                  .paddingSizeExtraLarge),
+                                                                   productProvider.product?.priceType ==
+                                                  'fixed'?
+                                                          SizedBox(
+                                                            height: 40,
+                                                            width: 300,
+                                                            child:
+                                                                CustomButtonWidget(
+                                                              btnTxt: getTranslated(
+                                                                  isExistInCart
+                                                                      ? 'already_added_in_cart'
+                                                                      : 10000 <= 0
+                                                                          ? 'out_of_stock'
+                                                                          : 'add_to_cart',
+                                                                  context),
+                                                              backgroundColor:
+                                                                  Theme.of(
+                                                                          context)
+                                                                      .primaryColor,
+                                                              radius: Dimensions
+                                                                  .radiusSizeFifty,
+                                                              iconData: Icons
+                                                                  .shopping_cart,
+                                                              onTap: () {
+                                                                if (!isExistInCart) {
+                                                                  Provider.of<CartProvider>(
+                                                                          context,
+                                                                          listen:
+                                                                              false)
+                                                                      .addToCart(
+                                                                          cartModel!,
+                                                                          null);
+                                                                  showCustomSnackBar(
+                                                                      getTranslated(
+                                                                          'added_to_cart',
+                                                                          context),
+                                                                      context,
+                                                                      isError:
+                                                                          false);
+                                                                }
+                                                              },
+                                                            ),
+                                                          )
+                                                          : SizedBox(),
+                                                          const SizedBox(
+                                                              width: Dimensions
+                                                                  .paddingSizeLarge),
+                                                        ]),
+                                                      ]),
+                                                ),
+                                              ),
+                                            ]),
+                                      )),
+                                      const SizedBox(height: 20),
+                                      TabBarWidget(
+                                          productId: widget.product?.id,
+                                          child: TabChildrenWidget(
+                                              productId: widget.product?.id)),
+                                      Center(
+                                          child: SizedBox(
+                                        width: Dimensions.webScreenWidth,
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.start,
+                                          children: [
+                                            RelatedProductWidget(
+                                                productDetailsModel:
+                                                    productProvider
+                                                        .productDetailsModel),
+                                          ],
+                                        ),
+                                      )),
+                                      const SizedBox(
+                                          height:
+                                              Dimensions.paddingSizeExtraLarge),
+                                    ])),
+                              const FooterWebWidget(
+                                  footerType: FooterType.sliver),
+                            ],
+                          )),
+                          if (!ResponsiveHelper.isDesktop(context) && productProvider.product?.priceType == 'fixed')
+                            SafeArea(
+                              child: Container(
+                                width: Dimensions.webScreenWidth,
+                                padding: const EdgeInsets.all(
+                                    Dimensions.paddingSizeSmall),
                                 child: CustomButtonWidget(
-                                  btnTxt: getTranslated(isExistInCart ? 'already_added_in_cart' : 10000 <= 0 ? 'out_of_stock' : 'add_to_cart', context),
-                                  backgroundColor: Theme.of(context).primaryColor,
+                                  btnTxt: getTranslated(
+                                      isExistInCart
+                                          ? 'already_added_in_cart'
+                                          : 10000 <= 0
+                                              ? 'out_of_stock'
+                                              : 'add_to_cart',
+                                      context),
                                   radius: Dimensions.radiusSizeFifty,
-                                  iconData: Icons.shopping_cart,
-                                  onTap:  () {
-                                    if(!isExistInCart) {
-                                      Provider.of<CartProvider>(context, listen: false).addToCart(cartModel!, null);
-                                      showCustomSnackBar(getTranslated('added_to_cart', context), context, isError: false);
+                                  backgroundColor:
+                                      Theme.of(context).primaryColor,
+                                  onTap: () {
+                                    if (!isExistInCart) {
+                                      Provider.of<CartProvider>(context,
+                                              listen: false)
+                                          .addToCart(cartModel!, null);
+                                      _key.currentState!.shake();
+                                      showCustomSnackBar(
+                                          getTranslated(
+                                              'added_to_cart', context),
+                                          context,
+                                          isError: false);
                                     }
                                   },
                                 ),
                               ),
-                              const SizedBox(width: Dimensions.paddingSizeLarge),
-
-                            ]),
-                          ]),
-                        ),
-                      ),
-                    ]),
-                  )),
-                  const SizedBox(height: 20),
-
-                  TabBarWidget(productId: widget.product?.id, child: TabChildrenWidget(productId: widget.product?.id)),
-
-                  Center(child: SizedBox(
-                    width: Dimensions.webScreenWidth,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        RelatedProductWidget(productDetailsModel: productProvider.productDetailsModel),
-
-                      ],
-                    ),
-                  )),
-
-
-                  const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-
-                ])),
-
-                const FooterWebWidget(footerType: FooterType.sliver),
-              ],
-            )),
-
-
-            if(!ResponsiveHelper.isDesktop(context)) SafeArea(
-              child: Container(
-                width: Dimensions.webScreenWidth,
-                padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                child: CustomButtonWidget(
-                  btnTxt: getTranslated(isExistInCart ? 'already_added_in_cart' : 10000 <= 0 ? 'out_of_stock' : 'add_to_cart', context),
-                  radius: Dimensions.radiusSizeFifty,
-                  backgroundColor: Theme.of(context).primaryColor,
-                  onTap:  () {
-                    if(!isExistInCart) {
-                      Provider.of<CartProvider>(context, listen: false).addToCart(cartModel!, null);
-                      _key.currentState!.shake();
-                      showCustomSnackBar(getTranslated('added_to_cart', context), context, isError: false);
-                    }
-                  },
-                ),
-              ),
-            ),
-
-          ]) :  ProductDetailsShimmerWidget(isEnabled: true,isWeb: ResponsiveHelper.isDesktop(context)? true : false),
-        );
-      },
-    ));
+                            ),
+                        ])
+                      : ProductDetailsShimmerWidget(
+                          isEnabled: true,
+                          isWeb: ResponsiveHelper.isDesktop(context)
+                              ? true
+                              : false),
+                );
+              },
+            ));
   }
 }

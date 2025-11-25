@@ -5,6 +5,24 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "Flutter (Chrome)",
+            "request": "launch",
+            "type": "dart",
+            "deviceId": "chrome",
+            "program": "lib/main.dart"
+        },
+        {
+            "name": "Launch Chrome for Flutter Web",
+            "request": "launch",
+            "type": "chrome",
+            "url": "http://localhost:54321",
+            "webRoot": "${workspaceFolder}",
+            "runtimeArgs": [
+                "--disable-web-security",
+                "--disable-features=CrossSiteDocumentBlockingIfIsolating"
+            ]
+        }
+        {
             "name": "shineart-app-main",
             "request": "launch",
             "type": "dart"

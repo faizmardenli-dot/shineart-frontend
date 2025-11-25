@@ -13,10 +13,12 @@ class CustomButtonWidget extends StatelessWidget {
   final TextStyle? style;
   final bool isLoading;
   final double? height;
+  final double? fontSize;
 
   const CustomButtonWidget({
     super.key, this.onTap, required this.btnTxt, this.backgroundColor,
     this.radius = 50, this.iconData, this.style, this.isLoading = false, this.height,
+    this.fontSize,
   });
 
   @override
@@ -54,7 +56,7 @@ class CustomButtonWidget extends StatelessWidget {
 
         Text(
           btnTxt ?? "",
-          style: style ?? rubikMedium.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeLarge),
+          style: style ?? rubikMedium.copyWith(color: Colors.white, fontSize: fontSize ?? Dimensions.fontSizeLarge),
         ),
 
       ]),

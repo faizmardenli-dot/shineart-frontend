@@ -19,7 +19,6 @@ import 'package:shineart_user/features/checkout/widgets/map_view_widget.dart';
 import 'package:shineart_user/features/checkout/widgets/place_order_button_view.dart';
 import 'package:shineart_user/features/checkout/widgets/zip_code_view_widget.dart';
 import 'package:shineart_user/features/order/enums/delivery_charge_type.dart';
-import 'package:shineart_user/features/order/providers/image_upload_provider.dart';
 import 'package:shineart_user/features/order/providers/order_provider.dart';
 import 'package:shineart_user/features/profile/providers/profile_provider.dart';
 import 'package:shineart_user/features/splash/providers/splash_provider.dart';
@@ -237,14 +236,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
               ])),
 
-              if(!ResponsiveHelper.isDesktop(context)) PlaceOrderButtonView(
+              if(!ResponsiveHelper.isDesktop(context)) 
+                PlaceOrderButtonView(
                 deliveryCharge: orderProvider.deliveryCharge,
                 amount: widget.amount,
                 cartList: _cartList,
                 kmWiseCharge: kmWiseCharge,
-                orderNote: _noteController.text,
-                customeProduct: _customeProductController.text,
-                customProductImage: Provider.of<ImageUploadProvider>(context, listen: false).uploadedImageUrl,
+                orderNoteController: _noteController,
+                customeProductController: _customeProductController,
                 orderType: widget.orderType,
                 scrollController: scrollController,
                 dropdownKey: dropDownKey,
