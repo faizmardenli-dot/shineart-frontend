@@ -132,7 +132,12 @@ class _CategoryScreenState extends State<CategoryScreen>
         print('Product $i Image: ${category.categoryProductList![i].image}');
       }
     }
-    return category.subCategoryList != null && category.categoryList != null
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        double width = constraints.maxWidth;
+        double expandedHeight = ResponsiveHelper.isDesktop(context) ? width / 8 : width / 3;
+
+        return category.subCategoryList != null && category.categoryList != null
         ? Center(
             child: CustomScrollView(
               physics: ResponsiveHelper.isDesktop(context)
@@ -144,18 +149,17 @@ class _CategoryScreenState extends State<CategoryScreen>
                 SliverAppBar(
                   scrolledUnderElevation: 0,
                   backgroundColor: Theme.of(context).canvasColor,
-                  expandedHeight:
-                      ResponsiveHelper.isDesktop(context) ? 300 : 150,
+                  expandedHeight: expandedHeight,
                   toolbarHeight: 80 + MediaQuery.of(context).padding.top,
                   pinned: true,
                   floating: false,
                   flexibleSpace: Container(
                     color: Theme.of(context).canvasColor,
                     margin: EdgeInsets.zero,
-                    width: MediaQuery.of(context).size.width - 5,
+                    width: width,
                     child: FlexibleSpaceBar(
                       background: Container(
-                        width: MediaQuery.of(context).size.width,
+                        width: width,
                         //    margin: const EdgeInsets.only(bottom: 175),
                         child: CustomImageWidget(
                           placeholder: Images.placeholder(context),
@@ -168,8 +172,15 @@ class _CategoryScreenState extends State<CategoryScreen>
                   leading: ResponsiveHelper.isDesktop(context)
                       ? const SizedBox()
                       : IconButton(
-                          icon: const Icon(Icons.chevron_left,
-                              size: 30, color: Colors.black),
+                          icon: Container(
+                            padding: const EdgeInsets.all(5),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color.fromARGB(255, 255, 255, 255),
+                            ),
+                            child: const Icon(Icons.chevron_left,
+                                size: 25, color: Colors.black),
+                          ),
                           onPressed: () => Navigator.pop(context)),
                 ),
                 SliverToBoxAdapter(
@@ -333,6 +344,8 @@ class _CategoryScreenState extends State<CategoryScreen>
               ),
             ),
           );
+      }
+    );
   }
 
   List<Tab> _tabs(CategoryProvider category) {

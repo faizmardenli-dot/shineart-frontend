@@ -35,6 +35,23 @@ class MoyasarPaymentService {
     );
   }
 
+  /// Create PaymentConfig
+  PaymentConfig createPaymentConfig(MoyasarPaymentRequest paymentRequest) {
+    return PaymentConfig(
+      publishableApiKey: paymentRequest.publishableApiKey,
+      amount: paymentRequest.amount,
+      currency: paymentRequest.currency,
+      description: paymentRequest.description,
+      metadata: paymentRequest.metadata,
+      applePay: ApplePayConfig(
+        merchantId: 'merchant.raqeemimprints.shineart',
+        label: 'ShineArt',
+        manual: false,
+        saveCard: false,
+      ),
+    );
+  }
+
   /// Process payment using Moyasar Credit Card
   Future<MoyasarPaymentResponse> processCardPayment({
     required MoyasarPaymentRequest paymentRequest,
@@ -55,14 +72,8 @@ class MoyasarPaymentService {
         tokenizeCard: false,
         manualPayment: false,
       );
-
-      final paymentConfig = PaymentConfig(
-        publishableApiKey: paymentRequest.publishableApiKey,
-        amount: paymentRequest.amount,
-        currency: paymentRequest.currency,
-        description: paymentRequest.description,
-        metadata: paymentRequest.metadata,
-      );
+	
+      final paymentConfig = createPaymentConfig(paymentRequest);
 
       final moyasarRequest = PaymentRequest(
         paymentConfig,
@@ -82,7 +93,7 @@ class MoyasarPaymentService {
       print('🔹 Payment completed: ${result.status}');
       print('🔹 Result details: ${result.toJson()}');
 
-      return _handlePaymentResult(result);
+      return handlePaymentResult(result);
     } catch (e) {
       return MoyasarPaymentResponse(
         id: '',
@@ -95,7 +106,7 @@ class MoyasarPaymentService {
   }
 
   /// Handle payment result from Moyasar
-  MoyasarPaymentResponse _handlePaymentResult(dynamic result) {
+  MoyasarPaymentResponse handlePaymentResult(dynamic result) {
     if (result is PaymentResponse) {
       String? transactionUrl;
       if (result.status == PaymentStatus.initiated) {

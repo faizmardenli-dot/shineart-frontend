@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:moyasar/moyasar.dart';
 import 'package:shineart_user/common/enums/footer_type_enum.dart';
 import 'package:shineart_user/features/payment/moyasar/widgets/webview_screen.dart';
 import 'package:shineart_user/localization/language_constrants.dart';
@@ -40,6 +42,28 @@ class _MoyasarPaymentScreenState extends State<MoyasarPaymentScreen> {
   MoyasarCardInfo? _cardInfo;
   bool _isProcessing = false;
   String? _errorMessage;
+  PaymentConfig? _paymentConfig;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _initializePaymentConfig();
+  }
+
+  void _initializePaymentConfig() {
+    final splashProvider = Provider.of<SplashProvider>(context, listen: false);
+    final publishableKey = splashProvider.getMoyasarPublishableKey();
+
+    final paymentRequest = _paymentService.createPaymentRequest(
+      amount: widget.orderData.totalAmount,
+      orderId: widget.orderData.orderId,
+      orderData: widget.orderData,
+      callbackUrl: AppConstants.baseUrl + AppConstants.moyasarCallback,
+      publishableKey: publishableKey,
+    );
+
+    _paymentConfig = _paymentService.createPaymentConfig(paymentRequest);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -111,6 +135,45 @@ class _MoyasarPaymentScreenState extends State<MoyasarPaymentScreen> {
         ],
 
         // Payment Form
+        if (_paymentConfig != null) ...[
+          if (!kIsWeb && Platform.isIOS) ...[
+            ApplePay(
+              config: _paymentConfig!,
+              onPaymentResult: _onApplePayResult,
+            ),
+            const SizedBox(height: Dimensions.paddingSizeLarge),
+            Row(
+              children: [
+                Expanded(child: Divider(color: Theme.of(context).hintColor)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: Dimensions.paddingSizeSmall),
+                  child: Text(getTranslated('or', context),
+                      style: rubikRegular.copyWith(
+                          color: Theme.of(context).hintColor)),
+                ),
+                Expanded(child: Divider(color: Theme.of(context).hintColor)),
+              ],
+            ),
+            const SizedBox(height: Dimensions.paddingSizeLarge),
+          ],
+        ],
+
+        Text(
+          getTranslated('pay_with_card', context),
+          style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeLarge),
+        ),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        Image.asset(
+          'assets/image/cards.png',
+          height: 30,
+          fit: BoxFit.contain,
+        ),
+        const SizedBox(height: Dimensions.paddingSizeDefault),
+        // CreditCard(
+        //     config: _paymentConfig,
+        //     onPaymentResult: onPaymentResult,
+        //   ),
         MoyasarPaymentForm(
           totalAmount: widget.orderData.totalAmount,
           isLoading: _isProcessing,
@@ -125,6 +188,18 @@ class _MoyasarPaymentScreenState extends State<MoyasarPaymentScreen> {
       ],
     );
   }
+
+  void _onApplePayResult(dynamic result) {
+    final response = _paymentService.handlePaymentResult(result);
+    if (response.status == 'paid' || response.status == 'authorized' || response.status == 'captured') {
+      _verifyPaymentAndComplete(response.id);
+    } else {
+      setState(() {
+        _errorMessage = _getErrorMessage(response.errorMessage);
+      });
+    }
+  }
+
 
   Widget _buildOrderSummary() {
     return Container(
@@ -158,7 +233,7 @@ class _MoyasarPaymentScreenState extends State<MoyasarPaymentScreen> {
 
           // Customer Info
           _buildOrderDetailRow(
-            getTranslated('customer_name', context),
+            getTranslated('name', context),
             widget.orderData.customerName,
           ),
 
@@ -265,9 +340,6 @@ class _MoyasarPaymentScreenState extends State<MoyasarPaymentScreen> {
     });
 
     try {
-      print('`1111111 amount: ${widget.orderData.totalAmount}`');
-      print('`1111111 orderId: ${widget.orderData.orderId}`');
-      print('🔹 before paymentRequest ');
 
       final splashProvider = Provider.of<SplashProvider>(context, listen: false);
       final publishableKey = splashProvider.getMoyasarPublishableKey();
@@ -280,13 +352,11 @@ class _MoyasarPaymentScreenState extends State<MoyasarPaymentScreen> {
         publishableKey: publishableKey,
       );
 
-      print('🔹 after paymentRequest:  ');
 
       final initialResponse = await _paymentService.processCardPayment(
         paymentRequest: paymentRequest,
         cardInfo: _cardInfo!,
       );
-      print('🔹 Payment status result: ${initialResponse.status}');
 
 
       if (initialResponse.status == 'initiated' &&
