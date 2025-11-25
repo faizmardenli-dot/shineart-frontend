@@ -309,8 +309,9 @@ class ConfigModel {
         : null;
     _customerSetupWalletEarning = json['customer_setup_wallet_earning'] != null ?
     CustomerSetupWalletEarning.fromJson(json['customer_setup_wallet_earning']) : null;
-    // Moyasar publishable key (from backend)
-    _moyasarPublicKey = json['moyasar_public_key'];
+    if(json['moyasar_public_key'] != null){
+      _moyasarPublicKey = json['moyasar_public_key'];
+    }
   }
 
 
@@ -371,9 +372,7 @@ class ConfigModel {
     }
 
     data['customer_setup_wallet_earning'] = _customerSetupWalletEarning!.toJson();
-    if (_moyasarPublicKey != null) {
-      data['moyasar_public_key'] = _moyasarPublicKey;
-    }
+    data['moyasar_public_key'] = _moyasarPublicKey;
 
     return data;
   }

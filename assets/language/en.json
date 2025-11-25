@@ -10,10 +10,13 @@
   "hello": "Hello",
   "offer": "offer",
   "add_to_cart": "Add to Cart",
+  "pay_with_card": "Pay with Card",
   "checkout": "Checkout",
   "add_custom_product": "Add Custom Product",
   "delivery_address": "Delivery Address",
   "add": "Add",
+  "Home": "Home",
+  "currency": "Currency",
   "not_logged_in": "You are not Logged In. Please login to Favorite",
   "payment_method": "Payment Method",
   "cash_on_delivery": "Cash On Delivery",
@@ -597,5 +600,8 @@
   "message_sent_successfully": "Message sent successfully",
   "company_profile_title": "Download Company Profile",
   "company_profile_description": "Get our detailed company profile to learn more about our services and offerings.",
-  "download_profile": "Download Profile"
+  "download_profile": "Download Profile",
+  "Product Code":"Product Code",
+  "contact_for_price": "Ask about the price",
+  "failed_to_open_whatsapp": "Failed to open WhatsApp"
 }

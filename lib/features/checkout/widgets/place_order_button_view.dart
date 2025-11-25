@@ -29,23 +29,24 @@ import '../../payment/moyasar/models/moyasar_payment_model.dart';
 import '../../payment/moyasar/moyasar_payment_screen.dart';
 
 
+import 'package:shineart_user/features/order/providers/image_upload_provider.dart';
+
 class PlaceOrderButtonView extends StatelessWidget {
   final double? amount;
   final double? deliveryCharge;
   final String? orderType;
   final bool kmWiseCharge;
   final List<CartModel?> cartList;
-  final String? orderNote;
-  final String? customeProduct;
-  final String? customProductImage;
+  final TextEditingController? orderNoteController;
+  final TextEditingController? customeProductController;
   final ScrollController? scrollController;
   final GlobalKey? dropdownKey;
 
   const PlaceOrderButtonView({
     super.key, required this.amount, required this.deliveryCharge,
     required this.orderType, required this.kmWiseCharge,
-    required this.cartList, required this.orderNote, required this.customeProduct,
-    this.customProductImage, this.scrollController, this.dropdownKey
+    required this.cartList, required this.orderNoteController, required this.customeProductController,
+    this.scrollController, this.dropdownKey
   });
 
 
@@ -126,9 +127,9 @@ class PlaceOrderButtonView extends StatelessWidget {
                         cart: carts, couponDiscountAmount: Provider.of<CouponProvider>(context, listen: false).discount, couponDiscountTitle: '',
                         deliveryAddressId: !selfPickup ? locationProvider.addressList![checkoutProvider.orderAddressIndex].id : 0,
                         orderAmount: amount!+ (deliveryCharge ?? 0),
-                        orderNote: orderNote ?? '', orderType: orderType,
-                        customeProduct: customeProduct ?? '',
-                        customProductImage: customProductImage,
+                        orderNote: orderNoteController?.text ?? '', orderType: orderType,
+                        customeProduct: customeProductController?.text ?? '',
+                        customProductImage: Provider.of<ImageUploadProvider>(context, listen: false).uploadedImageUrl,
                         paymentMethod: checkoutProvider.selectedPaymentMethod!.getWay!,
                         couponCode: Provider.of<CouponProvider>(context, listen: false).coupon?.code,
                         branchId: branches[checkoutProvider.branchIndex].id,
