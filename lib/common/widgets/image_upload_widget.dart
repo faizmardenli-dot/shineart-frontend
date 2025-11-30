@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/utill/dimensions.dart';
@@ -46,12 +47,19 @@ class _ImageUploadWidgetState extends State<ImageUploadWidget> {
             child: _imageFile != null
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(Dimensions.radiusSizeSmall),
-                    child: Image.file(
-                      File(_imageFile!.path),
-                      fit: BoxFit.cover,
-                      width: 100,
-                      height: 100,
-                    ),
+                    child: kIsWeb
+                        ? Image.network(
+                            _imageFile!.path,
+                            fit: BoxFit.cover,
+                            width: 100,
+                            height: 100,
+                          )
+                        : Image.file(
+                            File(_imageFile!.path),
+                            fit: BoxFit.cover,
+                            width: 100,
+                            height: 100,
+                          ),
                   )
                 : Center(
                     child: Icon(

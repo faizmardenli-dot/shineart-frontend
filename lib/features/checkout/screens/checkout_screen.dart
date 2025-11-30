@@ -135,9 +135,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       body: isRoute ? Consumer<CheckoutProvider>(
         builder: (context, checkoutProvider, child) {
 
-          double deliveryCharge = 0;
-          orderProvider.setDeliveryCharge(deliveryCharge, notify: false);
-
           return Consumer<AddressProvider>(builder: (context, address, child) {
             return Column(children: [
 

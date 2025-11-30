@@ -246,6 +246,8 @@ class MoyasarPaymentService {
 
     try {
       final dio = Dio();
+      dio.options.headers['ngrok-skip-browser-warning'] = 'true';
+
       final response = await dio.get(
         '${AppConstants.baseUrl}${AppConstants.verifyPaymentUri}',
         queryParameters: {'payment_id': paymentId},

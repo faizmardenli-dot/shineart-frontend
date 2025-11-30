@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:shineart_user/common/enums/footer_type_enum.dart';
 import 'package:shineart_user/common/widgets/custom_image_widget.dart';
@@ -187,12 +188,23 @@ class _ProductReviewWidgetState extends State<ProductReviewWidget> {
                                           ),
                                           child: ClipRRect(
                                             borderRadius: const BorderRadius.all(Radius.circular(Dimensions.radiusSizeSmall)),
-                                            child: !ResponsiveHelper.isMobilePhone()? CustomImageWidget(
+                                            child: !ResponsiveHelper.isMobilePhone() ? CustomImageWidget(
                                               image: rateReviewProvider.productWiseReview[index].image![ind].path,
                                               width: 70, height: 70,
-                                            ) : Image.file(
-                                              File(rateReviewProvider.productWiseReview[index].image![ind].path),
-                                              width: 70, height: 70, fit: BoxFit.cover,
+                                            ) : (
+                                              kIsWeb
+                                                  ? Image.network(
+                                                      rateReviewProvider.productWiseReview[index].image![ind].path,
+                                                      width: 70,
+                                                      height: 70,
+                                                      fit: BoxFit.cover,
+                                                    )
+                                                  : Image.file(
+                                                      File(rateReviewProvider.productWiseReview[index].image![ind].path),
+                                                      width: 70,
+                                                      height: 70,
+                                                      fit: BoxFit.cover,
+                                                    )
                                             ),
                                           ) ,
                                         ),

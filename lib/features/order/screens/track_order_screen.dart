@@ -86,11 +86,10 @@ class _TrackOrderScreenState extends State<TrackOrderScreen> {
                 if (orderProvider.trackModel != null) {
                   status = orderProvider.trackModel!.orderStatus;
                 }
-
                 return orderProvider.isLoading ? const TrackOrderShimmerWidget() : orderProvider.trackModel != null ? orderProvider.trackModel?.id == null ? NoDataScreen(
                   title: getTranslated('order_not_found', context),
                 )  :  Container(
-                  margin: EdgeInsets.symmetric(horizontal: ResponsiveHelper.isDesktop(context) ? (width - Dimensions.webScreenWidth) / 2 : Dimensions.paddingSizeDefault),
+                  margin: EdgeInsets.symmetric(horizontal: ResponsiveHelper.isDesktop(context) ? (width - Dimensions.webScreenWidth <0 ? 10 : width - Dimensions.webScreenWidth) / 2 : Dimensions.paddingSizeDefault),
                   decoration: ResponsiveHelper.isDesktop(context) ? BoxDecoration(
                     color: Theme.of(context).canvasColor, borderRadius: BorderRadius.circular(Dimensions.radiusSizeDefault),
                     boxShadow: [BoxShadow(color: Theme.of(context).shadowColor, blurRadius: 5, spreadRadius: 1)],

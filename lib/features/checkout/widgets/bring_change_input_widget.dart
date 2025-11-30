@@ -64,22 +64,22 @@ class _BringChangeInputWidgetState extends State<BringChangeInputWidget> {
           ]),
         ),
 
-        TextButton(
-          onPressed: (){
-            checkoutProvider.updateBringChangeInputOptionStatus(!checkoutProvider.showBringChangeInputOption);
-          },
-          style: ButtonStyle(
-            padding: WidgetStateProperty.all<EdgeInsets>(EdgeInsets.zero),
-            minimumSize: WidgetStateProperty.all(const Size(0, 0)), // Remove minimum constraints
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap, // Reduce tap target size
-          ),
-          child: Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-            child: Text(
-              checkoutProvider.showBringChangeInputOption ? getTranslated("see_less_minus", context) : getTranslated("see_more_plus", context),
-              style: rubikRegular.copyWith(color: Theme.of(context).indicatorColor, decoration: TextDecoration.underline, decorationColor: Theme.of(context).indicatorColor ),
-            ),
-          ),
-        ),
+        // TextButton(
+        //   onPressed: (){
+        //     checkoutProvider.updateBringChangeInputOptionStatus(!checkoutProvider.showBringChangeInputOption);
+        //   },
+        //   style: ButtonStyle(
+        //     padding: WidgetStateProperty.all<EdgeInsets>(EdgeInsets.zero),
+        //     minimumSize: WidgetStateProperty.all(const Size(0, 0)), // Remove minimum constraints
+        //     tapTargetSize: MaterialTapTargetSize.shrinkWrap, // Reduce tap target size
+        //   ),
+        //   child: Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+        //     child: Text(
+        //       checkoutProvider.showBringChangeInputOption ? getTranslated("see_less_minus", context) : getTranslated("see_more_plus", context),
+        //       style: rubikRegular.copyWith(color: Theme.of(context).indicatorColor, decoration: TextDecoration.underline, decorationColor: Theme.of(context).indicatorColor ),
+        //     ),
+        //   ),
+        // ),
 
         const SizedBox(height: Dimensions.paddingSizeSmall)
       ]);

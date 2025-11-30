@@ -243,7 +243,8 @@ class CheckOutHelper {
     final OrderProvider orderProvider = context.read<OrderProvider>();
 
     if(orderProvider.selectedAreaID == null){
-      return 0.0;
+      // If area is not selected, keep previously computed delivery charge (if any)
+      return orderProvider.deliveryCharge ?? 0.0;
     }else{
       return splashProvider.deliveryInfoModelList?[checkoutProvider.branchIndex].deliveryChargeByArea?.firstWhere((area) => area.id == orderProvider.selectedAreaID).deliveryCharge?.toDouble() ?? 0.0;
     }

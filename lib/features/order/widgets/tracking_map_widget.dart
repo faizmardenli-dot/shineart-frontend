@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:shineart_user/common/models/config_model.dart';
 import 'package:shineart_user/common/models/order_model.dart';
 import 'package:shineart_user/features/track/providers/order_map_provider.dart';
@@ -43,8 +44,10 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget> {
 
     return Consumer<OrderMapProvider>(
       builder: (context, orderMapProvider, _) {
+        final screenWidth = MediaQuery.of(context).size.width;
+        final containerWidth = math.max(screenWidth - 100, 100.0);
         return Container(
-          height: 200, width: MediaQuery.of(context).size.width - 100,
+          height: 200, width: containerWidth,
           margin: const EdgeInsets.all(20),
           padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
           alignment: Alignment.center,

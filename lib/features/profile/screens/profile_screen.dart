@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:shineart_user/common/models/config_model.dart';
 import 'package:shineart_user/common/widgets/custom_image_widget.dart';
@@ -154,10 +155,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: Stack(clipBehavior: Clip.none, children: [
 
                       ClipRRect(borderRadius: BorderRadius.circular(50),
-                        child: file != null ? ResponsiveHelper.isMobilePhone() ? Image.file(
-                          File(file!.path), width: 80, height: 80, fit: BoxFit.cover,
-                        ) : Image.network(
-                          file!.path, width: 80, height: 80, fit: BoxFit.cover,
+                        child: file != null ? (
+                          kIsWeb
+                              ? Image.network(
+                                  file!.path,
+                                  width: 80,
+                                  height: 80,
+                                  fit: BoxFit.cover,
+                                )
+                              : (ResponsiveHelper.isMobilePhone()
+                                  ? Image.file(
+                                      File(file!.path),
+                                      width: 80,
+                                      height: 80,
+                                      fit: BoxFit.cover,
+                                    )
+                                  : Image.network(
+                                      file!.path,
+                                      width: 80,
+                                      height: 80,
+                                      fit: BoxFit.cover,
+                                    ))
                         ) : CustomImageWidget(
                           placeholder: Images.placeholder(context),
                           width: 80, height: 80, fit: BoxFit.cover,
