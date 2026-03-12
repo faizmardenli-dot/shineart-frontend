@@ -5,6 +5,7 @@ import 'package:shineart_user/features/order/providers/order_provider.dart';
 import 'package:shineart_user/features/splash/providers/splash_provider.dart';
 import 'package:shineart_user/helper/price_converter_helper.dart';
 import 'package:shineart_user/helper/responsive_helper.dart';
+import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/utill/dimensions.dart';
 import 'package:shineart_user/utill/images.dart';
 import 'package:shineart_user/utill/styles.dart';
@@ -24,6 +25,19 @@ class SelectedPaymentWidget extends StatelessWidget {
     final ConfigModel configModel = Provider.of<SplashProvider>(context, listen: false).configModel!;
     final CheckoutProvider checkoutProvider = Provider.of<CheckoutProvider>(context, listen: false);
     final OrderProvider orderProvider = context.read<OrderProvider>();
+
+    final PaymentMethod? selectedPaymentMethod = checkoutProvider.selectedPaymentMethod;
+
+    String paymentTitle;
+    if (selectedPaymentMethod?.type == 'wallet') {
+      paymentTitle = getTranslated('wallet', context);
+    } else if (selectedPaymentMethod?.type == 'cash_on_delivery') {
+      paymentTitle = getTranslated('cash_on_delivery', context);
+    } else if (selectedPaymentMethod?.type == 'moyasar') {
+      paymentTitle = getTranslated('moyasar_payment', context);
+    } else {
+      paymentTitle = selectedPaymentMethod?.getWayTitle ?? '';
+    }
 
 
     return  Container(
@@ -49,7 +63,7 @@ class SelectedPaymentWidget extends StatelessWidget {
 
           const SizedBox(width: Dimensions.paddingSizeSmall),
 
-          Expanded(child: Text('${checkoutProvider.selectedPaymentMethod?.getWayTitle}',
+          Expanded(child: Text(paymentTitle,
             style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor),
           )),
 

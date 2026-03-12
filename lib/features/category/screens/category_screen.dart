@@ -266,23 +266,14 @@ class _CategoryScreenState extends State<CategoryScreen>
                               if (index == 0) {
                                 category
                                     .getCategoryProductList(widget.categoryId);
-                                _currentBanner =
-                                   ResponsiveHelper.isDesktop(context)? category.selectedCategoryModel?.banner:category.selectedCategoryModel?.mobile_banner;
                               } else {
                                 final sub =
                                     category.subCategoryList![index - 1];
                                 category.getCategoryProductList(sub.id);
-                                if(ResponsiveHelper.isDesktop(context)){
-                                  _currentBanner =
-                                 sub.banner ??
-                                    category.selectedCategoryModel?.banner;
-                                }else{
-                                  _currentBanner =
-                                 sub.mobile_banner ??
-                                    category.selectedCategoryModel?.mobile_banner;
-                                }
-                                
                               }
+
+                              // Keep the banner fixed to the main category.
+                              _currentBanner = category.selectedCategoryModel?.banner;
 
                               _filterProducts(_searchController.text);
                             });
@@ -470,23 +461,8 @@ class _CategoryScreenState extends State<CategoryScreen>
       _tabIndex = 0; // افتراضي: جميع
     }
 
-    // Set initial banner
-    if (_tabIndex == 0) {
-      _currentBanner = ResponsiveHelper.isDesktop(context)? categoryProvider.selectedCategoryModel?.banner:categoryProvider.selectedCategoryModel?.mobile_banner;
-    } else if (categoryProvider.subCategoryList != null &&
-        _tabIndex - 1 < categoryProvider.subCategoryList!.length) {
-
-          if(ResponsiveHelper.isDesktop(context)){
-            _currentBanner =
-            categoryProvider.subCategoryList![_tabIndex - 1].banner ??
-              categoryProvider.selectedCategoryModel?.banner;
-          }else{
-            _currentBanner =
-            categoryProvider.subCategoryList![_tabIndex - 1].mobile_banner ??
-              categoryProvider.selectedCategoryModel?.mobile_banner;
-          }
-      
-    }
+    // Keep initial banner fixed to the main category.
+    _currentBanner = categoryProvider.selectedCategoryModel?.banner;
     setState(() {});
   }
 

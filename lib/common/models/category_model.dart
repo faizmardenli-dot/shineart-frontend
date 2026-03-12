@@ -1,3 +1,5 @@
+import 'package:shineart_user/utill/app_constants.dart';
+
 class CategoryModel {
   int? _id;
   String? _name;
@@ -75,13 +77,51 @@ class CategoryModel {
     _updatedAt = json['updated_at'];
     _image = json['image_fullpath'];
     _image_thumb = json['image_thumb_fullpath'];
-    if(json['banner_image_fullpath']!=null){
-      _banner = json['banner_image_fullpath'];
-    }if(json['banner_mobile_image_fullpath']!=null){
-      _mobile_banner = json['banner_mobile_image_fullpath'];
-    }
+    _banner = _normalizeImageUrl(_readFirstString(json, const [
+      'banner_image_fullpath',
+      'banner_image',
+      'banner',
+    ]));
+
+    _mobile_banner = _normalizeImageUrl(_readFirstString(json, const [
+      'banner_mobile_image_fullpath',
+      'banner_mobile_image',
+      'mobile_banner',
+    ]));
+
+    // Ensure at least one banner URL is available for rendering on all platforms.
+    _mobile_banner ??= _banner;
     _totalProductQuantity = int.tryParse('${json['products_count']}');
 
+  }
+
+  String? _readFirstString(Map<String, dynamic> json, List<String> keys) {
+    for (final key in keys) {
+      final dynamic value = json[key];
+      if (value != null) {
+        final String text = value.toString().trim();
+        if (text.isNotEmpty) {
+          return text;
+        }
+      }
+    }
+    return null;
+  }
+
+  String? _normalizeImageUrl(String? value) {
+    if (value == null || value.isEmpty) {
+      return null;
+    }
+
+    if (value.startsWith('http://') || value.startsWith('https://')) {
+      return value;
+    }
+
+    if (value.startsWith('/')) {
+      return '${AppConstants.baseUrl}$value';
+    }
+
+    return '${AppConstants.baseUrl}/$value';
   }
 
   Map<String, dynamic> toJson() {
