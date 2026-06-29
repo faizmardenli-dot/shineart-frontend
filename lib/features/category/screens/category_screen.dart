@@ -273,7 +273,7 @@ class _CategoryScreenState extends State<CategoryScreen>
                               }
 
                               // Keep the banner fixed to the main category.
-                              _currentBanner = category.selectedCategoryModel?.banner;
+                              _currentBanner = _getCurrentBanner();
 
                               _filterProducts(_searchController.text);
                             });
@@ -462,8 +462,22 @@ class _CategoryScreenState extends State<CategoryScreen>
     }
 
     // Keep initial banner fixed to the main category.
-    _currentBanner = categoryProvider.selectedCategoryModel?.banner;
+    _currentBanner = _getCurrentBanner();
     setState(() {});
+  }
+
+  String? _getCurrentBanner() {
+    final CategoryProvider categoryProvider =
+        Provider.of<CategoryProvider>(context, listen: false);
+
+    if (categoryProvider.selectedCategoryModel == null) return null;
+
+    // Use mobile_banner for mobile/tab sizes, banner for desktop.
+    if (ResponsiveHelper.isDesktop(context)) {
+      return categoryProvider.selectedCategoryModel?.banner;
+    }
+    return categoryProvider.selectedCategoryModel?.mobile_banner ??
+        categoryProvider.selectedCategoryModel?.banner;
   }
 
   Color? _getCurrentColor() {
