@@ -48,3 +48,6 @@ app.*.map.json
 credential
 credentials
 *.credential
+
+# CI/CD configuration (kept out of version control)
+codemagic.yaml
