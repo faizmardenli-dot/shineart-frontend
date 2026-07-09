@@ -43,3 +43,8 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 .env
+
+# Sensitive credentials (kept out of version control)
+credential
+credentials
+*.credential
