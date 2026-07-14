@@ -149,23 +149,23 @@ class OrderModel {
   String? get rejectedAt => _rejectedAt;
   String? get rejectionReason => _rejectionReason;
 
-  OrderModel.fromJson(Map<String, dynamic> json) {
+  OrderModel.fromJson(Map<String, dynamic> json, {bool parseProductDetails = true}) {
     _id = json['id'];
     _userId = json['user_id'];
-    _orderAmount = json['order_amount'].toDouble();
-    _couponDiscountAmount = json['coupon_discount_amount'].toDouble();
+    _orderAmount = (json['order_amount'] as num?)?.toDouble();
+    _couponDiscountAmount = (json['coupon_discount_amount'] as num?)?.toDouble();
     _couponDiscountTitle = json['coupon_discount_title'];
     _paymentStatus = json['payment_status'];
     _orderStatus = json['order_status'];
     _deliveryType = json['delivery_type'];
-    _totalTaxAmount = json['total_tax_amount'].toDouble();
+    _totalTaxAmount = (json['total_tax_amount'] as num?)?.toDouble();
     _paymentMethod = json['payment_method'];
     _transactionReference = json['transaction_reference'];
     _deliveryAddressId = json['delivery_address_id'];
     _createdAt = json['created_at'];
     _updatedAt = json['updated_at'];
     _deliveryManId = json['delivery_man_id'];
-    _deliveryCharge = json['delivery_charge'].toDouble();
+    _deliveryCharge = (json['delivery_charge'] as num?)?.toDouble();
     _orderNote = json['order_note'];
     _detailsCount = json['details_count'];
     if(json['add_on_ids'] != null) {
@@ -174,7 +174,9 @@ class OrderModel {
     if (json['details'] != null) {
       _details = [];
       json['details'].forEach((v) {
-        _details!.add(Details.fromJson(v));
+        // Forward the opt-out flag so the list view doesn't pay the cost
+        // of parsing every product on every order detail.
+        _details!.add(Details.fromJson(v, parseProductDetails: parseProductDetails));
       });
     }
     _deliveryMan = json['delivery_man'] != null
@@ -190,13 +192,13 @@ class OrderModel {
         : null;
 
     try{
-      _extraDiscount = double.parse(json['extra_discount']);
+      _extraDiscount = (json['extra_discount'] as num?)?.toDouble();
     }catch(e){
-      _extraDiscount = json['extra_discount'];
+      _extraDiscount = null;
     }
     _totalQuantity = int.tryParse('${json['total_quantity']}');
     _branchId = json['branch_id'];
-    _bringChangeAmount = double.parse((json['bring_change_amount'] ?? 0).toString());
+    _bringChangeAmount = double.tryParse((json['bring_change_amount'] ?? 0).toString()) ?? 0;
 
     // Sub-account approval workflow fields (all optional, only present
     // for orders that have been through the parent approval flow).
@@ -325,27 +327,39 @@ class Details {
   String? get variant => _variant;
   Product? get productDetails => _productDetails;
 
-  Details.fromJson(Map<String, dynamic> json) {
+  Details.fromJson(Map<String, dynamic> json, {bool parseProductDetails = true}) {
     _id = json['id'];
     _productId = json['product_id'];
     _orderId = json['order_id'];
-    _price = json['price'].toDouble();
-    _featuredPrice = json['featured_price'] != null ? json['featured_price'].toDouble() : json['price'].toDouble();
+    _price = (json['price'] as num?)?.toDouble();
+    _featuredPrice = json['featured_price'] != null
+        ? (json['featured_price'] as num).toDouble()
+        : _price;
     _variation = json['variation'];
-    _discountOnProduct = json['discount_on_product'].toDouble();
+    _discountOnProduct = (json['discount_on_product'] as num?)?.toDouble();
     _discountType = json['discount_type'];
     _quantity = json['quantity'];
-    _taxAmount = json['tax_amount'].toDouble();
+    _taxAmount = (json['tax_amount'] as num?)?.toDouble();
     _createdAt = json['created_at'];
     _updatedAt = json['updated_at'];
-    _addOnIds = json['add_on_ids'];
+    _addOnIds = json['add_on_ids']?.toString();
     _variant = json['variant'];
-    // Backend returns the embedded product under `product` (per the new
-    // approval-workflow spec) but we fall back to `product_details` for
-    // backward compatibility.
-    final dynamic rawProduct = json['product'] ?? json['product_details'];
-    if (rawProduct is Map<String, dynamic>) {
-      _productDetails = Product.fromJson(rawProduct);
+    // Sub-account approval workflow: backend now includes `details[].product`
+    // on the order list. Parsing is heavy (nested variations, ratings, etc.)
+    // and the list view never reads `productDetails`, so callers can opt out
+    // via [parseProductDetails] = false to keep the list fast. We also
+    // wrap the call in try/catch so a malformed product payload from a
+    // single order can't take down the whole list.
+    if (parseProductDetails) {
+      final dynamic rawProduct = json['product'] ?? json['product_details'];
+      if (rawProduct is Map<String, dynamic>) {
+        try {
+          _productDetails = Product.fromJson(rawProduct);
+        } catch (_) {
+          // Swallow: a single bad product must not kill order list rendering.
+          _productDetails = null;
+        }
+      }
     }
   }
 

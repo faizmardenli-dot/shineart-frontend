@@ -195,22 +195,26 @@ class Product {
     _id = json['id'];
     _name = json['name'];
     _description = json['description'];
-    _image = json['image'].cast<String>();
-    _price = json['price'].toDouble();
+    // Defensive parsing: the backend may omit / null-out many of these
+    // fields on embedded product payloads (e.g. on a long order list).
+    // Any of the original `.toDouble()` / `.cast<String>()` calls here
+    // would have thrown on null, taking down the entire order list.
+    _image = (json['image'] as List?)?.cast<String>();
+    _price = (json['price'] as num?)?.toDouble();
     _featuredPrice = json['featured_price'] != null
-        ? json['featured_price'].toDouble()
-        : json['price'].toDouble();
+        ? (json['featured_price'] as num).toDouble()
+        : _price;
     if (json['variations'] != null) {
       _variations = [];
       json['variations'].forEach((v) {
         _variations!.add(Variation.fromJson(v));
       });
     }
-    _tax = json['tax'].toDouble();
-    _status = '${json['status']}'.contains('1');
+    _tax = (json['tax'] as num?)?.toDouble();
+    _status = '${json['status'] ?? ''}'.contains('1');
     _createdAt = json['created_at'];
     _updatedAt = json['updated_at'];
-    _attributes = json['attributes'].cast<String>();
+    _attributes = (json['attributes'] as List?)?.cast<String>();
     if (json['category_ids'] != null) {
       _categoryIds = [];
       json['category_ids'].forEach((v) {
@@ -223,7 +227,7 @@ class Product {
         _choiceOptions!.add(ChoiceOption.fromJson(v));
       });
     }
-    _discount = json['discount'].toDouble();
+    _discount = (json['discount'] as num?)?.toDouble();
     _discountType = json['discount_type'];
     _taxType = json['tax_type'];
     _wishlistCount = json['wishlist_count'];

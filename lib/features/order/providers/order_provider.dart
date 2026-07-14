@@ -79,20 +79,30 @@ class OrderProvider extends ChangeNotifier {
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       _runningOrderList = [];
       _historyOrderList = [];
+      // Per-order try/catch so a single malformed order can never wipe out
+      // the entire list. We also pass parseProductDetails: false to skip
+      // the heavy Product deserialization that the backend now embeds on
+      // every order detail — the list view never reads it.
       apiResponse.response!.data.forEach((order) {
-        OrderModel orderModel = OrderModel.fromJson(order);
-        if(orderModel.orderStatus == 'pending' ||
-            orderModel.orderStatus == 'processing' ||
-            orderModel.orderStatus == 'out_for_delivery' ||
-            orderModel.orderStatus == 'confirmed' ||
-            // Sub-account approval workflow: waiting_for_approval is an active order.
-            orderModel.orderStatus == 'waiting_for_approval') {
-          _runningOrderList!.add(orderModel);
-        }else if(orderModel.orderStatus == 'delivered' ||
-        orderModel.orderStatus == 'returned' ||
-        orderModel.orderStatus == 'failed' ||
-        orderModel.orderStatus == 'canceled') {
-          _historyOrderList!.add(orderModel);
+        try {
+          OrderModel orderModel =
+              OrderModel.fromJson(order, parseProductDetails: false);
+          if(orderModel.orderStatus == 'pending' ||
+              orderModel.orderStatus == 'processing' ||
+              orderModel.orderStatus == 'out_for_delivery' ||
+              orderModel.orderStatus == 'confirmed' ||
+              // Sub-account approval workflow: waiting_for_approval is an active order.
+              orderModel.orderStatus == 'waiting_for_approval') {
+            _runningOrderList!.add(orderModel);
+          } else if(orderModel.orderStatus == 'delivered' ||
+              orderModel.orderStatus == 'returned' ||
+              orderModel.orderStatus == 'failed' ||
+              orderModel.orderStatus == 'canceled') {
+            _historyOrderList!.add(orderModel);
+          }
+        } catch (e) {
+          // Skip this order; do not let one bad row blank the whole list.
+          debugPrint('OrderProvider.getOrderList: skipping order due to parse error: $e');
         }
       });
     } else {
@@ -370,9 +380,18 @@ class OrderProvider extends ChangeNotifier {
         final List<dynamic> raw = (apiResponse.response!.data is List)
             ? apiResponse.response!.data as List<dynamic>
             : (apiResponse.response!.data['orders'] as List<dynamic>? ?? <dynamic>[]);
-        _pendingApprovalOrders = raw
-            .map((e) => OrderModel.fromJson(e as Map<String, dynamic>))
-            .toList();
+        // Per-order try/catch so one malformed row doesn't blank the whole
+        // pending list. We do need product details here (for the card's
+        // first-product preview), so leave parseProductDetails = true.
+        final List<OrderModel> parsed = [];
+        for (final e in raw) {
+          try {
+            parsed.add(OrderModel.fromJson(e as Map<String, dynamic>));
+          } catch (err) {
+            debugPrint('getPendingApprovalOrders: skipping order due to parse error: $err');
+          }
+        }
+        _pendingApprovalOrders = parsed;
       } else {
         _pendingApprovalOrders = [];
         ApiCheckerHelper.checkApi(apiResponse);
