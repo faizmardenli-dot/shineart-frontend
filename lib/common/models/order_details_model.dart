@@ -71,21 +71,39 @@ class OrderDetailsModel {
     _id = json['id'];
     _productId = json['product_id'];
     _orderId = json['order_id'];
-    _price = json['price'].toDouble();
-    _featuredPrice = json['featured_price'] != null ? json['featured_price'].toDouble() : json['price'].toDouble();
-    _productDetails = json['product_details'] != null
-        ? Product.fromJson(json['product_details'])
-        : null;
+    _price = (json['price'] as num?)?.toDouble();
+    _featuredPrice = json['featured_price'] != null
+        ? (json['featured_price'] as num).toDouble()
+        : _price;
+    // Sub-account approval workflow: backend now includes the embedded
+    // product on order details. We accept both `product_details` (legacy)
+    // and `product` (new spec) keys, and wrap the parse so a single bad
+    // product payload can never blank the whole order details screen.
+    if (json['product_details'] != null) {
+      try {
+        _productDetails = Product.fromJson(
+            json['product_details'] as Map<String, dynamic>);
+      } catch (_) {
+        _productDetails = null;
+      }
+    } else if (json['product'] != null) {
+      try {
+        _productDetails =
+            Product.fromJson(json['product'] as Map<String, dynamic>);
+      } catch (_) {
+        _productDetails = null;
+      }
+    }
     // if (json['variation'] != null) {
     //   _variation = [];
     //   json['variation'].forEach((v) {
     //     _variation.add(new Variation.fromJson(v));
     //   });
     // }
-    _discountOnProduct = json['discount_on_product'].toDouble();
+    _discountOnProduct = (json['discount_on_product'] as num?)?.toDouble();
     _discountType = json['discount_type'];
     _quantity = json['quantity'];
-    _taxAmount = json['tax_amount'].toDouble();
+    _taxAmount = (json['tax_amount'] as num?)?.toDouble();
     _createdAt = json['created_at'];
     _updatedAt = json['updated_at'];
     _reviewCount = json['review_count'];

@@ -4,6 +4,7 @@ import 'package:shineart_user/common/models/order_details_model.dart';
 import 'package:shineart_user/common/widgets/custom_app_bar_widget.dart';
 import 'package:shineart_user/common/widgets/custom_button_widget.dart';
 import 'package:shineart_user/common/widgets/custom_image_widget.dart';
+import 'package:shineart_user/common/widgets/no_data_screen.dart';
 import 'package:shineart_user/features/order/providers/order_provider.dart';
 import 'package:shineart_user/helper/custom_snackbar_helper.dart';
 import 'package:shineart_user/helper/price_converter_helper.dart';
@@ -26,39 +27,50 @@ class EditOrderQuantitiesScreen extends StatefulWidget {
 }
 
 class _EditOrderQuantitiesScreenState extends State<EditOrderQuantitiesScreen> {
-  /// Local map of orderDetailId -> current quantity. We start from the
-  /// existing quantities on the order, and diff against them when saving.
+  // Local UI state. The original implementation read from
+  // `orderProvider.trackModel.details`, but that field comes from
+  // `trackOrder` (POST /order/track), not from `getOrderDetails`
+  // (POST /order/details) — they are different. The order details
+  // screen happens to call BOTH, so users got there by accident; users
+  // entering from the pending-approval card never had
+  // `trackModel.details` populated and the screen would spin forever.
+  // We now store the list locally and fetch via `getOrderDetails`.
+  List<OrderDetailsModel> _details = const [];
+  bool _isLoading = true;
+  String? _errorMessage;
   final Map<int, int> _quantities = {};
+  // Initial quantities for the diff: {orderDetailId: originalQuantity}.
+  final Map<int, int> _initialQuantities = {};
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadInitial());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
-  void _loadInitial() {
-    final orderProvider = Provider.of<OrderProvider>(context, listen: false);
-    // Make sure the order details are loaded for this order. We try to
-    // reuse whatever the user was last viewing; if not present, we fetch.
-    final track = orderProvider.trackModel;
-    if (track != null && track.id == widget.orderId && track.details != null) {
-      _seedFrom(track.details!);
-    } else {
-      // Fetch the details via the standard order-details endpoint and then
-      // seed the stepper state from the response.
-      orderProvider.getOrderDetails(widget.orderId.toString()).then((details) {
-        if (!mounted) return;
-        if (details != null) _seedFrom(details);
-      });
-    }
-  }
-
-  void _seedFrom(List<dynamic> detailsList) {
+  Future<void> _load() async {
     setState(() {
-      _quantities.clear();
-      for (final d in detailsList) {
-        if (d is OrderDetailsModel && d.id != null) {
-          _quantities[d.id!] = d.quantity ?? 1;
+      _isLoading = true;
+      _errorMessage = null;
+    });
+    final orderProvider = Provider.of<OrderProvider>(context, listen: false);
+    final List<OrderDetailsModel>? details =
+        await orderProvider.getOrderDetails(widget.orderId.toString());
+    if (!mounted) return;
+    setState(() {
+      _isLoading = false;
+      if (details == null) {
+        _details = const [];
+        _errorMessage = 'failed';
+      } else {
+        _details = details;
+        _quantities.clear();
+        _initialQuantities.clear();
+        for (final d in details) {
+          if (d.id != null) {
+            _quantities[d.id!] = d.quantity ?? 1;
+            _initialQuantities[d.id!] = d.quantity ?? 1;
+          }
         }
       }
     });
@@ -84,17 +96,12 @@ class _EditOrderQuantitiesScreenState extends State<EditOrderQuantitiesScreen> {
     // order_amount / total_tax_amount from the supplied quantities.
     final orderProvider = Provider.of<OrderProvider>(context, listen: false);
     final List<Map<String, int>> items = [];
-    final track = orderProvider.trackModel;
-    final source = (track != null && track.id == widget.orderId)
-        ? track.details
-        : null;
-    if (source != null) {
-      for (final d in source) {
-        if (d.id == null) continue;
-        final newQty = _quantities[d.id];
-        if (newQty != null && newQty != d.quantity) {
-          items.add({'order_detail_id': d.id!, 'quantity': newQty});
-        }
+    for (final d in _details) {
+      if (d.id == null) continue;
+      final newQty = _quantities[d.id];
+      final original = _initialQuantities[d.id] ?? d.quantity ?? 1;
+      if (newQty != null && newQty != original) {
+        items.add({'order_detail_id': d.id!, 'quantity': newQty});
       }
     }
     if (items.isEmpty) {
@@ -124,106 +131,108 @@ class _EditOrderQuantitiesScreenState extends State<EditOrderQuantitiesScreen> {
         title: getTranslated('edit_quantities', context),
       ),
       body: SafeArea(
-        child: Consumer<OrderProvider>(
-          builder: (context, orderProvider, _) {
-            final track = orderProvider.trackModel;
-            final details = (track != null && track.id == widget.orderId)
-                ? track.details
-                : null;
-            if (details == null || details.isEmpty) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            // Make sure all details are seeded into the local map.
-            for (final d in details) {
-              if (d.id != null && !_quantities.containsKey(d.id)) {
-                _quantities[d.id!] = d.quantity ?? 1;
-              }
-            }
-            return Column(
-              children: [
-                Expanded(
-                  child: ListView.separated(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                    itemCount: details.length,
-                    separatorBuilder: (_, __) => const SizedBox(
-                        height: Dimensions.paddingSizeSmall),
-                    itemBuilder: (context, index) {
-                      final d = details[index];
-                      final product = d.productDetails;
-                      String image = Images.placeholderLight;
-                      if (product != null && product.image != null && product.image!.isNotEmpty) {
-                        image = product.image!.first;
-                      }
-                      return Container(
-                        padding: const EdgeInsets.all(
-                            Dimensions.paddingSizeSmall),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).cardColor,
-                          borderRadius: BorderRadius.circular(10),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withValues(alpha: 0.1),
-                              spreadRadius: 1,
-                              blurRadius: 5,
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: CustomImageWidget(
-                                image: image,
-                                width: 50,
-                                height: 50,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                            const SizedBox(
-                                width: Dimensions.paddingSizeSmall),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    product?.name ?? '',
-                                    style: rubikMedium,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  Text(
-                                    PriceConverterHelper.convertPrice(d.price),
-                                    style: rubikRegular.copyWith(
-                                      color: ColorResources.colorGrey,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            _QuantityStepper(
-                              value: _quantities[d.id!] ?? 1,
-                              onIncrement: () => _increment(d.id!),
-                              onDecrement: () => _decrement(d.id!),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                  child: CustomButtonWidget(
-                    btnTxt: getTranslated('save_quantities', context),
-                    isLoading: orderProvider.isLoading,
-                    onTap: _onSave,
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
+        child: _buildBody(context),
       ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context) {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_details.isEmpty) {
+      return NoDataScreen(
+        image: Images.noDataImage,
+        title: _errorMessage != null
+            ? 'something_went_wrong'
+            : 'no_order_history_available',
+        subTitle: 'buy_something_to_see',
+        showFooter: true,
+        scrollable: true,
+      );
+    }
+    final orderProvider = Provider.of<OrderProvider>(context, listen: false);
+    return Column(
+      children: [
+        Expanded(
+          child: ListView.separated(
+            padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+            itemCount: _details.length,
+            separatorBuilder: (_, __) =>
+                const SizedBox(height: Dimensions.paddingSizeSmall),
+            itemBuilder: (context, index) {
+              final d = _details[index];
+              final product = d.productDetails;
+              String image = Images.placeholderLight;
+              if (product != null &&
+                  product.image != null &&
+                  product.image!.isNotEmpty) {
+                image = product.image!.first;
+              }
+              return Container(
+                padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withValues(alpha: 0.1),
+                      spreadRadius: 1,
+                      blurRadius: 5,
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: CustomImageWidget(
+                        image: image,
+                        width: 50,
+                        height: 50,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    const SizedBox(width: Dimensions.paddingSizeSmall),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            product?.name ?? '',
+                            style: rubikMedium,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            PriceConverterHelper.convertPrice(d.price),
+                            style: rubikRegular.copyWith(
+                              color: ColorResources.colorGrey,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    _QuantityStepper(
+                      value: _quantities[d.id!] ?? 1,
+                      onIncrement: () => _increment(d.id!),
+                      onDecrement: () => _decrement(d.id!),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+          child: CustomButtonWidget(
+            btnTxt: getTranslated('save_quantities', context),
+            isLoading: orderProvider.isLoading,
+            onTap: _onSave,
+          ),
+        ),
+      ],
     );
   }
 }
