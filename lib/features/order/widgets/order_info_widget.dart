@@ -1,4 +1,3 @@
-import 'package:shineart_user/features/order/enums/order_status_enum.dart';
 import 'package:shineart_user/features/profile/providers/profile_provider.dart';
 import 'package:shineart_user/helper/date_converter_helper.dart';
 import 'package:shineart_user/helper/order_helper.dart';
@@ -51,16 +50,12 @@ class OrderInfoWidget extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
                     decoration: BoxDecoration(
-                      color: OrderStatus.pending.name == order.trackModel!.orderStatus ? ColorResources.colorBlue.withValues(alpha: 0.08)
-                          : OrderStatus.out_for_delivery.name == order.trackModel!.orderStatus ? ColorResources.getRatingColor(context).withValues(alpha: 0.08)
-                          : OrderStatus.canceled.name == order.trackModel!.orderStatus ? Theme.of(context).colorScheme.error.withValues(alpha: 0.08) : ColorResources.colorGreen.withValues(alpha: 0.08),
+                      color: ColorResources.getOrderStatusBackgroundColor(context, order.trackModel!.orderStatus),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       getTranslated(order.trackModel!.orderStatus, context),
-                      style: rubikRegular.copyWith(color: OrderStatus.pending.name == order.trackModel!.orderStatus ? ColorResources.colorBlue
-                          : OrderStatus.out_for_delivery.name == order.trackModel!.orderStatus ? ColorResources.getRatingColor(context)
-                          : OrderStatus.canceled.name == order.trackModel!.orderStatus ? Theme.of(context).colorScheme.error : ColorResources.colorGreen),
+                      style: rubikRegular.copyWith(color: ColorResources.getOrderStatusForegroundColor(context, order.trackModel!.orderStatus)),
                     ),
                   ),
 
@@ -144,16 +139,12 @@ class OrderInfoWidget extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
                 decoration: BoxDecoration(
-                  color: OrderStatus.pending.name == order.trackModel!.orderStatus ? ColorResources.colorBlue.withValues(alpha: 0.08)
-                      : OrderStatus.out_for_delivery.name == order.trackModel!.orderStatus ? ColorResources.getRatingColor(context).withValues(alpha: 0.08)
-                      : OrderStatus.canceled.name == order.trackModel!.orderStatus ? Theme.of(context).colorScheme.error.withValues(alpha: 0.08) : ColorResources.colorGreen.withValues(alpha: 0.08),
+                  color: ColorResources.getOrderStatusBackgroundColor(context, order.trackModel!.orderStatus),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   getTranslated(order.trackModel!.orderStatus, context),
-                  style: rubikRegular.copyWith(color: OrderStatus.pending.name == order.trackModel!.orderStatus ? ColorResources.colorBlue
-                      : OrderStatus.out_for_delivery.name == order.trackModel!.orderStatus ? ColorResources.getRatingColor(context)
-                      : OrderStatus.canceled.name == order.trackModel!.orderStatus ? Theme.of(context).colorScheme.error : ColorResources.colorGreen),
+                  style: rubikRegular.copyWith(color: ColorResources.getOrderStatusForegroundColor(context, order.trackModel!.orderStatus)),
                 ),
               ),
 

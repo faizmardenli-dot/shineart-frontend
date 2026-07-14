@@ -29,5 +29,39 @@ class ColorResources {
   static const Color colorGrey = Color(0xFFA0A4A8);
   static const Color colorGreen = Color(0xFF057237);
   static const Color colorBlue = Color(0xFF1692C9);
+  /// Amber/warning color used for the "waiting_for_approval" status badge.
+  /// Same hex as the rating color so we get a single, consistent warning tone.
+  static const Color colorAmber = Color(0xFFFFBA08);
+
+  /// Returns the pill **background** color for an order-status badge.
+  /// Centralizes the per-status palette that was previously duplicated
+  /// inline in 4 places across order_info_widget and order_item_widget.
+  static Color getOrderStatusBackgroundColor(BuildContext context, String? status) {
+    if (status == 'pending') {
+      return colorBlue.withValues(alpha: 0.08);
+    } else if (status == 'out_for_delivery') {
+      return getRatingColor(context).withValues(alpha: 0.08);
+    } else if (status == 'canceled') {
+      return Theme.of(context).colorScheme.error.withValues(alpha: 0.08);
+    } else if (status == 'waiting_for_approval') {
+      return colorAmber.withValues(alpha: 0.08);
+    }
+    return colorGreen.withValues(alpha: 0.08);
+  }
+
+  /// Returns the pill **foreground** (text) color for an order-status badge.
+  /// Pairs with [getOrderStatusBackgroundColor].
+  static Color getOrderStatusForegroundColor(BuildContext context, String? status) {
+    if (status == 'pending') {
+      return colorBlue;
+    } else if (status == 'out_for_delivery') {
+      return getRatingColor(context);
+    } else if (status == 'canceled') {
+      return Theme.of(context).colorScheme.error;
+    } else if (status == 'waiting_for_approval') {
+      return colorAmber;
+    }
+    return colorGreen;
+  }
 
 }

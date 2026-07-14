@@ -36,6 +36,10 @@ class NotificationHelper {
              RouteHelper.getChatRoute(Get.context!, orderId: notificationBody.orderId, userName: notificationBody.userName, profileImage: notificationBody.userImage);
             } else if(notificationBody.type == "order"){
               RouteHelper.getOrderDetailsRoute(Get.context!, notificationBody.orderId, null);
+            }else if(notificationBody.type == "order_pending_approval"){
+              RouteHelper.getPendingApprovalOrdersRoute(Get.context!, action: RouteAction.push);
+            }else if(notificationBody.type == "order_approved" || notificationBody.type == "order_rejected"){
+              RouteHelper.getOrderDetailsRoute(Get.context!, notificationBody.orderId, null);
             }else if(notificationBody.type == "general"){
               RouteHelper.getNotificationRoute(Get.context!, action: RouteAction.push);
             }else if(notificationBody.type == "wallet_reward"){
@@ -77,6 +81,12 @@ class NotificationHelper {
       else if(notificationBody.type == 'order'){
         Provider.of<OrderProvider>(Get.context!, listen: false).getTrackOrder(notificationBody.orderId.toString(), null, false);
       }
+      // Sub-account approval workflow: a sub-account just placed an order,
+      // refresh the parent's pending-approval list so the banner above
+      // the running orders updates without a manual pull-to-refresh.
+      else if(notificationBody.type == 'order_pending_approval'){
+        Provider.of<OrderProvider>(Get.context!, listen: false).getPendingApprovalOrders();
+      }
 
       if(message.data['type'] != 'maintenance' && notificationBody.type != "message"){
         showNotification(message, flutterLocalNotificationsPlugin, kIsWeb);
@@ -90,6 +100,10 @@ class NotificationHelper {
       if(notificationBody.type == "message"){
         RouteHelper.getChatRoute(Get.context!, orderId: notificationBody.orderId, userName: notificationBody.userName, profileImage: notificationBody.userImage);
       } else if(notificationBody.type == "order"){
+        RouteHelper.getOrderDetailsRoute(Get.context!, notificationBody.orderId, null);
+      }else if(notificationBody.type == "order_pending_approval"){
+        RouteHelper.getPendingApprovalOrdersRoute(Get.context!, action: RouteAction.push);
+      }else if(notificationBody.type == "order_approved" || notificationBody.type == "order_rejected"){
         RouteHelper.getOrderDetailsRoute(Get.context!, notificationBody.orderId, null);
       }else if(notificationBody.type == "general"){
         RouteHelper.getNotificationRoute(Get.context!, action: RouteAction.push);

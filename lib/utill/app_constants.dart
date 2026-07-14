@@ -9,9 +9,8 @@ class AppConstants {
   static const AppMode appMode = AppMode.release;
   static const String fontFamily = 'Cairo';
   // Prefer prod URL when available to avoid ngrok interstitial HTML pages in web builds
-  static const String baseUrl = 'https://admin.shineart.com.sa';
-  // static const String baseUrl = 'https://1afbe4930edd.ngrok-free.app';
-  //static const String baseUrl = 'https://localhost:8000';
+  // static const String baseUrl = 'https://admin.shineart.com.sa';
+  static const String baseUrl = 'https://cd9d-2a02-3100-47fa-6700-60d1-2683-a564-67a2.ngrok-free.app';
   static const LocalCachesTypeEnum cachesType = LocalCachesTypeEnum.all;
   static const String moyasarCallback = '/api/v1/payment/callback';
   static const String verifyPaymentUri = '/api/v1/payment/verify';
@@ -38,6 +37,11 @@ class AppConstants {
   static const String loginUri = '/api/v1/auth/login';
   static const String tokenUri = '/api/v1/customer/cm-firebase-token';
   static const String placeOrderUri = '/api/v1/customer/order/place';
+  // Sub-account approval workflow
+  static const String pendingApprovalOrdersUri = '/api/v1/customer/order/pending-approval';
+  static const String approveOrderUri = '/api/v1/customer/order/approve';
+  static const String rejectOrderUri = '/api/v1/customer/order/reject';
+  static const String updateOrderQuantitiesUri = '/api/v1/customer/order/update-quantities';
   static const String addressListUri = '/api/v1/customer/address/list';
   static const String removeAddressUri = '/api/v1/customer/address/delete?address_id=';
   static const String addAddressUri = '/api/v1/customer/address/add';

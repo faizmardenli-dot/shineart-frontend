@@ -1,13 +1,16 @@
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import 'package:shineart_user/common/enums/footer_type_enum.dart';
 import 'package:shineart_user/common/widgets/custom_app_bar_widget.dart';
 import 'package:shineart_user/common/widgets/custom_button_widget.dart';
 import 'package:shineart_user/common/widgets/custom_pop_scope_widget.dart';
 import 'package:shineart_user/common/widgets/custom_shadow_widget.dart';
 import 'package:shineart_user/common/widgets/footer_web_widget.dart';
+import 'package:shineart_user/features/order/providers/order_provider.dart';
 import 'package:shineart_user/helper/responsive_helper.dart';
 import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/main.dart';
+import 'package:shineart_user/utill/color_resources.dart';
 import 'package:shineart_user/utill/dimensions.dart';
 import 'package:shineart_user/utill/routes.dart';
 import 'package:shineart_user/utill/styles.dart';
@@ -22,6 +25,16 @@ class OrderSuccessfulScreen extends StatelessWidget {
   Widget build(BuildContext context) {
 
     final size = MediaQuery.of(context).size;
+    // Sub-account approval workflow: the just-placed order may be waiting
+    // for the parent account to approve it. In that case we surface a banner
+    // and route the user back home (no trackable order yet).
+    final orderProvider = Provider.of<OrderProvider>(context, listen: false);
+    final bool requiresApproval = orderProvider.lastPlacedOrderRequiresApproval;
+    final String? lastPlacedId = orderProvider.lastPlacedOrderId;
+    // Only show the banner if the most recent place-order is THIS order, to
+    // avoid stale state bleeding into a re-entry on the success screen.
+    final bool showApprovalBanner =
+        requiresApproval && lastPlacedId == orderID;
 
     return CustomPopScopeWidget(
       onPopInvoked: (){
@@ -74,19 +87,70 @@ class OrderSuccessfulScreen extends StatelessWidget {
                           const SizedBox(width: Dimensions.paddingSizeExtraSmall),
                           Text(orderID!, style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeSmall)),
                         ]),
+
+                        // Sub-account approval banner
+                        if(showApprovalBanner) ...[
+                          const SizedBox(height: Dimensions.paddingSizeDefault),
+                          Container(
+                            margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+                            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+                            decoration: BoxDecoration(
+                              color: ColorResources.colorAmber.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: ColorResources.colorAmber.withValues(alpha: 0.4),
+                              ),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(Icons.hourglass_top,
+                                    color: ColorResources.colorAmber),
+                                const SizedBox(width: Dimensions.paddingSizeSmall),
+                                Expanded(
+                                  child: Text(
+                                    getTranslated(
+                                        'order_pending_approval_banner', context),
+                                    style: rubikRegular.copyWith(
+                                      color: ColorResources.colorAmber,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+
                         const SizedBox(height: 30),
 
                         SizedBox(
                           width: ResponsiveHelper.isDesktop(context) ? 400 : size.width,
                           child: Padding(
                             padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-                            child: CustomButtonWidget(btnTxt: getTranslated(status == 0 ? 'track_order' : 'back_home', context), onTap: () {
-                              if(status == 0) {
-                               context.go(RouteHelper.getOrderTrackingRoute(context, int.parse(orderID!),null, action: RouteAction.pushReplacement));
-                              }else {
-                                RouteHelper.getMainRoute(context, action: RouteAction.pushNamedAndRemoveUntil);
-                              }
-                            }),
+                            child: CustomButtonWidget(
+                              // When the order is awaiting parent approval, the
+                              // sub-account cannot track or cancel it. Send
+                              // them back to the home page instead.
+                              btnTxt: getTranslated(
+                                status == 0 && !showApprovalBanner
+                                    ? 'track_order'
+                                    : 'back_home',
+                                context,
+                              ),
+                              onTap: () {
+                                if (status == 0 && !showApprovalBanner) {
+                                  context.go(RouteHelper.getOrderTrackingRoute(
+                                      context, int.parse(orderID!), null,
+                                      action: RouteAction.pushReplacement));
+                                } else {
+                                  // Clear the last-placed-order state so the
+                                  // banner doesn't reappear on a stale visit.
+                                  orderProvider.clearLastPlacedOrder();
+                                  RouteHelper.getMainRoute(context,
+                                      action: RouteAction.pushNamedAndRemoveUntil);
+                                }
+                              },
+                            ),
                           ),
                         ),
                       ]),

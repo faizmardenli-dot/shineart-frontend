@@ -39,6 +39,12 @@ class OrderProvider extends ChangeNotifier {
   double? _deliveryCharge;
   AramexTrackModel? _aramexTrackModel;
 
+  // Sub-account approval workflow state
+  List<OrderModel>? _pendingApprovalOrders;
+  String? _lastPlacedOrderId;
+  String? _lastPlacedOrderStatus;
+  bool _lastPlacedOrderRequiresApproval = false;
+
 
 
 
@@ -57,6 +63,10 @@ class OrderProvider extends ChangeNotifier {
   int? get selectedAreaID => _selectedAreaID;
   double? get deliveryCharge => _deliveryCharge;
   AramexTrackModel? get aramexTrackModel => _aramexTrackModel;
+  List<OrderModel>? get pendingApprovalOrders => _pendingApprovalOrders;
+  String? get lastPlacedOrderId => _lastPlacedOrderId;
+  String? get lastPlacedOrderStatus => _lastPlacedOrderStatus;
+  bool get lastPlacedOrderRequiresApproval => _lastPlacedOrderRequiresApproval;
 
 
   set setReorderIndex(int value) {
@@ -74,7 +84,9 @@ class OrderProvider extends ChangeNotifier {
         if(orderModel.orderStatus == 'pending' ||
             orderModel.orderStatus == 'processing' ||
             orderModel.orderStatus == 'out_for_delivery' ||
-            orderModel.orderStatus == 'confirmed') {
+            orderModel.orderStatus == 'confirmed' ||
+            // Sub-account approval workflow: waiting_for_approval is an active order.
+            orderModel.orderStatus == 'waiting_for_approval') {
           _runningOrderList!.add(orderModel);
         }else if(orderModel.orderStatus == 'delivered' ||
         orderModel.orderStatus == 'returned' ||
@@ -217,6 +229,12 @@ class OrderProvider extends ChangeNotifier {
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       String? message = apiResponse.response!.data['message'];
       String orderID = apiResponse.response!.data['order_id'].toString();
+      // Sub-account approval workflow: backend may report that the order is
+      // waiting for the parent account to approve it.
+      _lastPlacedOrderId = orderID;
+      _lastPlacedOrderStatus = apiResponse.response!.data['order_status']?.toString();
+      _lastPlacedOrderRequiresApproval =
+          apiResponse.response!.data['requires_approval'] == true;
       callback(context, true, message, orderID);
     } else {
 
@@ -333,6 +351,159 @@ class OrderProvider extends ChangeNotifier {
     if(notify) {
       notifyListeners();
     }
+  }
+
+  // -------- Sub-account approval workflow --------
+
+  /// GET /api/v1/customer/order/pending-approval
+  /// Refreshes the parent's list of orders awaiting their approval.
+  /// Resolves with the list (or an empty list on error) so the UI can
+  /// distinguish a "no sub-accounts" empty state from a real failure.
+  Future<List<OrderModel>?> getPendingApprovalOrders({bool isUpdate = true}) async {
+    if (isUpdate) {
+      _isLoading = true;
+      notifyListeners();
+    }
+    try {
+      ApiResponseModel apiResponse = await orderRepo!.getPendingApprovalOrders();
+      if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
+        final List<dynamic> raw = (apiResponse.response!.data is List)
+            ? apiResponse.response!.data as List<dynamic>
+            : (apiResponse.response!.data['orders'] as List<dynamic>? ?? <dynamic>[]);
+        _pendingApprovalOrders = raw
+            .map((e) => OrderModel.fromJson(e as Map<String, dynamic>))
+            .toList();
+      } else {
+        _pendingApprovalOrders = [];
+        ApiCheckerHelper.checkApi(apiResponse);
+      }
+    } catch (_) {
+      _pendingApprovalOrders = [];
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+    return _pendingApprovalOrders;
+  }
+
+  /// POST /api/v1/customer/order/approve
+  /// Approves a sub-account's order. On success, removes the order from
+  /// the pending-approval list and refreshes the regular order list.
+  /// Callback: (message, isSuccess, orderID).
+  Future<void> approveOrder(String orderID, Function callback) async {
+    _isLoading = true;
+    notifyListeners();
+    ApiResponseModel apiResponse = await orderRepo!.approveOrder(orderID);
+    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
+      // Remove from local pending list (if loaded) so the UI updates immediately.
+      if (_pendingApprovalOrders != null) {
+        _pendingApprovalOrders!
+            .removeWhere((o) => o.id.toString() == orderID);
+      }
+      // Refresh the regular order list so the new `pending`/`confirmed` order appears.
+      // We don't have a BuildContext here, but getOrderList only uses it for ApiCheckerHelper
+      // snackbar which is safe to call without a navigator-bound context.
+      // Fire-and-forget; the callback below will trigger UI navigation.
+      // ignore: unawaited_futures
+      getOrderList(Get.context!);
+      callback(
+        apiResponse.response!.data['message']?.toString() ?? '',
+        true,
+        orderID,
+      );
+    } else {
+      callback(
+        ApiCheckerHelper.getError(apiResponse).errors?.first.message ?? '',
+        false,
+        '-1',
+      );
+    }
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  /// POST /api/v1/customer/order/reject
+  /// Rejects a sub-account's order, optionally with a reason.
+  /// Callback: (message, isSuccess, orderID).
+  Future<void> rejectOrder(String orderID, Function callback, {String? reason}) async {
+    _isLoading = true;
+    notifyListeners();
+    ApiResponseModel apiResponse = await orderRepo!.rejectOrder(orderID, reason: reason);
+    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
+      if (_pendingApprovalOrders != null) {
+        _pendingApprovalOrders!
+            .removeWhere((o) => o.id.toString() == orderID);
+      }
+      // ignore: unawaited_futures
+      getOrderList(Get.context!);
+      callback(
+        apiResponse.response!.data['message']?.toString() ?? '',
+        true,
+        orderID,
+      );
+    } else {
+      callback(
+        ApiCheckerHelper.getError(apiResponse).errors?.first.message ?? '',
+        false,
+        '-1',
+      );
+    }
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  /// PUT /api/v1/customer/order/update-quantities
+  /// Updates quantities of one or more items in a `waiting_for_approval` order.
+  /// [items] must be a list of `{"order_detail_id": int, "quantity": int}`.
+  /// Callback: (message, isSuccess, updatedOrderModel | null).
+  /// On success, the returned updated order replaces the matching card in
+  /// `_pendingApprovalOrders`.
+  Future<void> updateOrderQuantities(
+    String orderID,
+    List<Map<String, int>> items,
+    Function callback,
+  ) async {
+    _isLoading = true;
+    notifyListeners();
+    ApiResponseModel apiResponse = await orderRepo!.updateOrderQuantities(orderID, items);
+    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
+      final dynamic rawOrder = apiResponse.response!.data['order'];
+      OrderModel? updated;
+      if (rawOrder is Map<String, dynamic>) {
+        updated = OrderModel.fromJson(rawOrder);
+        if (_pendingApprovalOrders != null) {
+          final int idx =
+              _pendingApprovalOrders!.indexWhere((o) => o.id.toString() == orderID);
+          if (idx >= 0) {
+            _pendingApprovalOrders![idx] = updated;
+          } else {
+            _pendingApprovalOrders!.insert(0, updated);
+          }
+        }
+      }
+      callback(
+        apiResponse.response!.data['message']?.toString() ?? '',
+        true,
+        updated,
+      );
+    } else {
+      callback(
+        ApiCheckerHelper.getError(apiResponse).errors?.first.message ?? '',
+        false,
+        null,
+      );
+    }
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  /// Clears the "last placed order" state. Call when leaving the
+  /// order-success screen so stale data doesn't bleed into the next order.
+  void clearLastPlacedOrder() {
+    _lastPlacedOrderId = null;
+    _lastPlacedOrderStatus = null;
+    _lastPlacedOrderRequiresApproval = false;
+    notifyListeners();
   }
 
 }

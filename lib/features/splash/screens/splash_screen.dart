@@ -218,6 +218,15 @@ class _SplashScreenState extends State<SplashScreen> {
         RouteHelper.getOrderDetailsRoute(Get.context!, notificationBody?.orderId, null, action: RouteAction.pushNamedAndRemoveUntil);
         break;
 
+      case NotificationType.orderPendingApproval:
+        RouteHelper.getPendingApprovalOrdersRoute(Get.context!, action: RouteAction.pushNamedAndRemoveUntil);
+        break;
+
+      case NotificationType.orderApproved:
+      case NotificationType.orderRejected:
+        RouteHelper.getOrderDetailsRoute(Get.context!, notificationBody?.orderId, null, action: RouteAction.pushNamedAndRemoveUntil);
+        break;
+
       case NotificationType.general:
         RouteHelper.getNotificationRoute(Get.context!, action: RouteAction.pushNamedAndRemoveUntil);
         break;

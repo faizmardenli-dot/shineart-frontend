@@ -124,5 +124,64 @@ class OrderRepo {
     }
   }
 
+  // -------- Sub-account approval workflow --------
+
+  /// GET  /api/v1/customer/order/pending-approval
+  /// Returns the list of orders placed by sub-accounts that are waiting
+  /// for the parent account to approve, reject, or edit.
+  Future<ApiResponseModel> getPendingApprovalOrders() async {
+    try {
+      final response = await dioClient!.get(AppConstants.pendingApprovalOrdersUri);
+      return ApiResponseModel.withSuccess(response);
+    } catch (e) {
+      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
+
+  /// POST /api/v1/customer/order/approve
+  /// Moves a `waiting_for_approval` order to `pending` (cash on delivery)
+  /// or `confirmed` (paid).
+  Future<ApiResponseModel> approveOrder(String orderID) async {
+    try {
+      final response = await dioClient!.post(AppConstants.approveOrderUri, data: {
+        "order_id": orderID,
+      });
+      return ApiResponseModel.withSuccess(response);
+    } catch (e) {
+      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
+
+  /// POST /api/v1/customer/order/reject
+  /// Cancels a `waiting_for_approval` order. The optional [reason] is
+  /// appended to the order's `order_note` on the backend.
+  Future<ApiResponseModel> rejectOrder(String orderID, {String? reason}) async {
+    try {
+      final Map<String, dynamic> data = {"order_id": orderID};
+      if (reason != null && reason.trim().isNotEmpty) {
+        data['reason'] = reason.trim();
+      }
+      final response = await dioClient!.post(AppConstants.rejectOrderUri, data: data);
+      return ApiResponseModel.withSuccess(response);
+    } catch (e) {
+      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
+
+  /// PUT  /api/v1/customer/order/update-quantities
+  /// Updates the quantity of one or more items in a `waiting_for_approval`
+  /// order. [items] is a list of `{"order_detail_id": int, "quantity": int}`.
+  Future<ApiResponseModel> updateOrderQuantities(String orderID, List<Map<String, int>> items) async {
+    try {
+      final response = await dioClient!.put(AppConstants.updateOrderQuantitiesUri, data: {
+        "order_id": orderID,
+        "items": items,
+      });
+      return ApiResponseModel.withSuccess(response);
+    } catch (e) {
+      return ApiResponseModel.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
+
 
 }

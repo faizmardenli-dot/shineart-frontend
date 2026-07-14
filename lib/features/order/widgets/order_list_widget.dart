@@ -2,6 +2,7 @@ import 'package:shineart_user/common/enums/footer_type_enum.dart';
 import 'package:shineart_user/helper/responsive_helper.dart';
 import 'package:shineart_user/common/widgets/footer_web_widget.dart';
 import 'package:shineart_user/features/order/widgets/order_item_widget.dart';
+import 'package:shineart_user/features/order/widgets/pending_approval_banner_widget.dart';
 import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/utill/images.dart';
 import 'package:flutter/material.dart';
@@ -30,13 +31,22 @@ class OrderListWidget extends StatelessWidget {
           return orderList != null ? orderList.isNotEmpty ? RefreshIndicator(
             color: Theme.of(context).secondaryHeaderColor,
             onRefresh: () async {
-              await Provider.of<OrderProvider>(context, listen: false).getOrderList(context);
+              final orderProvider = Provider.of<OrderProvider>(context, listen: false);
+              await orderProvider.getOrderList(context);
+              // Also refresh the pending-approval list so the banner above
+              // shows the current count of sub-account orders awaiting action.
+              await orderProvider.getPendingApprovalOrders();
             },
             backgroundColor: Theme.of(context).primaryColor,
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               child: Column(
                 children: [
+                  // Sub-account approval workflow: when the parent is viewing
+                  // the running list, show a banner linking to the dedicated
+                  // "pending approval" screen if any sub-account orders are
+                  // waiting for their decision.
+                  if (isRunning) const PendingApprovalBannerWidget(),
                   Center(
                     child: ConstrainedBox(
                       constraints: BoxConstraints(minHeight: !ResponsiveHelper.isDesktop(context) && height < 600 ? height : height - 450),

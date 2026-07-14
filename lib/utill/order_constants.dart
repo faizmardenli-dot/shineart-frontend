@@ -7,6 +7,8 @@ class OrderConstants {
   static const returned = 'returned';
   static const failed = 'failed';
   static const canceled = 'canceled';
+  // Sub-account approval workflow: parent must approve before order flows normally.
+  static const waitingForApproval = 'waiting_for_approval';
 
   static const selfPickUp = 'self_pickup';
   static const deliveryType = 'delivery';

@@ -1,6 +1,5 @@
 import 'package:shineart_user/common/models/cart_model.dart';
 import 'package:shineart_user/common/models/order_model.dart';
-import 'package:shineart_user/features/order/enums/order_status_enum.dart';
 import 'package:shineart_user/helper/custom_snackbar_helper.dart';
 import 'package:shineart_user/helper/date_converter_helper.dart';
 import 'package:shineart_user/helper/responsive_helper.dart';
@@ -89,16 +88,12 @@ class OrderItemWidget extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
                       decoration: BoxDecoration(
-                        color: OrderStatus.pending.name == orderList![index].orderStatus ? ColorResources.colorBlue.withValues(alpha: 0.08)
-                            : OrderStatus.out_for_delivery.name == orderList![index].orderStatus ? ColorResources.getRatingColor(context).withValues(alpha: 0.08)
-                            : OrderStatus.canceled.name == orderList![index].orderStatus ? Theme.of(context).colorScheme.error.withValues(alpha: 0.08) : ColorResources.colorGreen.withValues(alpha: 0.08),
+                        color: ColorResources.getOrderStatusBackgroundColor(context, orderList![index].orderStatus),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         getTranslated(orderList![index].orderStatus, context),
-                        style: rubikRegular.copyWith(color: OrderStatus.pending.name == orderList![index].orderStatus ? ColorResources.colorBlue
-                            : OrderStatus.out_for_delivery.name == orderList![index].orderStatus ? ColorResources.getRatingColor(context)
-                            : OrderStatus.canceled.name == orderList![index].orderStatus ? Theme.of(context).colorScheme.error : ColorResources.colorGreen),
+                        style: rubikRegular.copyWith(color: ColorResources.getOrderStatusForegroundColor(context, orderList![index].orderStatus)),
                       ),
                     ),
                   ],
@@ -143,22 +138,18 @@ class OrderItemWidget extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
                       decoration: BoxDecoration(
-                        color: OrderStatus.pending.name == orderList![index].orderStatus ? ColorResources.colorBlue.withValues(alpha: 0.08)
-                            : OrderStatus.out_for_delivery.name == orderList![index].orderStatus ? ColorResources.getRatingColor(context).withValues(alpha: 0.08)
-                            : OrderStatus.canceled.name == orderList![index].orderStatus ? Theme.of(context).colorScheme.error.withValues(alpha: 0.08) : ColorResources.colorGreen.withValues(alpha: 0.08),
+                        color: ColorResources.getOrderStatusBackgroundColor(context, orderList![index].orderStatus),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         getTranslated(orderList![index].orderStatus, context),
-                        style: rubikRegular.copyWith(color: OrderStatus.pending.name == orderList![index].orderStatus ? ColorResources.colorBlue
-                            : OrderStatus.out_for_delivery.name == orderList![index].orderStatus ? ColorResources.getRatingColor(context)
-                            : OrderStatus.canceled.name == orderList![index].orderStatus ? Theme.of(context).colorScheme.error : ColorResources.colorGreen),
+                        style: rubikRegular.copyWith(color: ColorResources.getOrderStatusForegroundColor(context, orderList![index].orderStatus)),
                       ),
                     ),
-        
+
                   ]),
                 ),
-        
+
                 Flexible(
                   flex: 3,
                   child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [

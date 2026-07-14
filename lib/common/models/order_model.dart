@@ -31,6 +31,12 @@ class OrderModel {
   int? _branchId;
   double? _bringChangeAmount;
   UserInfoModel? _customer;
+  // Sub-account approval workflow
+  String? _approvedBy;
+  String? _approvedAt;
+  String? _rejectedBy;
+  String? _rejectedAt;
+  String? _rejectionReason;
 
   OrderModel(
       {int? id,
@@ -63,6 +69,11 @@ class OrderModel {
         int? branchId,
         double? bringChangeAmount,
         UserInfoModel? customer,
+        String? approvedBy,
+        String? approvedAt,
+        String? rejectedBy,
+        String? rejectedAt,
+        String? rejectionReason,
       }) {
     _id = id;
     _userId = userId;
@@ -93,6 +104,11 @@ class OrderModel {
     _branchId = branchId;
     _bringChangeAmount = bringChangeAmount;
     _customer = customer;
+    _approvedBy = approvedBy;
+    _approvedAt = approvedAt;
+    _rejectedBy = rejectedBy;
+    _rejectedAt = rejectedAt;
+    _rejectionReason = rejectionReason;
   }
 
   int? get id => _id;
@@ -127,6 +143,11 @@ class OrderModel {
   int? get branchId => _branchId;
   double? get bringChangeAmount => _bringChangeAmount;
   UserInfoModel? get customer => _customer;
+  String? get approvedBy => _approvedBy;
+  String? get approvedAt => _approvedAt;
+  String? get rejectedBy => _rejectedBy;
+  String? get rejectedAt => _rejectedAt;
+  String? get rejectionReason => _rejectionReason;
 
   OrderModel.fromJson(Map<String, dynamic> json) {
     _id = json['id'];
@@ -177,6 +198,14 @@ class OrderModel {
     _branchId = json['branch_id'];
     _bringChangeAmount = double.parse((json['bring_change_amount'] ?? 0).toString());
 
+    // Sub-account approval workflow fields (all optional, only present
+    // for orders that have been through the parent approval flow).
+    _approvedBy = json['approved_by']?.toString();
+    _approvedAt = json['approved_at']?.toString();
+    _rejectedBy = json['rejected_by']?.toString();
+    _rejectedAt = json['rejected_at']?.toString();
+    _rejectionReason = json['rejection_reason']?.toString();
+
   }
 
   Map<String, dynamic> toJson() {
@@ -217,6 +246,11 @@ class OrderModel {
     data['extra_discount'] = _extraDiscount;
     data['total_quantity'] = _totalQuantity;
     data['bring_change_amount'] = _bringChangeAmount;
+    data['approved_by'] = _approvedBy;
+    data['approved_at'] = _approvedAt;
+    data['rejected_by'] = _rejectedBy;
+    data['rejected_at'] = _rejectedAt;
+    data['rejection_reason'] = _rejectionReason;
     return data;
   }
 }
@@ -236,6 +270,10 @@ class Details {
   String? _updatedAt;
   String? _addOnIds;
   String? _variant;
+  // Sub-account approval workflow: backend now includes `details[].product`
+  // (same shape as `OrderDetailsModel.productDetails`) for every order in
+  // the order list / pending-approval endpoints.
+  Product? _productDetails;
 
   Details(
       {int? id,
@@ -252,7 +290,8 @@ class Details {
         String? createdAt,
         String? updatedAt,
         String? addOnIds,
-        String? variant}) {
+        String? variant,
+        Product? productDetailsObject}) {
     _id = id;
     _productId = productId;
     _orderId = orderId;
@@ -267,6 +306,7 @@ class Details {
     _updatedAt = updatedAt;
     _addOnIds = addOnIds;
     _variant = variant;
+    _productDetails = productDetailsObject;
   }
 
   int? get id => _id;
@@ -283,6 +323,7 @@ class Details {
   String? get updatedAt => _updatedAt;
   String? get addOnIds => _addOnIds;
   String? get variant => _variant;
+  Product? get productDetails => _productDetails;
 
   Details.fromJson(Map<String, dynamic> json) {
     _id = json['id'];
@@ -299,6 +340,13 @@ class Details {
     _updatedAt = json['updated_at'];
     _addOnIds = json['add_on_ids'];
     _variant = json['variant'];
+    // Backend returns the embedded product under `product` (per the new
+    // approval-workflow spec) but we fall back to `product_details` for
+    // backward compatibility.
+    final dynamic rawProduct = json['product'] ?? json['product_details'];
+    if (rawProduct is Map<String, dynamic>) {
+      _productDetails = Product.fromJson(rawProduct);
+    }
   }
 
   Map<String, dynamic> toJson() {
@@ -317,6 +365,9 @@ class Details {
     data['updated_at'] = _updatedAt;
     data['add_on_ids'] = _addOnIds;
     data['variant'] = _variant;
+    if (_productDetails != null) {
+      data['product'] = _productDetails!.toJson();
+    }
     return data;
   }
 }

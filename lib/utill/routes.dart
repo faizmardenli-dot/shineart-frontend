@@ -41,6 +41,8 @@ import 'package:shineart_user/features/order/screens/order_screen.dart';
 import 'package:shineart_user/features/order/screens/order_search_screen.dart';
 import 'package:shineart_user/features/order/screens/order_successful_screen.dart';
 import 'package:shineart_user/features/order/screens/track_order_screen.dart';
+import 'package:shineart_user/features/order/screens/pending_approval_orders_screen.dart';
+import 'package:shineart_user/features/order/screens/edit_order_quantities_screen.dart';
 import 'package:shineart_user/features/payment/screens/order_web_payment.dart';
 import 'package:shineart_user/features/payment/screens/payment_screen.dart';
 import 'package:shineart_user/features/product/screens/product_details_screen.dart';
@@ -114,6 +116,9 @@ class RouteHelper {
   static const String orderWebPayment = '/order-web-payment';
   static const String orderListScreen = '/order-list';
   static const String orderSearchScreen = '/order-search';
+  // Sub-account approval workflow
+  static const String pendingApprovalOrdersScreen = '/orders-pending-approval';
+  static const String editOrderQuantitiesScreen = '/edit-order-quantities';
   static const String sendOtp = '/send-otp-verification';
   static const String otpRegistration = '/otp-registration';
   static const String wallet = '/wallet';
@@ -226,6 +231,8 @@ class RouteHelper {
   static String getFlashSaleDetailsRoute(BuildContext context, {RouteAction? action}) => _navigateRoute(context, flashSaleDetailsScreen, route: action);
   static String getOrderListScreen(BuildContext context, {RouteAction? action}) => _navigateRoute(context, orderListScreen, route: action);
   static String getOrderSearchScreen(BuildContext context, {RouteAction? action}) => _navigateRoute(context, orderSearchScreen, route: action);
+  static String getPendingApprovalOrdersRoute(BuildContext context, {RouteAction? action}) => _navigateRoute(context, pendingApprovalOrdersScreen, route: action);
+  static String getEditOrderQuantitiesRoute(BuildContext context, int orderId, {RouteAction? action}) => _navigateRoute(context, '$editOrderQuantitiesScreen?id=$orderId', route: action);
   static String getOrderSuccessScreen(BuildContext context, String orderId, String status, {RouteAction? action}) => _navigateRoute(context,
     "$orderSuccessScreen?id=$orderId&status=$status", route: action,
   );
@@ -525,6 +532,12 @@ class RouteHelper {
       GoRoute(path: flashSaleDetailsScreen, builder: (context, state) => _routeHandler(context, const FlashSaleDetailsScreen(), path: _getPath(state))),
       GoRoute(path: orderListScreen, builder: (context, state) => _routeHandler(context, const OrderScreen(), path: _getPath(state))),
       GoRoute(path: orderSearchScreen, builder: (context, state) => _routeHandler(context, const OrderSearchScreen(), path: _getPath(state))),
+      GoRoute(path: pendingApprovalOrdersScreen, builder: (context, state) => _routeHandler(context, const PendingApprovalOrdersScreen(), path: _getPath(state))),
+      GoRoute(path: editOrderQuantitiesScreen, builder: (context, state) {
+        return _routeHandler(context, EditOrderQuantitiesScreen(
+          orderId: int.parse(state.uri.queryParameters['id']!),
+        ), path: _getPath(state));
+      }),
       GoRoute(path: orderSuccessScreen, builder: (context, state) => _routeHandler(context,  OrderSuccessfulScreen(
         orderID: state.uri.queryParameters['id'], status: state.uri.queryParameters['status'] == "success" ? 0 : 1), path: _getPath(state))
       ),

@@ -156,6 +156,10 @@ class _NewRequestDialogState extends State<NotificationPopUpDialogWidget> {
                       }
                       else if(widget.notificationBody.type == 'order') {
                         RouteHelper.getOrderDetailsRoute(context, widget.notificationBody.orderId, null);
+                      }else if(widget.notificationBody.type == 'order_pending_approval') {
+                        RouteHelper.getPendingApprovalOrdersRoute(context, action: RouteAction.push);
+                      }else if(widget.notificationBody.type == 'order_approved' || widget.notificationBody.type == 'order_rejected') {
+                        RouteHelper.getOrderDetailsRoute(context, widget.notificationBody.orderId, null);
                       }else{
                         RouteHelper.getMainRoute(context, action: RouteAction.pushNamedAndRemoveUntil);
                       }
