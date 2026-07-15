@@ -4,7 +4,6 @@ import 'package:shineart_user/common/models/config_model.dart';
 import 'package:shineart_user/features/address/providers/location_provider.dart';
 import 'package:shineart_user/features/checkout/providers/checkout_provider.dart';
 import 'package:shineart_user/helper/checkout_helper.dart';
-import 'package:shineart_user/helper/phone_number_checker_helper.dart';
 import 'package:shineart_user/helper/responsive_helper.dart';
 import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/features/address/providers/address_provider.dart';
@@ -104,13 +103,14 @@ class AddressButtonWidget extends StatelessWidget {
     List<Branches> branches = Provider.of<SplashProvider>(context, listen: false).configModel!.branches!;
     bool isAvailable = branches.length == 1 && (branches[0].latitude == null || branches[0].latitude!.isEmpty);
 
+    // Phone validation temporarily disabled
     String phone  = (addressProvider.countryCode ?? "") + contactPersonNumberController.text.trim();
-    bool isValidPhone = PhoneNumberCheckerHelper.isPhoneValidWithCountryCode(phone);
+    // bool isValidPhone = PhoneNumberCheckerHelper.isPhoneValidWithCountryCode(phone);
 
 
-    if(!isValidPhone){
-      showCustomSnackBar(getTranslated('invalid_phone_number', context), context);
-    }else{
+    // if(!isValidPhone){
+    //   showCustomSnackBar(getTranslated('invalid_phone_number', context), context);
+    // }else{
       if(!isAvailable) {
         if(splashProvider.configModel?.googleMapStatus ?? false){
           for (Branches branch in branches) {
@@ -194,6 +194,5 @@ class AddressButtonWidget extends StatelessWidget {
           });
         }
       }
-    }
   }
 }
