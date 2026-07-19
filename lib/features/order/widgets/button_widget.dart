@@ -2,6 +2,7 @@ import 'package:shineart_user/common/models/order_details_model.dart';
 import 'package:shineart_user/features/auth/providers/auth_provider.dart';
 import 'package:shineart_user/features/order/widgets/approve_order_dialog_widget.dart';
 import 'package:shineart_user/features/order/widgets/reject_order_dialog_widget.dart';
+import 'package:shineart_user/features/profile/providers/profile_provider.dart';
 import 'package:shineart_user/helper/responsive_helper.dart';
 import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/features/order/providers/order_provider.dart';
@@ -26,15 +27,28 @@ class ButtonWidget extends StatelessWidget {
     final bool isLoggedIn = Provider.of<AuthProvider>(context, listen: false).isLoggedIn();
 
 
-    // Sub-account approval workflow: when the parent opens an order whose
-    // status is `waiting_for_approval` and the order belongs to a
-    // sub-account (i.e. `customer` is populated), the parent gets three
-    // actions instead of the usual cancel / track / review flow.
+    // Sub-account approval workflow: the parent must be able to act on a
+    // sub-account's `waiting_for_approval` order. We detect that case with
+    // TWO conditions:
+    //   1. orderStatus == 'waiting_for_approval', AND
+    //   2. the order's `customer.id` is different from the currently
+    //      logged-in user's id (otherwise the sub-account would see the
+    //      approval buttons on their own order).
+    // The "no customer field" branch (status set on a normal order) is
+    // already hidden by the customer != null check.
     final trackModel = order.trackModel;
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
+    final int? currentUserId = authProvider.isLoggedIn()
+        ? profileProvider.userInfoModel?.id
+        : null;
+    final int? orderCustomerId = trackModel?.customer?.id;
     final bool isParentViewingSubAccountOrder =
         trackModel != null &&
             trackModel.orderStatus == 'waiting_for_approval' &&
-            trackModel.customer != null;
+            orderCustomerId != null &&
+            currentUserId != null &&
+            orderCustomerId != currentUserId;
 
     return Column(
       children: [
