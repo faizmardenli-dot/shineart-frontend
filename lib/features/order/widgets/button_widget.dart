@@ -25,30 +25,24 @@ class ButtonWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final ProductProvider productProvider = Provider.of<ProductProvider>(context, listen: false);
     final bool isLoggedIn = Provider.of<AuthProvider>(context, listen: false).isLoggedIn();
-
-
-    // Sub-account approval workflow: the parent must be able to act on a
-    // sub-account's `waiting_for_approval` order. We detect that case with
-    // TWO conditions:
-    //   1. orderStatus == 'waiting_for_approval', AND
-    //   2. the order's `customer.id` is different from the currently
-    //      logged-in user's id (otherwise the sub-account would see the
-    //      approval buttons on their own order).
-    // The "no customer field" branch (status set on a normal order) is
-    // already hidden by the customer != null check.
-    final trackModel = order.trackModel;
-    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    // Sub-account approval workflow: the parent-of-relationship check.
+    // We can't tell from the order payload alone who is looking at it (the
+    // backend returns the order's `customer` field for sub-account orders,
+    // and the sub-account themselves also opens their own orders in this
+    // same status). The safe gate is: show the parent-approval actions only
+    // when the order is `waiting_for_approval` AND the order's customer id
+    // is DIFFERENT from the currently-logged-in user's id. If the user IS
+    // the sub-account, customer.id == self.id and the actions are hidden.
     final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
-    final int? currentUserId = authProvider.isLoggedIn()
-        ? profileProvider.userInfoModel?.id
-        : null;
+    final trackModel = order.trackModel;
+    final int? selfId = profileProvider.userInfoModel?.id;
     final int? orderCustomerId = trackModel?.customer?.id;
     final bool isParentViewingSubAccountOrder =
         trackModel != null &&
             trackModel.orderStatus == 'waiting_for_approval' &&
             orderCustomerId != null &&
-            currentUserId != null &&
-            orderCustomerId != currentUserId;
+            selfId != null &&
+            orderCustomerId != selfId;
 
     return Column(
       children: [
