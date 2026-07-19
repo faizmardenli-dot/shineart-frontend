@@ -50,8 +50,25 @@ class UserInfoModel {
     phone = json['phone'];
     isFeatured = json['is_featured'] == null ? false : json['is_featured'] == true ? true : false;
     cmFirebaseToken = json['cm_firebase_token'];
-    loginMedium = '${json['login_medium']}';
-    walletBalance = double.tryParse(json['wallet_balance'].toString()) ?? 0;
+    // The sub-account payload on the order list / pending-approval
+    // endpoint can omit `login_medium`. `json['x']` returns null when
+    // missing, and '${null}' is the string 'null' which is fine, but
+    // we keep it explicit for clarity.
+    loginMedium = json['login_medium']?.toString() ?? '';
+    // Sub-account payloads often have `wallet_balance: null`. Calling
+    // `.toString()` directly on null throws NoSuchMethodError, which
+    // previously took down OrderModel.fromJson for the whole order and
+    // (after the per-row try/catch was added) silently hid the order
+    // from the parent's order list. Use `?.toString()` to make this
+    // bulletproof.
+    final dynamic rawBalance = json['wallet_balance'];
+    if (rawBalance == null) {
+      walletBalance = 0;
+    } else if (rawBalance is num) {
+      walletBalance = rawBalance.toDouble();
+    } else {
+      walletBalance = double.tryParse(rawBalance.toString()) ?? 0;
+    }
 
   }
 
