@@ -10,7 +10,7 @@ class AppConstants {
   static const String fontFamily = 'Cairo';
   // Prefer prod URL when available to avoid ngrok interstitial HTML pages in web builds
   // static const String baseUrl = 'https://admin.shineart.com.sa';
-  static const String baseUrl = 'https://cd9d-2a02-3100-47fa-6700-60d1-2683-a564-67a2.ngrok-free.app';
+  static const String baseUrl = 'https://ca0e-2a02-3100-39ba-c000-a885-9d5d-c579-f499.ngrok-free.app';
   static const LocalCachesTypeEnum cachesType = LocalCachesTypeEnum.all;
   static const String moyasarCallback = '/api/v1/payment/callback';
   static const String verifyPaymentUri = '/api/v1/payment/verify';
@@ -121,6 +121,14 @@ class AppConstants {
   static const String cookingManagement = 'cookies_management';
   static const String placeOrderData = 'place_order_data';
   static const String guestId = 'guest_id';
+  // Per-user set of order ids the logged-in user already approved / rejected /
+  // edited quantities for. Persisted so the approval buttons stay hidden even
+  // after the app restarts (the key is suffixed with the user id at runtime).
+  static const String actedOnOrderIds = 'acted_on_order_ids';  // v1 — legacy after the v2 migration
+
+  // v2: non-overlapping prefix on purpose — the legacy v1 sweep matches
+  // 'acted_on_order_ids_' with startsWith, so v2 keys MUST NOT share that prefix.
+  static const String actedOnOrderIdsV2 = 'v2_acted_on_order_ids';
 
   static List<LanguageModel> languages = [
     LanguageModel(imageUrl: Images.arabic, languageName: 'Arabic', countryCode: 'SA', languageCode: 'ar'),

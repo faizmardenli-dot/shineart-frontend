@@ -14,6 +14,7 @@ import 'package:shineart_user/features/track/providers/order_map_provider.dart';
 import 'package:shineart_user/helper/api_checker_helper.dart';
 import 'package:shineart_user/helper/order_helper.dart';
 import 'package:shineart_user/main.dart';
+import 'package:shineart_user/utill/app_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shineart_user/common/models/aramex_track_model.dart';
@@ -44,6 +45,86 @@ class OrderProvider extends ChangeNotifier {
   String? _lastPlacedOrderId;
   String? _lastPlacedOrderStatus;
   bool _lastPlacedOrderRequiresApproval = false;
+
+  // Order ids this user has already approved / rejected / edited quantities
+  // for. Stored per user in SharedPreferences (key = acted_on_order_ids_<userId>)
+  // so the approval buttons on the order-details page stay hidden for the
+  // tiers the user already passed (e.g. a supervisor who approved an order
+  // must not see Approve/Reject again while it waits for the manager).
+  //
+  // v2 migration: keys moved to `v2_acted_on_order_ids_<userId>` (non-overlapping
+  // prefix). One per-launch sweep discards stale v1 keys written by the buggy
+  // edit path (which deadlocked the workflow); marks are never migrated.
+  bool _legacyActedKeysSwept = false;
+
+  /// Discards every legacy v1 acted-order key (prefix 'acted_on_order_ids_')
+  /// once per app launch. In-memory guard only — a new provider instance per
+  /// launch re-arms it. Sweeps ALL users' v1 keys (per-user suffixed) so other
+  /// users' stale marks don't linger until their next login. Discard, never
+  /// migrate. v2 keys are safe: their prefix ('v2_acted_on_order_ids') does not
+  /// start with the v1 prefix.
+  void _sweepLegacyActedKeys() {
+    if (_legacyActedKeysSwept) return;
+    _legacyActedKeysSwept = true;
+    final prefs = orderRepo?.sharedPreferences;
+    if (prefs == null) return;
+    final Iterable<String> legacyKeys = prefs
+        .getKeys()
+        .where((k) => k.startsWith('${AppConstants.actedOnOrderIds}_'))
+        .toList();
+    for (final key in legacyKeys) {
+      // ignore: unawaited_futures
+      prefs.remove(key);
+    }
+    if (legacyKeys.isNotEmpty) {
+      debugPrint('_sweepLegacyActedKeys: discarded ${legacyKeys.length} legacy v1 acted-order key(s)');
+    }
+  }
+
+  Set<String> _getActedOnOrderIds() {
+    _sweepLegacyActedKeys();
+    final prefs = orderRepo?.sharedPreferences;
+    if (prefs == null) return {};
+    final userId = prefs.getString(AppConstants.userId) ?? 'guest';
+    final raw = prefs.getString('${AppConstants.actedOnOrderIdsV2}_$userId') ?? '';
+    if (raw.isEmpty) return {};
+    return raw.split(',').where((e) => e.isNotEmpty).toSet();
+  }
+
+  void _markOrderActed(String orderID) {
+    final prefs = orderRepo?.sharedPreferences;
+    if (prefs == null) return;
+    final userId = prefs.getString(AppConstants.userId) ?? 'guest';
+    final set = _getActedOnOrderIds()..add(orderID);
+    // ignore: unawaited_futures
+    prefs.setString('${AppConstants.actedOnOrderIdsV2}_$userId', set.join(','));
+  }
+
+  /// Clears an order from the acting user's acted set (e.g. after a
+  /// successful edit, which is NOT a terminal action — the editor must keep
+  /// Approve/Reject/Edit visible). Also self-heals stale marks left by the
+  /// buggy v1 edit path.
+  void _unmarkOrderActed(String orderID) {
+    final prefs = orderRepo?.sharedPreferences;
+    if (prefs == null) return;
+    final userId = prefs.getString(AppConstants.userId) ?? 'guest';
+    final set = _getActedOnOrderIds()..remove(orderID);
+    if (set.isEmpty) {
+      // ignore: unawaited_futures
+      prefs.remove('${AppConstants.actedOnOrderIdsV2}_$userId');
+    } else {
+      // ignore: unawaited_futures
+      prefs.setString('${AppConstants.actedOnOrderIdsV2}_$userId', set.join(','));
+    }
+  }
+
+  /// True when the currently logged-in user already approved / rejected /
+  /// edited quantities for this order in a previous tier of the approval
+  /// workflow (e.g. a supervisor who approved, while the order now waits
+  /// for the manager).
+  bool hasUserActedOnOrder(String orderID) {
+    return _getActedOnOrderIds().contains(orderID);
+  }
 
 
 
@@ -91,8 +172,12 @@ class OrderProvider extends ChangeNotifier {
               orderModel.orderStatus == 'processing' ||
               orderModel.orderStatus == 'out_for_delivery' ||
               orderModel.orderStatus == 'confirmed' ||
-              // Sub-account approval workflow: waiting_for_approval is an active order.
-              orderModel.orderStatus == 'waiting_for_approval') {
+              // Three-tier approval workflow: orders waiting for supervisor or
+              // manager approval (and the legacy single-tier status) are active
+              // running orders from the client's perspective.
+              orderModel.orderStatus == 'waiting_for_approval' ||
+              orderModel.orderStatus == 'waiting_for_supervisor_approval' ||
+              orderModel.orderStatus == 'waiting_for_manager_approval') {
             _runningOrderList!.add(orderModel);
           } else if(orderModel.orderStatus == 'delivered' ||
               orderModel.orderStatus == 'returned' ||
@@ -239,12 +324,19 @@ class OrderProvider extends ChangeNotifier {
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       String? message = apiResponse.response!.data['message'];
       String orderID = apiResponse.response!.data['order_id'].toString();
-      // Sub-account approval workflow: backend may report that the order is
-      // waiting for the parent account to approve it.
+      // Three-tier approval workflow: backend may report that the order is
+      // waiting for the supervisor or manager to approve it. The response
+      // `order_status` will be one of the waiting_* statuses, and/or a
+      // `requires_approval` boolean flag.
       _lastPlacedOrderId = orderID;
       _lastPlacedOrderStatus = apiResponse.response!.data['order_status']?.toString();
-      _lastPlacedOrderRequiresApproval =
+      final bool requiresApprovalFlag =
           apiResponse.response!.data['requires_approval'] == true;
+      final bool isWaitingStatus =
+          _lastPlacedOrderStatus == 'waiting_for_approval' ||
+          _lastPlacedOrderStatus == 'waiting_for_supervisor_approval' ||
+          _lastPlacedOrderStatus == 'waiting_for_manager_approval';
+      _lastPlacedOrderRequiresApproval = requiresApprovalFlag || isWaitingStatus;
       callback(context, true, message, orderID);
     } else {
 
@@ -380,6 +472,7 @@ class OrderProvider extends ChangeNotifier {
         final List<dynamic> raw = (apiResponse.response!.data is List)
             ? apiResponse.response!.data as List<dynamic>
             : (apiResponse.response!.data['orders'] as List<dynamic>? ?? <dynamic>[]);
+        debugPrint('getPendingApprovalOrders: received ${raw.length} order(s)');
         // Per-order try/catch so one malformed row doesn't blank the whole
         // pending list. We do need product details here (for the card's
         // first-product preview), so leave parseProductDetails = true.
@@ -414,6 +507,9 @@ class OrderProvider extends ChangeNotifier {
     notifyListeners();
     ApiResponseModel apiResponse = await orderRepo!.approveOrder(orderID);
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
+      // Remember this user already approved this order so the approval
+      // buttons stay hidden on the order-details page for later tiers.
+      _markOrderActed(orderID);
       // Remove from local pending list (if loaded) so the UI updates immediately.
       if (_pendingApprovalOrders != null) {
         _pendingApprovalOrders!
@@ -449,6 +545,9 @@ class OrderProvider extends ChangeNotifier {
     notifyListeners();
     ApiResponseModel apiResponse = await orderRepo!.rejectOrder(orderID, reason: reason);
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
+      // Remember this user already rejected this order so the approval
+      // buttons stay hidden on the order-details page.
+      _markOrderActed(orderID);
       if (_pendingApprovalOrders != null) {
         _pendingApprovalOrders!
             .removeWhere((o) => o.id.toString() == orderID);
@@ -476,7 +575,9 @@ class OrderProvider extends ChangeNotifier {
   /// [items] must be a list of `{"order_detail_id": int, "quantity": int}`.
   /// Callback: (message, isSuccess, updatedOrderModel | null).
   /// On success, the returned updated order replaces the matching card in
-  /// `_pendingApprovalOrders`.
+  /// `_pendingApprovalOrders` (best effort) and the pending-approval list is
+  /// always re-fetched from the server so the UI reflects the new quantities
+  /// and recomputed totals even when the response body omits the order.
   Future<void> updateOrderQuantities(
     String orderID,
     List<Map<String, int>> items,
@@ -486,20 +587,41 @@ class OrderProvider extends ChangeNotifier {
     notifyListeners();
     ApiResponseModel apiResponse = await orderRepo!.updateOrderQuantities(orderID, items);
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      final dynamic rawOrder = apiResponse.response!.data['order'];
+      // Remember this user already edited this order so the approval
+      // buttons stay hidden on the order-details page for later tiers.
+      _markOrderActed(orderID);
+      // Defensive parse: the updated order may be returned under 'order',
+      // under 'data', or as the raw body itself. The id guard below makes
+      // the whole-body fallback safe (a bare `{message: ...}` body parses
+      // to an order with a null id and is skipped).
+      final dynamic rawBody = apiResponse.response!.data;
+      dynamic rawOrder = rawBody is Map<String, dynamic>
+          ? (rawBody['order'] ?? rawBody['data'] ?? rawBody)
+          : null;
       OrderModel? updated;
       if (rawOrder is Map<String, dynamic>) {
-        updated = OrderModel.fromJson(rawOrder);
-        if (_pendingApprovalOrders != null) {
-          final int idx =
-              _pendingApprovalOrders!.indexWhere((o) => o.id.toString() == orderID);
-          if (idx >= 0) {
-            _pendingApprovalOrders![idx] = updated;
-          } else {
-            _pendingApprovalOrders!.insert(0, updated);
+        try {
+          updated = OrderModel.fromJson(rawOrder);
+          if (updated.id?.toString() == orderID && _pendingApprovalOrders != null) {
+            final int idx =
+                _pendingApprovalOrders!.indexWhere((o) => o.id.toString() == orderID);
+            if (idx >= 0) {
+              _pendingApprovalOrders![idx] = updated;
+            } else {
+              _pendingApprovalOrders!.insert(0, updated);
+            }
           }
+        } catch (e) {
+          debugPrint('updateOrderQuantities: failed to parse updated order: $e');
+          updated = null;
         }
       }
+      // Always re-sync with the server so the pending-approval screen shows
+      // the new quantities / totals even if the response didn't include the
+      // full updated order. isUpdate: false so the refetch doesn't flash a
+      // loading state over the screen the user is returning to.
+      // ignore: unawaited_futures
+      getPendingApprovalOrders(isUpdate: false);
       callback(
         apiResponse.response!.data['message']?.toString() ?? '',
         true,
