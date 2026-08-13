@@ -65,9 +65,9 @@ class OrderProvider extends ChangeNotifier {
   /// start with the v1 prefix.
   void _sweepLegacyActedKeys() {
     if (_legacyActedKeysSwept) return;
-    _legacyActedKeysSwept = true;
     final prefs = orderRepo?.sharedPreferences;
     if (prefs == null) return;
+    _legacyActedKeysSwept = true;
     final Iterable<String> legacyKeys = prefs
         .getKeys()
         .where((k) => k.startsWith('${AppConstants.actedOnOrderIds}_'))
