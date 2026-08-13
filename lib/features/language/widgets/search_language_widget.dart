@@ -12,7 +12,9 @@ class SearchLanguageWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Consumer<LanguageProvider>(
-      builder: (context, searchProvider, child) => TextField(
+      builder: (context, searchProvider, child) => Directionality(
+        textDirection: Localizations.localeOf(context).languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+        child: TextField(
         cursorColor: Theme.of(context).primaryColor,
         onChanged: (String query) {
           searchProvider.searchLanguage(query, context);
@@ -34,6 +36,7 @@ class SearchLanguageWidget extends StatelessWidget {
             padding: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeSmall),
             child: Image.asset(Images.search, width: 15, height: 15, color: Theme.of(context).textTheme.bodyLarge!.color),
           ),
+        ),
         ),
       ),
     );

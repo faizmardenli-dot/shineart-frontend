@@ -1,4 +1,13 @@
-enum NotificationType {general, message, order, orderPendingApproval, orderApproved, orderRejected}
+enum NotificationType {
+  general,
+  message,
+  order,
+  orderPendingApproval,
+  orderPendingSupervisorApproval,
+  orderPendingManagerApproval,
+  orderApproved,
+  orderRejected
+}
 
 NotificationType? getNotificationTypeEnum(String? type){
   switch(type){
@@ -8,9 +17,13 @@ NotificationType? getNotificationTypeEnum(String? type){
       return NotificationType.message;
     case 'order':
       return NotificationType.order;
-    // Sub-account approval workflow
+    // Three-tier approval workflow (Client -> Supervisor -> Manager)
     case 'order_pending_approval':
       return NotificationType.orderPendingApproval;
+    case 'order_pending_supervisor_approval':
+      return NotificationType.orderPendingSupervisorApproval;
+    case 'order_pending_manager_approval':
+      return NotificationType.orderPendingManagerApproval;
     case 'order_approved':
       return NotificationType.orderApproved;
     case 'order_rejected':

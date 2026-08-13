@@ -88,21 +88,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _confirmPasswordController = TextEditingController();
 
     if (_isLoggedIn) {
-     profileProvider.getUserInfo().then((_) {
-       UserInfoModel? userInfoModel = profileProvider.userInfoModel;
-       if(userInfoModel != null){
-         _firstNameController?.text = userInfoModel.fName ?? '';
-         _lastNameController?.text = userInfoModel.lName ?? '';
+      // Only Saudi Arabia (+966) is supported for phone numbers on the
+      // profile page, so the country picker is replaced with a fixed code.
+      countryCode = '+966';
+      profileProvider.setCountryCode(countryCode!, isUpdate: false);
 
-         if(userInfoModel.phone?.isNotEmpty ?? false){
-           authProvider.toggleIsNumberLogin(value: true, isUpdate: false);
-           countryCode = PhoneNumberCheckerHelper.getCountryCode(profileProvider.userInfoModel?.phone);
-           _phoneNumberController?.text = PhoneNumberCheckerHelper.getPhoneNumber(profileProvider.userInfoModel?.phone ?? '', countryCode ?? '')!;
-           profileProvider.setCountryCode(countryCode ?? '',  isUpdate: true);
-         }
-         _emailController?.text = userInfoModel.email ?? '';
-       }
-     });
+      profileProvider.getUserInfo().then((_) {
+        UserInfoModel? userInfoModel = profileProvider.userInfoModel;
+        if(userInfoModel != null){
+          _firstNameController?.text = userInfoModel.fName ?? '';
+          _lastNameController?.text = userInfoModel.lName ?? '';
+
+          if(userInfoModel.phone?.isNotEmpty ?? false){
+            authProvider.toggleIsNumberLogin(value: true, isUpdate: false);
+            _phoneNumberController?.text = PhoneNumberCheckerHelper.getPhoneNumber(profileProvider.userInfoModel?.phone ?? '', countryCode!)!;
+          }
+          _emailController?.text = userInfoModel.email ?? '';
+        }
+      });
     }
   }
 
@@ -286,6 +289,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                           return CustomTextFieldWidget(
                             countryDialCode: isNumberLogin ? countryCode : null,
+                            showCountryPicker: false,
                             onCountryChanged: (CountryCode value) => countryCode = value.dialCode,
                             onChanged: (String text) => AuthHelper.identifyEmailOrNumber(text, context),
                             title: getTranslated('mobile_number', context),

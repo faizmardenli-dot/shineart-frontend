@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:moyasar/moyasar.dart';
@@ -84,14 +83,11 @@ class MoyasarPaymentService {
         moyasarRequest.callbackUrl = paymentRequest.callbackUrl!;
       }
 
-      print('🔹 Payment started');
 
       final result = await Moyasar.pay(
         apiKey: paymentRequest.publishableApiKey,
         paymentRequest: moyasarRequest,
       );
-      print('🔹 Payment completed: ${result.status}');
-      print('🔹 Result details: ${result.toJson()}');
 
       return handlePaymentResult(result);
     } catch (e) {
@@ -242,7 +238,6 @@ class MoyasarPaymentService {
 
   /// Verify payment status with the backend
   Future<MoyasarPaymentResponse> verifyPayment(String paymentId) async {
-    print('🔹 Entered verifyPayment');
 
     try {
       final dio = Dio();
@@ -253,15 +248,7 @@ class MoyasarPaymentService {
         queryParameters: {'payment_id': paymentId},
       );
 
-      print('response verifyPayment ');
-      print(paymentId);
-      print('${AppConstants.baseUrl}${AppConstants.verifyPaymentUri}');
-      print('${response.statusCode}');
-
-      print('🔹 Response URL: ${response.realUri}');
-print('🔹 Response data: ${response.data}');
-print('🔹 Response headers: ${response.headers}');
-
+ 
       if (response.statusCode == 200) {
         return MoyasarPaymentResponse.fromJson(response.data);
       } else {

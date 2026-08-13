@@ -133,7 +133,9 @@ class _ZipCodeViewWidgetState extends State<ZipCodeViewWidget> {
                     searchInnerWidget: Container(
                       height: 50,
                       padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall, left: Dimensions.paddingSizeSmall, right: Dimensions.paddingSizeSmall),
-                      child: TextFormField(
+                      child: Directionality(
+                        textDirection: Localizations.localeOf(context).languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+                        child: TextFormField(
                         controller: searchController,
                         expands: true,
                         maxLines: null,
@@ -146,6 +148,7 @@ class _ZipCodeViewWidgetState extends State<ZipCodeViewWidget> {
                             borderRadius: BorderRadius.circular(Dimensions.radiusSizeDefault),
                           ),
                         ),
+                      ),
                       ),
                     ),
 

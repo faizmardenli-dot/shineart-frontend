@@ -1,4 +1,3 @@
-import 'package:go_router/go_router.dart';
 import 'package:shineart_user/common/enums/footer_type_enum.dart';
 import 'package:shineart_user/common/widgets/custom_image_widget.dart';
 import 'package:shineart_user/helper/responsive_helper.dart';
@@ -62,10 +61,11 @@ class MenuWebWidget extends StatelessWidget {
               onPressRight: () async{
                 await Provider.of<AuthProvider>(context, listen: false).clearSharedData();
                 if(ResponsiveHelper.isDesktop(context)) {
-                  GoRouter.of(context).pop();
-                  RouteHelper.getMainRoute(context, action: RouteAction.push);
+                  // Close the Navigator-based dialog (showDialog), not a GoRoute.
+                  Navigator.of(context).pop();
+                  RouteHelper.getDashboardRoute(context, 'home', action: RouteAction.pushNamedAndRemoveUntil);
                 }else {
-                  Navigator.pop(context);
+                  Navigator.of(context).pop();
                   RouteHelper.getDashboardRoute(context, 'home', action: RouteAction.pushNamedAndRemoveUntil);
                 }
               },

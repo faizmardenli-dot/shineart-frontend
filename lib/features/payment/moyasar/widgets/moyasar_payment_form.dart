@@ -40,7 +40,6 @@ class _MoyasarPaymentFormState extends State<MoyasarPaymentForm> {
 
   final MoyasarPaymentService _paymentService = MoyasarPaymentService();
   
-  String _cardType = '';
   bool _isFormValid = false;
 
   @override
@@ -77,7 +76,6 @@ class _MoyasarPaymentFormState extends State<MoyasarPaymentForm> {
     }
     
     setState(() {
-      _cardType = _paymentService.getCardType(cardNumber);
     });
     
     _onFormChanged();

@@ -10,4 +10,6 @@ enum OrderStatus {
   failed,
   canceled,
   waiting_for_approval,
+  waiting_for_supervisor_approval,
+  waiting_for_manager_approval,
 }

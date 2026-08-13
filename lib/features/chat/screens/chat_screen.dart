@@ -233,7 +233,9 @@ class _ChatScreenState extends State<ChatScreen> {
                                 ),
                                 const SizedBox(width: Dimensions.paddingSizeDefault),
                                 Expanded(
-                                  child: TextField(
+                                  child: Directionality(
+                                    textDirection: Localizations.localeOf(context).languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+                                    child: TextField(
                                     inputFormatters: [LengthLimitingTextInputFormatter(Dimensions.messageInputLength)],
                                     controller: _inputMessageController,
                                     textCapitalization: TextCapitalization.sentences,
@@ -260,6 +262,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                       }
                                     },
 
+                                    ),
                                   ),
                                 ),
 

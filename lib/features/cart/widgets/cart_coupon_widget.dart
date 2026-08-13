@@ -37,7 +37,9 @@ class CartCouponWidget extends StatelessWidget {
               const CustomAssetImageWidget(Images.cartCouponIcon, width: 30, height: 30),
 
               Expanded(
-                child: TextField(
+                child: Directionality(
+                  textDirection: Localizations.localeOf(context).languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+                  child: TextField(
                   controller: couponTextController,
                   style: rubikRegular,
                   decoration: InputDecoration(
@@ -55,6 +57,7 @@ class CartCouponWidget extends StatelessWidget {
                       borderSide: BorderSide.none,
                     ),
                   ),
+                ),
                 ),
               ),
 

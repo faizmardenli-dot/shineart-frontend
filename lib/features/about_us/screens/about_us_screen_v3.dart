@@ -779,7 +779,6 @@ class _AboutUsScreenV3State extends State<AboutUsScreenV3> {
                   children: [
                     ElevatedButton(
                       onPressed: () {
-                        // TODO: Implement artist signup
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
@@ -801,7 +800,6 @@ class _AboutUsScreenV3State extends State<AboutUsScreenV3> {
                     const SizedBox(height: 20),
                     OutlinedButton(
                       onPressed: () {
-                        // TODO: Implement browse art
                       },
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: Colors.white, width: 2),
@@ -831,7 +829,6 @@ class _AboutUsScreenV3State extends State<AboutUsScreenV3> {
                   children: [
                     ElevatedButton(
                       onPressed: () {
-                        // TODO: Implement artist signup
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
@@ -852,7 +849,6 @@ class _AboutUsScreenV3State extends State<AboutUsScreenV3> {
                     const SizedBox(width: 20),
                     OutlinedButton(
                       onPressed: () {
-                        // TODO: Implement browse art
                       },
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: Colors.white, width: 2),

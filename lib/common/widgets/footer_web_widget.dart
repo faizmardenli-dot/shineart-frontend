@@ -101,7 +101,9 @@ class FooterWebWidget extends StatelessWidget {
                             child: Row(
                               children: [
                                 const SizedBox(width: 20),
-                                Expanded(child: TextField(
+                                Expanded(child: Directionality(
+                                  textDirection: Localizations.localeOf(context).languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+                                  child: TextField(
                                   controller: newsLetterController,
                                   style: rubikMedium.copyWith(color: Colors.black),
                                   decoration: InputDecoration(
@@ -111,6 +113,7 @@ class FooterWebWidget extends StatelessWidget {
                                   ),
                                   maxLines: 1,
 
+                                ),
                                 )),
                                 InkWell(
                                   onTap: (){

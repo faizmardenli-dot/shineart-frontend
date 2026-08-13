@@ -1,5 +1,8 @@
 import 'package:shineart_user/common/enums/popup_menu_type_enum.dart';
 import 'package:shineart_user/provider/theme_provider.dart';
+import 'package:shineart_user/common/widgets/cart_count_widget.dart';
+import 'package:shineart_user/common/widgets/custom_image_widget.dart';
+import 'package:shineart_user/common/widgets/custom_text_field_widget.dart';
 import 'package:shineart_user/common/widgets/on_hover.dart';
 import 'package:shineart_user/common/widgets/profile_hover_widget.dart';
 import 'package:shineart_user/common/widgets/theme_switch_button_widget.dart';
@@ -10,13 +13,19 @@ import '../models/category_model.dart';
 import '../models/language_model.dart';
 import '../../localization/language_constrants.dart';
 import '../../features/auth/providers/auth_provider.dart';
+import '../../features/cart/providers/cart_provider.dart';
 import '../../features/category/providers/category_provider.dart';
+import '../../features/profile/providers/profile_provider.dart';
+import '../../features/search/providers/search_provider.dart';
+import '../../features/wishlist/providers/wishlist_provider.dart';
 import '../../provider/language_provider.dart';
 import '../../provider/localization_provider.dart';
 import '../../features/product/providers/product_provider.dart';
 import '../../features/splash/providers/splash_provider.dart';
+import '../../helper/cart_helper.dart';
 import '../../utill/app_constants.dart';
 import '../../utill/dimensions.dart';
+import '../../utill/images.dart';
 import '../../utill/routes.dart';
 import '../../utill/styles.dart';
 import 'text_hover_widget.dart';
@@ -25,6 +34,11 @@ import 'language_hover_widget.dart';
 
 class WebAppBarWidget extends StatefulWidget implements PreferredSizeWidget {
   const WebAppBarWidget({super.key});
+
+  /// Set to `true` (by a global [NotificationListener] in `main.dart`) once the
+  /// user scrolls down. The icon row (search / favorite / cart / profile) stays
+  /// hidden until then and slides in on scroll.
+  static final ValueNotifier<bool> isScrolled = ValueNotifier(false);
 
   @override
   State<WebAppBarWidget> createState() => _WebAppBarWidgetState();
@@ -35,6 +49,7 @@ class WebAppBarWidget extends StatefulWidget implements PreferredSizeWidget {
 
 class _WebAppBarWidgetState extends State<WebAppBarWidget> {
   String? chooseLanguage;
+  bool _isSearchExpanded = false;
 
   @override
   void initState() {
@@ -45,7 +60,7 @@ class _WebAppBarWidgetState extends State<WebAppBarWidget> {
   Widget build(BuildContext context) {
     Provider.of<LanguageProvider>(context, listen: false)
         .initializeAllLanguages(context);
-    Provider.of<SplashProvider>(context, listen: false);
+    final splashProvider = Provider.of<SplashProvider>(context, listen: false);
 
     // Check if current language is RTL
     final bool isRTL = Directionality.of(context) == TextDirection.rtl ||
@@ -252,231 +267,262 @@ class _WebAppBarWidgetState extends State<WebAppBarWidget> {
                                     )),
                           ],
                         ),
-                        Row(children: [
-                          // TextHoverWidget(
-                          //     builder: (isHover) => Container(
-                          //           width: 400,
-                          //           height: 41,
-                          //           alignment: Alignment.center,
-                          //           decoration: BoxDecoration(
-                          //             borderRadius: BorderRadius.circular(
-                          //                 Dimensions.paddingSizeLarge),
-                          //           ),
-                          //           child: Consumer<SearchProvider>(
-                          //               builder: (context, search, _) =>
-                          //                   Container(
-                          //                     decoration: BoxDecoration(
-                          //                         border: Border.all(
-                          //                             color: Theme.of(context)
-                          //                                 .primaryColor
-                          //                                 .withValues(
-                          //                                     alpha: 0.07),
-                          //                             width: 1),
-                          //                         borderRadius: BorderRadius
-                          //                             .circular(Dimensions
-                          //                                 .paddingSizeLarge)),
-                          //                     child: CustomTextFieldWidget(
-                          //                       contentPadding:
-                          //                           const EdgeInsets.symmetric(
-                          //                               vertical: Dimensions
-                          //                                   .paddingSizeSmall,
-                          //                               horizontal: Dimensions
-                          //                                   .paddingSizeSmall),
-                          //                       hintText: getTranslated(
-                          //                           'search_items_here',
-                          //                           context),
-                          //                       hintFontSize:
-                          //                           Dimensions.fontSizeSmall,
-                          //                       fillColor: Colors.transparent,
-                          //                       isShowSuffixIcon: true,
-                          //                       isIcon: true,
-                          //                       suffixAssetUrl: search.isSearch
-                          //                           ? Images.search
-                          //                           : Images.close,
-                          //                       onChanged: (str) {
-                          //                         str.length = 0;
-                          //                         search.getSearchText(str);
-                          //                       },
-                          //                       onSuffixTap: () {
-                          //                         if (search.searchController
-                          //                                 .text.isNotEmpty &&
-                          //                             search.isSearch == true) {
-                          //                           Provider.of<SearchProvider>(
-                          //                                   context,
-                          //                                   listen: false)
-                          //                               .saveSearchAddress(search
-                          //                                   .searchController
-                          //                                   .text);
-                          //                           RouteHelper
-                          //                               .getSearchResultRoute(
-                          //                                   context,
-                          //                                   text: search
-                          //                                       .searchController
-                          //                                       .text);
+                        ValueListenableBuilder<bool>(
+                          valueListenable: WebAppBarWidget.isScrolled,
+                          builder: (context, scrolled, child) {
+                            return AnimatedSlide(
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeInOut,
+                              offset: scrolled ? Offset.zero : const Offset(1, 0),
+                              child: AnimatedOpacity(
+                                duration: const Duration(milliseconds: 300),
+                                opacity: scrolled ? 1 : 0,
+                                child: IgnorePointer(
+                                  ignoring: !scrolled,
+                                  child: Row(children: [
+                                    // 🔍 Search (expands inline)
+                                    if (_isSearchExpanded)
+                                      TextHoverWidget(
+                                        builder: (isHover) => Container(
+                                          width: 400,
+                                          height: 41,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            color: Theme.of(context).cardColor,
+                                            borderRadius: BorderRadius.circular(
+                                                Dimensions.paddingSizeLarge),
+                                            border: Border.all(
+                                              color: Theme.of(context)
+                                                  .primaryColor
+                                                  .withValues(alpha: 0.15),
+                                              width: 1,
+                                            ),
+                                          ),
+                                          child: Consumer<SearchProvider>(
+                                            builder: (context, search, _) =>
+                                                CustomTextFieldWidget(
+                                              contentPadding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: Dimensions
+                                                          .paddingSizeSmall,
+                                                      horizontal: Dimensions
+                                                          .paddingSizeSmall),
+                                              hintText: getTranslated(
+                                                  'search_items_here', context),
+                                              hintFontSize:
+                                                  Dimensions.fontSizeSmall,
+                                              fillColor: Colors.transparent,
+                                              isShowSuffixIcon: true,
+                                              isIcon: true,
+                                              suffixAssetUrl: search.isSearch
+                                                  ? Images.search
+                                                  : Images.close,
+                                              onChanged: (str) {
+                                                search.getSearchText(str);
+                                              },
+                                              onSuffixTap: () {
+                                                if (search.searchController
+                                                        .text.isNotEmpty &&
+                                                    search.isSearch == true) {
+                                                  Provider.of<SearchProvider>(
+                                                          context,
+                                                          listen: false)
+                                                      .saveSearchAddress(search
+                                                          .searchController
+                                                          .text);
+                                                  RouteHelper
+                                                      .getSearchResultRoute(
+                                                          context,
+                                                          text: search
+                                                              .searchController
+                                                              .text);
+                                                  search.changeSearchStatus();
+                                                  setState(() {
+                                                    _isSearchExpanded = false;
+                                                  });
+                                                } else if (search
+                                                        .searchController
+                                                        .text
+                                                        .isNotEmpty &&
+                                                    search.isSearch == false) {
+                                                  search.searchController
+                                                      .clear();
+                                                  search.getSearchText('');
+                                                  search.changeSearchStatus();
+                                                } else {
+                                                  setState(() {
+                                                    _isSearchExpanded = false;
+                                                  });
+                                                }
+                                              },
+                                              controller:
+                                                  search.searchController,
+                                              inputAction:
+                                                  TextInputAction.search,
+                                              onSubmit: (text) {
+                                                if (search.searchController
+                                                    .text.isNotEmpty) {
+                                                  Provider.of<SearchProvider>(
+                                                          context,
+                                                          listen: false)
+                                                      .saveSearchAddress(search
+                                                          .searchController
+                                                          .text);
+                                                  RouteHelper
+                                                      .getSearchResultRoute(
+                                                          context,
+                                                          text: search
+                                                              .searchController
+                                                              .text);
+                                                  search.changeSearchStatus();
+                                                }
+                                                setState(() {
+                                                  _isSearchExpanded = false;
+                                                });
+                                              },
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    else
+                                      OnHover(
+                                        child: IconButton(
+                                          onPressed: () {
+                                            setState(() {
+                                              _isSearchExpanded = true;
+                                            });
+                                          },
+                                          icon: Icon(
+                                            Icons.search,
+                                            size:
+                                                Dimensions.paddingSizeExtraLarge,
+                                            color: Theme.of(context)
+                                                .textTheme
+                                                .bodyLarge
+                                                ?.color,
+                                          ),
+                                        ),
+                                      ),
+                                    const SizedBox(
+                                        width: Dimensions.paddingSizeLarge),
 
-                          //                           search.changeSearchStatus();
-                          //                         } else if (search
-                          //                                 .searchController
-                          //                                 .text
-                          //                                 .isNotEmpty &&
-                          //                             search.isSearch ==
-                          //                                 false) {
-                          //                           search.searchController
-                          //                               .clear();
-                          //                           search.getSearchText('');
+                                    // ❤️ Favorite
+                                    OnHover(
+                                        child: InkWell(
+                                      onTap: () =>
+                                          RouteHelper.getDashboardRoute(
+                                              context, 'favourite'),
+                                      child: Consumer<WishListProvider>(
+                                          builder: (context, wishListProvider,
+                                                  _) =>
+                                              CartCountWidget(
+                                                count: wishListProvider
+                                                        .wishList?.length ??
+                                                    0,
+                                                icon: Icons.favorite,
+                                                color: Theme.of(context)
+                                                    .textTheme
+                                                    .bodyLarge
+                                                    ?.color,
+                                                hoverColor: Theme.of(context)
+                                                    .primaryColor,
+                                              )),
+                                    )),
+                                    const SizedBox(
+                                        width: Dimensions.paddingSizeLarge),
 
-                          //                           search.changeSearchStatus();
-                          //                         }
-                          //                       },
-                          //                       controller:
-                          //                           search.searchController,
-                          //                       inputAction:
-                          //                           TextInputAction.search,
-                          //                       onSubmit: (text) {
-                          //                         if (search.searchController
-                          //                             .text.isNotEmpty) {
-                          //                           Provider.of<SearchProvider>(
-                          //                                   context,
-                          //                                   listen: false)
-                          //                               .saveSearchAddress(search
-                          //                                   .searchController
-                          //                                   .text);
-                          //                           RouteHelper
-                          //                               .getSearchResultRoute(
-                          //                                   context,
-                          //                                   text: search
-                          //                                       .searchController
-                          //                                       .text);
+                                    // 🛒 Shopping cart
+                                    OnHover(
+                                        child: InkWell(
+                                      onTap: () =>
+                                          RouteHelper.getDashboardRoute(
+                                              context, 'cart',
+                                              action: RouteAction.push),
+                                      child: Consumer<CartProvider>(
+                                          builder: (context, cartProvider, _) =>
+                                              CartCountWidget(
+                                                count: CartHelper
+                                                    .getCartItemCount(
+                                                        cartProvider.cartList),
+                                                icon: Icons.shopping_cart,
+                                                color: Theme.of(context)
+                                                    .textTheme
+                                                    .bodyLarge
+                                                    ?.color,
+                                                hoverColor: Theme.of(context)
+                                                    .primaryColor,
+                                              )),
+                                    )),
+                                    const SizedBox(
+                                        width: Dimensions.paddingSizeLarge),
 
-                          //                           search.changeSearchStatus();
-                          //                         }
-                          //                       },
-                          //                     ),
-                          //                   )),
-                          //         )),
-                          // const SizedBox(width: Dimensions.paddingSizeLarge),
-                          // OnHover(
-                          //     child: InkWell(
-                          //   onTap: () => RouteHelper.getCouponRoute(context,
-                          //       action: RouteAction.push),
-                          //   child: Container(
-                          //     height: 40,
-                          //     decoration: BoxDecoration(
-                          //       borderRadius: BorderRadius.circular(32),
-                          //       color: Theme.of(context).secondaryHeaderColor,
-                          //     ),
-                          //     padding: const EdgeInsets.symmetric(
-                          //       horizontal: Dimensions.paddingSizeDefault,
-                          //     ),
-                          //     child: Row(children: [
-                          //       const SizedBox(
-                          //           width: Dimensions.paddingSizeExtraSmall),
-                          //       Image.asset(Images.coupon, height: 16),
-                          //       const SizedBox(
-                          //           width: Dimensions.paddingSizeSmall),
-                          //       Text(getTranslated('coupon', context),
-                          //           style: rubikMedium.copyWith(
-                          //             fontSize: Dimensions.fontSizeSmall,
-                          //             color: themeProvider.darkTheme
-                          //                 ? Theme.of(context).primaryColor
-                          //                 : Theme.of(context)
-                          //                     .textTheme
-                          //                     .titleMedium
-                          //                     ?.color,
-                          //           )),
-                          //       const SizedBox(
-                          //           width: Dimensions.paddingSizeExtraSmall),
-                          //     ]),
-                          //   ),
-                          // )),
-                          // const SizedBox(width: Dimensions.paddingSizeLarge),
-                          // OnHover(
-                          //     child: InkWell(
-                          //   onTap: () => RouteHelper.getDashboardRoute(
-                          //       context, 'favourite'),
-                          //   child: Consumer<WishListProvider>(
-                          //       builder: (context, wishListProvider, _) =>
-                          //           CartCountWidget(
-                          //             count:
-                          //                 wishListProvider.wishList?.length ??
-                          //                     0,
-                          //             icon: Icons.favorite,
-                          //           )),
-                          // )),
-                          // const SizedBox(width: Dimensions.paddingSizeLarge),
-                          // OnHover(
-                          //     child: InkWell(
-                          //   onTap: () => RouteHelper.getDashboardRoute(
-                          //       context, 'cart',
-                          //       action: RouteAction.push),
-                          //   child: Consumer<CartProvider>(
-                          //       builder: (context, cartProvider, _) =>
-                          //           CartCountWidget(
-                          //             count: CartHelper.getCartItemCount(
-                          //                 cartProvider.cartList),
-                          //             icon: Icons.shopping_cart,
-                          //           )),
-                          // )),
-                          // const SizedBox(width: Dimensions.paddingSizeLarge),
-                          // Consumer<AuthProvider>(
-                          //     builder: (context, authProvider, _) => InkWell(
-                          //           onTap: () => !authProvider.isLoggedIn()
-                          //               ? RouteHelper.getLoginRoute(context)
-                          //               : () {},
-                          //           child: TextHoverWidget(
-                          //               builder: (isHover) => OnHover(
-                          //                   child: MouseRegion(
-                          //                       onHover: (details) {
-                          //                         if (authProvider
-                          //                             .isLoggedIn()) {
-                          //                           _showPopupMenu(
-                          //                               details.position,
-                          //                               context,
-                          //                               PopupMenuType.profile);
-                          //                         }
-                          //                       },
-                          //                       child: authProvider.isLoggedIn()
-                          //                           ? Consumer<ProfileProvider>(
-                          //                               builder: (context,
-                          //                                   profileProvider,
-                          //                                   child) {
-                          //                               return ClipRRect(
-                          //                                 borderRadius: BorderRadius
-                          //                                     .circular(Dimensions
-                          //                                         .radiusSizeFifty),
-                          //                                 child:
-                          //                                     CustomImageWidget(
-                          //                                   image:
-                          //                                       '${splashProvider.baseUrls!.customerImageUrl}/${profileProvider.userInfoModel != null ? profileProvider.userInfoModel!.image : ''}',
-                          //                                   placeholder:
-                          //                                       Images.profile,
-                          //                                   height: 24,
-                          //                                   width: 24,
-                          //                                 ),
-                          //                               );
-                          //                             })
-                          //                           : Image.asset(
-                          //                               Images.profile,
-                          //                               height: 24,
-                          //                               width: 24,
-                          //                               color: isHover
-                          //                                   ? Theme.of(context)
-                          //                                       .primaryColor
-                          //                                   : Theme.of(context)
-                          //                                       .focusColor,
-                          //                             )))),
-                          //         )),
-                          // const SizedBox(width: Dimensions.paddingSizeLarge),
-                          // OnHover(
-                          //     child: IconButton(
-                          //   onPressed: () => RouteHelper.getDashboardRoute(
-                          //       context, 'menu',
-                          //       action: RouteAction.push),
-                          //   icon: Icon(Icons.menu,
-                          //       size: Dimensions.paddingSizeExtraLarge,
-                          //       color: Theme.of(context).primaryColor),
-                          // )),
-                        ])
+                                    // 👤 Profile
+                                    Consumer<AuthProvider>(
+                                        builder: (context, authProvider, _) =>
+                                            InkWell(
+                                              onTap: () =>
+                                                  !authProvider.isLoggedIn()
+                                                      ? RouteHelper
+                                                          .getLoginRoute(
+                                                              context)
+                                                      : () {},
+                                              child: TextHoverWidget(
+                                                  builder: (isHover) => OnHover(
+                                                      child: MouseRegion(
+                                                          onHover: (details) {
+                                                            if (authProvider
+                                                                .isLoggedIn()) {
+                                                              _showPopupMenu(
+                                                                  details
+                                                                      .position,
+                                                                  context,
+                                                                  PopupMenuType
+                                                                      .profile);
+                                                            }
+                                                          },
+                                                          child: authProvider
+                                                                  .isLoggedIn()
+                                                              ? Consumer<
+                                                                  ProfileProvider>(
+                                                                  builder: (context,
+                                                                          profileProvider,
+                                                                          child) {
+                                                                    return ClipRRect(
+                                                                      borderRadius:
+                                                                          BorderRadius.circular(
+                                                                              Dimensions.radiusSizeFifty),
+                                                                      child: CustomImageWidget(
+                                                                        image:
+                                                                            '${splashProvider.baseUrls?.customerImageUrl ?? ''}/${profileProvider.userInfoModel?.image ?? ''}',
+                                                                        placeholder:
+                                                                            Images.profile,
+                                                                        height:
+                                                                            24,
+                                                                        width:
+                                                                            24,
+                                                                      ),
+                                                                    );
+                                                                  },
+                                                                )
+                                                              : Image.asset(
+                                                                  Images
+                                                                      .profile,
+                                                                  height: 24,
+                                                                  width: 24,
+                                                                  color:
+                                                                      isHover
+                                                                          ? Theme.of(context)
+                                                                              .primaryColor
+                                                                          : Theme.of(context)
+                                                                              .focusColor,
+                                                                )))),
+                                            )),
+                                  ]),
+                                ),
+                              ),
+                            );
+                          },
+                        )
                       ],
                     ),
                   )))),

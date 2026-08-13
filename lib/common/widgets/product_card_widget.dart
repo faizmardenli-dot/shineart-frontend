@@ -155,7 +155,7 @@ class _ProductDescriptionView extends StatelessWidget {
                                                                     CustomButtonWidget(
                                                                       fontSize: Dimensions.fontSizeSmall,
                                                                   btnTxt: 
-                                                                      '${getTranslated('contact_for_price', context)}',
+                                                                      getTranslated('contact_for_price', context),
                                                                   backgroundColor: Theme.of(
                                                                           context)
                                                                       .primaryColor,

@@ -1,12 +1,12 @@
 import 'package:shineart_user/common/models/cart_model.dart';
-import 'package:shineart_user/common/widgets/custom_directionality_widget.dart';
+// import 'package:shineart_user/common/widgets/custom_directionality_widget.dart';
 import 'package:shineart_user/common/widgets/custom_shadow_widget.dart';
 import 'package:shineart_user/common/widgets/custom_text_field_widget.dart';
-import 'package:shineart_user/features/cart/widgets/cart_item_widget.dart';
-import 'package:shineart_user/features/checkout/widgets/payment_info_widget.dart';
+// import 'package:shineart_user/features/cart/widgets/cart_item_widget.dart';
+// import 'package:shineart_user/features/checkout/widgets/payment_info_widget.dart';
 import 'package:shineart_user/features/checkout/widgets/place_order_button_view.dart';
-import 'package:shineart_user/features/order/providers/order_provider.dart';
-import 'package:shineart_user/helper/price_converter_helper.dart';
+// import 'package:shineart_user/features/order/providers/order_provider.dart';
+// import 'package:shineart_user/helper/price_converter_helper.dart';
 import 'package:shineart_user/helper/responsive_helper.dart';
 import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/utill/dimensions.dart';
@@ -47,7 +47,8 @@ class DetailsViewWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
 
-        PaymentInfoWidget(totalAmount: amount + deliveryCharge),
+        // ============ PAYMENT METHOD SECTION (HIDDEN - Cash on Delivery is always the default) ============
+        // PaymentInfoWidget(totalAmount: amount + deliveryCharge),
 
         CustomShadowWidget(
           margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
@@ -106,50 +107,51 @@ class DetailsViewWidget extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
             child: Column(children: [
-              CartItemWidget(
-                title: getTranslated('subtotal', context),
-                subTitle: PriceConverterHelper.convertPrice(amount),
-                style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeLarge),
-              ),
-              const SizedBox(height: 10),
-
-
-              if(!selfPickup)...[
-                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  Text(
-                    getTranslated('delivery_fee', context),
-                    style: rubikRegular.copyWith(fontSize: Dimensions.fontSizeLarge),
-                  ),
-
-                  Selector<OrderProvider, double?>(
-                    selector: (context, orderProvider) => orderProvider.deliveryCharge,
-                    builder: (context, deliveryCharge, child){
-                      return CustomDirectionalityWidget(
-                        child: Text(
-                          '(+) ${PriceConverterHelper.convertPrice(deliveryCharge ?? 0.0)}',
-                          style: rubikRegular.copyWith(fontSize: Dimensions.fontSizeLarge),
-                        ),
-                      );
-                    },
-                  )
-                ]),
-              ],
-
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                child: Divider(),
-              ),
-
-              Selector<OrderProvider, double?>(
-                selector: (context, orderProvider) => orderProvider.deliveryCharge,
-                builder: (context, deliveryCharge, child) {
-                  return CartItemWidget(
-                    title: getTranslated('total_amount', context),
-                    subTitle: PriceConverterHelper.convertPrice(amount + (deliveryCharge ?? 0.0)),
-                    style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeExtraLarge),
-                  );
-                }
-              ),
+              // ============ PRICE BREAKDOWN (HIDDEN - only the Confirm Order button remains) ============
+              // CartItemWidget(
+              //   title: getTranslated('subtotal', context),
+              //   subTitle: PriceConverterHelper.convertPrice(amount),
+              //   style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeLarge),
+              // ),
+              // const SizedBox(height: 10),
+              //
+              //
+              // if(!selfPickup)...[
+              //   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              //     Text(
+              //       getTranslated('delivery_fee', context),
+              //       style: rubikRegular.copyWith(fontSize: Dimensions.fontSizeLarge),
+              //     ),
+              //
+              //     Selector<OrderProvider, double?>(
+              //       selector: (context, orderProvider) => orderProvider.deliveryCharge,
+              //       builder: (context, deliveryCharge, child){
+              //         return CustomDirectionalityWidget(
+              //           child: Text(
+              //             '(+) ${PriceConverterHelper.convertPrice(deliveryCharge ?? 0.0)}',
+              //             style: rubikRegular.copyWith(fontSize: Dimensions.fontSizeLarge),
+              //           ),
+              //         );
+              //       },
+              //     )
+              //   ]),
+              // ],
+              //
+              // const Padding(
+              //   padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
+              //   child: Divider(),
+              // ),
+              //
+              // Selector<OrderProvider, double?>(
+              //   selector: (context, orderProvider) => orderProvider.deliveryCharge,
+              //   builder: (context, deliveryCharge, child) {
+              //     return CartItemWidget(
+              //       title: getTranslated('total_amount', context),
+              //       subTitle: PriceConverterHelper.convertPrice(amount + (deliveryCharge ?? 0.0)),
+              //       style: rubikMedium.copyWith(fontSize: Dimensions.fontSizeExtraLarge),
+              //     );
+              //   }
+              // ),
 
               if(ResponsiveHelper.isDesktop(context)) const SizedBox(height: Dimensions.paddingSizeDefault),
 

@@ -60,7 +60,7 @@ class SubCategoryGridWidget extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4.0),
                 child: Text(
-                  getTranslated('all', context) ?? 'جميع',
+                  getTranslated('all', context),
                   textAlign: TextAlign.center,
                   style: rubikMedium.copyWith(
                     fontSize: Dimensions.fontSizeSmall,

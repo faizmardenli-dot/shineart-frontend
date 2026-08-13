@@ -145,8 +145,10 @@ class OptionsWidget extends StatelessWidget {
                     ResponsiveHelper.showDialogOrBottomSheet(context, CustomAlertDialogWidget(
                       title: getTranslated('want_to_sign_out', context),
                       icon: Icons.contact_support_outlined,
-                      onPressRight: (){
-                        Provider.of<AuthProvider>(context, listen: false).clearSharedData();
+                      onPressRight: () async {
+                        await Provider.of<AuthProvider>(context, listen: false).clearSharedData();
+                        if(!context.mounted) return;
+                        Navigator.of(context).pop();
                         if(ResponsiveHelper.isWeb()) {
                           RouteHelper.getMainRoute(context, action: RouteAction.pushNamedAndRemoveUntil);
                         }else {

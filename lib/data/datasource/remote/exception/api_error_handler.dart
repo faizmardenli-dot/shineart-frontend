@@ -96,13 +96,13 @@ class ApiErrorHandler {
               if (error.response != null) {
                 path = error.response!.requestOptions.path;
                 statusCode = error.response!.statusCode;
-              } else if (error.requestOptions != null) {
-                path = error.requestOptions!.path;
+              } else {
+                path = error.requestOptions.path;
               }
+            
 
               errorDescription =
-                  getTranslated('unavailable_to_process_data', Get.context!) ??
-                      'Unavailable to process data';
+                  getTranslated('unavailable_to_process_data', Get.context!);
 
               if (AppMode.demo == AppConstants.appMode) {
                 errorDescription += ' - Path: $path';

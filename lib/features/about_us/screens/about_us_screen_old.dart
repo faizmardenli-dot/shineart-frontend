@@ -288,33 +288,45 @@ class AboutUsScreen2 extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 600),
             child: Column(
               children: [
-                TextFormField(
+                Directionality(
+                  textDirection: Localizations.localeOf(context).languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+                  child: TextFormField(
                   decoration: const InputDecoration(
                     labelText: 'Name',
                     border: OutlineInputBorder(),
                   ),
                 ),
+                ),
                 const SizedBox(height: 20),
-                TextFormField(
+                Directionality(
+                  textDirection: Localizations.localeOf(context).languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+                  child: TextFormField(
                   decoration: const InputDecoration(
                     labelText: 'Email',
                     border: OutlineInputBorder(),
                   ),
                 ),
+                ),
                 const SizedBox(height: 20),
-                TextFormField(
+                Directionality(
+                  textDirection: Localizations.localeOf(context).languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+                  child: TextFormField(
                   decoration: const InputDecoration(
                     labelText: 'Phone',
                     border: OutlineInputBorder(),
                   ),
                 ),
+                ),
                 const SizedBox(height: 20),
-                TextFormField(
+                Directionality(
+                  textDirection: Localizations.localeOf(context).languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+                  child: TextFormField(
                   maxLines: 4,
                   decoration: const InputDecoration(
                     labelText: 'Message',
                     border: OutlineInputBorder(),
                   ),
+                ),
                 ),
                 const SizedBox(height: 30),
                 ElevatedButton(

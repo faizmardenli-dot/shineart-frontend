@@ -226,6 +226,7 @@ class _ProfileWebWidgetState extends State<ProfileWebWidget> {
                                 return SizedBox(width: 430,
                                   child: CustomTextFieldWidget(
                                     countryDialCode: isNumberLogin ? profileProvider.countryCode : null,
+                                    showCountryPicker: false,
                                     onCountryChanged: (CountryCode value) => profileProvider.setCountryCode(value.dialCode!),
                                     onChanged: (String text) => AuthHelper.identifyEmailOrNumber(text, context),
                                     title: getTranslated('mobile_number', context),

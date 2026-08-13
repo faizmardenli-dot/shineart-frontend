@@ -24,7 +24,9 @@ class LocationSearchDialogWidget extends StatelessWidget {
         child: Material(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           child: SizedBox(width: Dimensions.webScreenWidth, child: TypeAheadField<Suggestions>(
-            builder: (context, controller, focusNode) => TextField(
+            builder: (context, controller, focusNode) => Directionality(
+              textDirection: Localizations.localeOf(context).languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+              child: TextField(
               controller: controller,
               focusNode: focusNode,
               textInputAction: TextInputAction.search,
@@ -45,6 +47,7 @@ class LocationSearchDialogWidget extends StatelessWidget {
               style: rubikMedium.copyWith(
                 color: Theme.of(context).textTheme.bodyLarge!.color, fontSize: Dimensions.fontSizeLarge,
               ),
+            ),
             ),
             suggestionsCallback: (pattern) async {
               return await addressProvider.searchAddress(context, pattern);

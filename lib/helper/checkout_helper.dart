@@ -77,11 +77,11 @@ class CheckOutHelper {
 
       if(CheckOutHelper.isKmWiseCharge(configModel: configModel)) {
         if(fromAddressList) {
-          if(checkoutProvider.selectedPaymentMethod != null){
-            showCustomSnackBar(getTranslated('your_payment_method_has_been', Get.context!), Get.context!, isError: false);
-          }
-          checkoutProvider.savePaymentMethod(index: null, method: null);
-
+          // Payment method is always Cash on Delivery - keep it selected
+          // if(checkoutProvider.selectedPaymentMethod != null){
+          //   showCustomSnackBar(getTranslated('your_payment_method_has_been', Get.context!), Get.context!, isError: false);
+          // }
+          // checkoutProvider.savePaymentMethod(index: null, method: null);
         }
         showDialog(context: Get.context!, builder: (context) => Center(child: Container(
           height: 100, width: 100, alignment: Alignment.center,

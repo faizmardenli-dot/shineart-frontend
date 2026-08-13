@@ -17,7 +17,7 @@ class SearchProvider with ChangeNotifier {
   bool _isSearch = true;
   List<int> _selectCategoryList = [];
   SearchShortBy? _selectedSearchShotBy;
-  TextEditingController _searchController = TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
   ProductModel? _searchProductModel;
   int _rating = -1;
 
@@ -32,8 +32,13 @@ class SearchProvider with ChangeNotifier {
 
 
 
-  void getSearchText(String searchText){
-    _searchController = TextEditingController(text: searchText);
+  void getSearchText(String searchText) {
+    if (_searchController.text != searchText) {
+      _searchController.text = searchText;
+      _searchController.selection = TextSelection.fromPosition(
+        TextPosition(offset: _searchController.text.length),
+      );
+    }
     notifyListeners();
   }
 

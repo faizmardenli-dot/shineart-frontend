@@ -219,6 +219,8 @@ class _SplashScreenState extends State<SplashScreen> {
         break;
 
       case NotificationType.orderPendingApproval:
+      case NotificationType.orderPendingSupervisorApproval:
+      case NotificationType.orderPendingManagerApproval:
         RouteHelper.getPendingApprovalOrdersRoute(Get.context!, action: RouteAction.pushNamedAndRemoveUntil);
         break;
 

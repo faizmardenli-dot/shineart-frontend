@@ -1,16 +1,14 @@
-import 'package:shineart_user/common/enums/footer_type_enum.dart';
 import 'package:shineart_user/common/widgets/home_app_bar_widget.dart';
 import 'package:shineart_user/features/category/widgets/sub_category_grid_widget.dart';
 import 'package:shineart_user/helper/responsive_helper.dart';
 import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/features/category/providers/category_provider.dart';
 import 'package:shineart_user/provider/localization_provider.dart';
-import 'package:shineart_user/utill/color_resources.dart';
 import 'package:shineart_user/utill/dimensions.dart';
 import 'package:shineart_user/utill/images.dart';
+import 'package:shineart_user/utill/routes.dart';
 import 'package:shineart_user/utill/styles.dart';
 import 'package:shineart_user/common/widgets/custom_image_widget.dart';
-import 'package:shineart_user/common/widgets/footer_web_widget.dart';
 import 'package:shineart_user/common/widgets/no_data_screen.dart';
 import 'package:shineart_user/common/widgets/product_card_widget.dart';
 import 'package:shineart_user/common/widgets/product_shimmer_widget.dart';
@@ -56,8 +54,7 @@ class _CategoryScreenState extends State<CategoryScreen>
     final bool isLtr =
         Provider.of<LocalizationProvider>(context, listen: false).isLtr;
 
-    print('`rrrrrrrrrrrr${_getCurrentColor()}`');
-    print(_getCurrentColor());
+
     return Scaffold(
       key: drawerGlobalKey,
       backgroundColor: _getCurrentColor() ?? Theme.of(context).canvasColor,
@@ -69,6 +66,15 @@ class _CategoryScreenState extends State<CategoryScreen>
           ? const PreferredSize(
               preferredSize: Size.fromHeight(130), child: WebAppBarWidget())
           : null,
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          RouteHelper.getDashboardRoute(context, 'cart',
+              action: RouteAction.push);
+        },
+        backgroundColor: Theme.of(context).primaryColor,
+        child: Icon(Icons.shopping_cart,
+            color: Theme.of(context).cardColor),
+      ),
       body: ResponsiveHelper.isDesktop(context)
           ? Row(
               children: [
@@ -92,46 +98,46 @@ class _CategoryScreenState extends State<CategoryScreen>
 
   Widget _buildContent(
       CategoryProvider category, bool isLtr, double marginWidth) {
-    // طباعة معلومات البانر الحالي
-    print('=== Current Banner Information ===');
-    print('Current Banner URL: $_currentBanner');
-    print('Current Banner is null: ${_currentBanner == null}');
-    print('Current Banner is empty: ${_currentBanner?.isEmpty ?? true}');
+    // // طباعة معلومات البانر الحالي
+    // print('=== Current Banner Information ===');
+    // print('Current Banner URL: $_currentBanner');
+    // print('Current Banner is null: ${_currentBanner == null}');
+    // print('Current Banner is empty: ${_currentBanner?.isEmpty ?? true}');
 
-    // طباعة معلومات الفئة المحددة
-    print('=== Selected Category Information ===');
-    print('Selected Category Name: ${category.selectedCategoryModel?.name}');
-    print('Selected Category color: ${category.selectedCategoryModel?.color}');
-    print(
-        'Selected Category Banner: ${category.selectedCategoryModel?.banner}'); 
-    print(
-        'Selected Category Mobile Banner: ${category.selectedCategoryModel?.mobile_banner}');
-    print(
-        'Selected Category is null: ${category.selectedCategoryModel == null}');
+    // // طباعة معلومات الفئة المحددة
+    // print('=== Selected Category Information ===');
+    // print('Selected Category Name: ${category.selectedCategoryModel?.name}');
+    // print('Selected Category color: ${category.selectedCategoryModel?.color}');
+    // print(
+    //     'Selected Category Banner: ${category.selectedCategoryModel?.banner}'); 
+    // print(
+    //     'Selected Category Mobile Banner: ${category.selectedCategoryModel?.mobile_banner}');
+    // print(
+    //     'Selected Category is null: ${category.selectedCategoryModel == null}');
 
-    // طباعة معلومات الفئات الفرعية
-    print('=== Sub Categories Information ===');
-    if (category.subCategoryList != null) {
-      print('Sub Categories count: ${category.subCategoryList!.length}');
-      for (int i = 0; i < category.subCategoryList!.length; i++) {
-        print('Sub Category $i: ${category.subCategoryList![i].name}');
-        print('Sub Category $i Banner: ${category.subCategoryList![i].banner}');
-      }
-    } else {
-      print('Sub Categories: null');
-    }
+    // // طباعة معلومات الفئات الفرعية
+    // print('=== Sub Categories Information ===');
+    // if (category.subCategoryList != null) {
+    //   print('Sub Categories count: ${category.subCategoryList!.length}');
+    //   for (int i = 0; i < category.subCategoryList!.length; i++) {
+    //     print('Sub Category $i: ${category.subCategoryList![i].name}');
+    //     print('Sub Category $i Banner: ${category.subCategoryList![i].banner}');
+    //   }
+    // } else {
+    //   print('Sub Categories: null');
+    // }
 
-    // طباعة معلومات المنتجات
-    print('=== Products Information ===');
-    print(
-        'Category Products count: ${category.categoryProductList?.length ?? 0}');
-    if (category.categoryProductList != null &&
-        category.categoryProductList!.isNotEmpty) {
-      for (int i = 0; i < category.categoryProductList!.length; i++) {
-        print('Product $i: ${category.categoryProductList![i].name}');
-        print('Product $i Image: ${category.categoryProductList![i].image}');
-      }
-    }
+    // // طباعة معلومات المنتجات
+    // print('=== Products Information ===');
+    // print(
+    //     'Category Products count: ${category.categoryProductList?.length ?? 0}');
+    // if (category.categoryProductList != null &&
+    //     category.categoryProductList!.isNotEmpty) {
+    //   for (int i = 0; i < category.categoryProductList!.length; i++) {
+    //     print('Product $i: ${category.categoryProductList![i].name}');
+    //     print('Product $i Image: ${category.categoryProductList![i].image}');
+    //   }
+    // }
     return LayoutBuilder(
       builder: (context, constraints) {
         double width = constraints.maxWidth;
@@ -158,7 +164,7 @@ class _CategoryScreenState extends State<CategoryScreen>
                     margin: EdgeInsets.zero,
                     width: width,
                     child: FlexibleSpaceBar(
-                      background: Container(
+                      background: SizedBox(
                         width: width,
                         //    margin: const EdgeInsets.only(bottom: 175),
                         child: CustomImageWidget(
@@ -224,7 +230,9 @@ class _CategoryScreenState extends State<CategoryScreen>
                                 width: 1,
                               ),
                             ),
-                            child: TextField(
+                            child: Directionality(
+                              textDirection: Localizations.localeOf(context).languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+                              child: TextField(
                               controller: _searchController,
                               onChanged: _filterProducts,
                               decoration: InputDecoration(
@@ -245,6 +253,7 @@ class _CategoryScreenState extends State<CategoryScreen>
                                   vertical: Dimensions.paddingSizeSmall,
                                 ),
                               ),
+                            ),
                             ),
                           ),
                         ),
@@ -339,17 +348,6 @@ class _CategoryScreenState extends State<CategoryScreen>
     );
   }
 
-  List<Tab> _tabs(CategoryProvider category) {
-    List<Tab> tabList = [];
-    tabList.add(Tab(text: getTranslated('all', context)));
-    for (var subCategory in category.subCategoryList!) {
-      tabList.add(Tab(
-          text: subCategory.name!.length >= 30
-              ? '${subCategory.name!.substring(0, 30)}...'
-              : subCategory.name));
-    }
-    return tabList;
-  }
 
   void _filterProducts(String query) {
     final CategoryProvider categoryProvider =

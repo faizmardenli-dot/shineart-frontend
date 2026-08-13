@@ -25,6 +25,7 @@ import 'package:shineart_user/helper/price_converter_helper.dart';
 import 'package:shineart_user/helper/responsive_helper.dart';
 import 'package:shineart_user/localization/language_constrants.dart';
 import 'package:shineart_user/utill/dimensions.dart';
+import 'package:shineart_user/utill/routes.dart';
 import 'package:shineart_user/utill/styles.dart';
 import 'package:provider/provider.dart';
 import 'package:shineart_user/features/profile/providers/profile_provider.dart'; // Added import
@@ -101,6 +102,22 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   appBar: ResponsiveHelper.isDesktop(context)
                       ? const CustomAppBarWidget()
                       : DetailsAppBarWidget(key: _key),
+                  floatingActionButton: Padding(
+                    // On mobile, lift the FAB above the bottom "Add to cart" bar
+                    padding: EdgeInsets.only(
+                        bottom: ResponsiveHelper.isDesktop(context)
+                            ? 0
+                            : 80),
+                    child: FloatingActionButton(
+                      onPressed: () {
+                        RouteHelper.getDashboardRoute(context, 'cart',
+                            action: RouteAction.push);
+                      },
+                      backgroundColor: Theme.of(context).primaryColor,
+                      child: Icon(Icons.shopping_cart,
+                          color: Theme.of(context).cardColor),
+                    ),
+                  ),
                   body: productProvider.product != null
                       ? Column(children: [
                           Expanded(
@@ -246,7 +263,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                                                 child:
                                                                     CustomButtonWidget(
                                                                   btnTxt: 
-                                                                      '${getTranslated('contact_for_price', context)}',
+                                                                      getTranslated('contact_for_price', context),
                                                                   backgroundColor: Theme.of(
                                                                           context)
                                                                       .primaryColor,
@@ -504,7 +521,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                                                 child:
                                                                     CustomButtonWidget(
                                                                   btnTxt: 
-                                                                      '${getTranslated('contact_for_price', context)}',
+                                                                      getTranslated('contact_for_price', context),
                                                                   backgroundColor: Theme.of(
                                                                           context)
                                                                       .primaryColor,

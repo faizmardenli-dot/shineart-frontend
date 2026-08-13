@@ -28,13 +28,13 @@ class OrderListWidget extends StatelessWidget {
             orderList = isRunning ? order.runningOrderList!.reversed.toList() : order.historyOrderList!.reversed.toList();
           }
 
-          return orderList != null ? orderList.isNotEmpty ? RefreshIndicator(
+          return orderList != null ? RefreshIndicator(
             color: Theme.of(context).secondaryHeaderColor,
             onRefresh: () async {
               final orderProvider = Provider.of<OrderProvider>(context, listen: false);
               await orderProvider.getOrderList(context);
               // Also refresh the pending-approval list so the banner above
-              // shows the current count of sub-account orders awaiting action.
+              // shows the current count of client orders awaiting action.
               await orderProvider.getPendingApprovalOrders();
             },
             backgroundColor: Theme.of(context).primaryColor,
@@ -42,11 +42,14 @@ class OrderListWidget extends StatelessWidget {
               physics: const AlwaysScrollableScrollPhysics(),
               child: Column(
                 children: [
-                  // Sub-account approval workflow: when the parent is viewing
-                  // the running list, show a banner linking to the dedicated
-                  // "pending approval" screen if any sub-account orders are
-                  // waiting for their decision.
+                  // Three-tier approval workflow: when the supervisor/manager
+                  // is viewing the running list, show a banner linking to the
+                  // dedicated "pending approval" screen if any client orders
+                  // are waiting for their decision. This is shown even when
+                  // the approver has no personal running orders, otherwise
+                  // they would never discover pending approvals.
                   if (isRunning) const PendingApprovalBannerWidget(),
+                  if (orderList.isNotEmpty)
                   Center(
                     child: ConstrainedBox(
                       constraints: BoxConstraints(minHeight: !ResponsiveHelper.isDesktop(context) && height < 600 ? height : height - 450),
@@ -66,19 +69,33 @@ class OrderListWidget extends StatelessWidget {
                         ),
                       ),
                     ),
-                  ),
+                  )
+                  else if (isRunning)
+                    // No personal running orders, but the banner above may
+                    // still show pending approvals. Show a lightweight empty
+                    // state below the banner instead of the full NoDataScreen
+                    // (which would hide the banner).
+                    NoDataScreen(
+                      image: Images.noOrderImage,
+                      title: getTranslated('no_order_history_available', context),
+                      subTitle: getTranslated('buy_something_to_see', context),
+                      showFooter: false,
+                      scrollable: true,
+                    )
+                  else
+                    NoDataScreen(
+                      image: Images.noOrderImage ,
+                      title: getTranslated('no_order_history_available', context),
+                      subTitle: getTranslated('buy_something_to_see', context),
+                      showFooter: true,
+                      scrollable: true,
+                    ),
 
                   const FooterWebWidget(footerType: FooterType.nonSliver),
 
                 ],
               ),
             ),
-          ) : NoDataScreen(
-            image: Images.noOrderImage ,
-            title: getTranslated('no_order_history_available', context),
-            subTitle: getTranslated('buy_something_to_see', context),
-            showFooter: true,
-            scrollable: true,
           ) : const OrderShimmerWidget();
         },
       ),

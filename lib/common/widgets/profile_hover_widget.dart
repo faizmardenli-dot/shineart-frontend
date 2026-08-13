@@ -37,8 +37,10 @@ class ProfileHoverWidget extends StatelessWidget {
                   isLoading: isLoading ,
                   title: getTranslated('want_to_sign_out', context),
                   icon: Icons.contact_support_outlined,
-                  onPressRight: (){
-                    Provider.of<AuthProvider>(context, listen: false).clearSharedData();
+                  onPressRight: () async {
+                    await Provider.of<AuthProvider>(context, listen: false).clearSharedData();
+                    if(!context.mounted) return;
+                    Navigator.of(context).pop();
                     if(ResponsiveHelper.isWeb()) {
                       RouteHelper.getDashboardRoute(context, 'home', action: RouteAction.pushNamedAndRemoveUntil);
                     }else {

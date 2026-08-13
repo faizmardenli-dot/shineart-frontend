@@ -36,7 +36,9 @@ class NotificationHelper {
              RouteHelper.getChatRoute(Get.context!, orderId: notificationBody.orderId, userName: notificationBody.userName, profileImage: notificationBody.userImage);
             } else if(notificationBody.type == "order"){
               RouteHelper.getOrderDetailsRoute(Get.context!, notificationBody.orderId, null);
-            }else if(notificationBody.type == "order_pending_approval"){
+            }else if(notificationBody.type == "order_pending_approval" ||
+                notificationBody.type == "order_pending_supervisor_approval" ||
+                notificationBody.type == "order_pending_manager_approval"){
               RouteHelper.getPendingApprovalOrdersRoute(Get.context!, action: RouteAction.push);
             }else if(notificationBody.type == "order_approved" || notificationBody.type == "order_rejected"){
               RouteHelper.getOrderDetailsRoute(Get.context!, notificationBody.orderId, null);
@@ -81,10 +83,13 @@ class NotificationHelper {
       else if(notificationBody.type == 'order'){
         Provider.of<OrderProvider>(Get.context!, listen: false).getTrackOrder(notificationBody.orderId.toString(), null, false);
       }
-      // Sub-account approval workflow: a sub-account just placed an order,
-      // refresh the parent's pending-approval list so the banner above
-      // the running orders updates without a manual pull-to-refresh.
-      else if(notificationBody.type == 'order_pending_approval'){
+      // Three-tier approval workflow: a client just placed an order (or a
+      // supervisor just approved one), refresh the approver's pending-approval
+      // list so the banner above the running orders updates without a manual
+      // pull-to-refresh.
+      else if(notificationBody.type == 'order_pending_approval' ||
+          notificationBody.type == 'order_pending_supervisor_approval' ||
+          notificationBody.type == 'order_pending_manager_approval'){
         Provider.of<OrderProvider>(Get.context!, listen: false).getPendingApprovalOrders();
       }
 
@@ -101,7 +106,9 @@ class NotificationHelper {
         RouteHelper.getChatRoute(Get.context!, orderId: notificationBody.orderId, userName: notificationBody.userName, profileImage: notificationBody.userImage);
       } else if(notificationBody.type == "order"){
         RouteHelper.getOrderDetailsRoute(Get.context!, notificationBody.orderId, null);
-      }else if(notificationBody.type == "order_pending_approval"){
+      }else if(notificationBody.type == "order_pending_approval" ||
+          notificationBody.type == "order_pending_supervisor_approval" ||
+          notificationBody.type == "order_pending_manager_approval"){
         RouteHelper.getPendingApprovalOrdersRoute(Get.context!, action: RouteAction.push);
       }else if(notificationBody.type == "order_approved" || notificationBody.type == "order_rejected"){
         RouteHelper.getOrderDetailsRoute(Get.context!, notificationBody.orderId, null);

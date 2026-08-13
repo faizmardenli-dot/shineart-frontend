@@ -43,7 +43,9 @@ class ColorResources {
       return getRatingColor(context).withValues(alpha: 0.08);
     } else if (status == 'canceled') {
       return Theme.of(context).colorScheme.error.withValues(alpha: 0.08);
-    } else if (status == 'waiting_for_approval') {
+    } else if (status == 'waiting_for_approval' ||
+        status == 'waiting_for_supervisor_approval' ||
+        status == 'waiting_for_manager_approval') {
       return colorAmber.withValues(alpha: 0.08);
     }
     return colorGreen.withValues(alpha: 0.08);
@@ -58,7 +60,9 @@ class ColorResources {
       return getRatingColor(context);
     } else if (status == 'canceled') {
       return Theme.of(context).colorScheme.error;
-    } else if (status == 'waiting_for_approval') {
+    } else if (status == 'waiting_for_approval' ||
+        status == 'waiting_for_supervisor_approval' ||
+        status == 'waiting_for_manager_approval') {
       return colorAmber;
     }
     return colorGreen;

@@ -3,7 +3,6 @@ import 'package:shineart_user/common/models/cart_model.dart';
 import 'package:shineart_user/common/models/config_model.dart';
 import 'package:shineart_user/features/auth/providers/auth_provider.dart';
 import 'package:shineart_user/features/checkout/providers/checkout_provider.dart';
-import 'package:shineart_user/features/checkout/widgets/payment_method_bottom_sheet_widget.dart';
 import 'package:shineart_user/features/order/enums/delivery_charge_type.dart';
 import 'package:shineart_user/helper/checkout_helper.dart';
 import 'package:shineart_user/helper/responsive_helper.dart';
@@ -90,22 +89,29 @@ class PlaceOrderButtonView extends StatelessWidget {
             child: Consumer<OrderProvider>(
                 builder: (context, orderProvider, _) {
                   return CustomButtonWidget(isLoading: orderProvider.isLoading, btnTxt: getTranslated('confirm_order', context), onTap: () async {
+                    // Always keep Cash on Delivery as the default payment method
+                    if(checkoutProvider.selectedPaymentMethod == null){
+                      checkoutProvider.savePaymentMethod(index: 1, isUpdate: false);
+                    }
                     if(amount! < Provider.of<SplashProvider>(context, listen: false).configModel!.minimumOrderValue!) {
                       showCustomSnackBar('${getTranslated('minimum_order_amount_is', context)} ${Provider.of<SplashProvider>(context, listen: false).configModel!.minimumOrderValue}', context);
-                    }else if(checkoutProvider.selectedPaymentMethod == null){
-                      if(!ResponsiveHelper.isMobile(context)){
-                        showDialog(
-                          context: context,
-                          builder: (con) => PaymentMethodBottomSheetWidget(totalAmount: (amount ?? 0) + (deliveryCharge ?? 0)),
-                        );
-                      }else{
-                        showModalBottomSheet(
-                          context: context, isScrollControlled: true, backgroundColor: Colors.transparent,
-                          builder: (con) => PaymentMethodBottomSheetWidget(totalAmount: (amount ?? 0) + (deliveryCharge ?? 0)),
-                        );
-                      }
-
-                    } else if(!selfPickup && (locationProvider.addressList == null || locationProvider.addressList!.isEmpty || checkoutProvider.orderAddressIndex < 0)) {
+                    }
+                    // Payment method selection hidden - always Cash on Delivery
+                    // }else if(checkoutProvider.selectedPaymentMethod == null){
+                    //   if(!ResponsiveHelper.isMobile(context)){
+                    //     showDialog(
+                    //       context: context,
+                    //       builder: (con) => PaymentMethodBottomSheetWidget(totalAmount: (amount ?? 0) + (deliveryCharge ?? 0)),
+                    //     );
+                    //   }else{
+                    //     showModalBottomSheet(
+                    //       context: context, isScrollControlled: true, backgroundColor: Colors.transparent,
+                    //       builder: (con) => PaymentMethodBottomSheetWidget(totalAmount: (amount ?? 0) + (deliveryCharge ?? 0)),
+                    //     );
+                    //   }
+                    //
+                    // }
+                    else if(!selfPickup && (locationProvider.addressList == null || locationProvider.addressList!.isEmpty || checkoutProvider.orderAddressIndex < 0)) {
                       showCustomSnackBar(getTranslated('select_an_address', context), context);
                     }
                     // else if (!selfPickup && kmWiseCharge && checkoutProvider.distance == -1) {

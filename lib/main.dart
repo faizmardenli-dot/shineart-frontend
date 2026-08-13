@@ -20,6 +20,7 @@ import 'package:provider/provider.dart';
 import 'package:shineart_user/common/models/notification_body.dart';
 import 'package:shineart_user/common/widgets/cookies_widget.dart';
 import 'package:shineart_user/common/widgets/third_party_chat_widget.dart';
+import 'package:shineart_user/common/widgets/web_app_bar_widget.dart';
 import 'package:shineart_user/features/about_us/providers/about_us_provider.dart';
 import 'package:shineart_user/features/address/providers/address_provider.dart';
 import 'package:shineart_user/features/address/providers/location_provider.dart';
@@ -235,12 +236,32 @@ class _MyAppState extends State<MyApp> {
           scrollBehavior: const MaterialScrollBehavior().copyWith(dragDevices: {
             PointerDeviceKind.mouse, PointerDeviceKind.touch, PointerDeviceKind.stylus, PointerDeviceKind.unknown
           }),
-          builder: (context, widget)=> MediaQuery(
+          builder: (context, widget)=> Directionality(
+            // App-level Directionality override: when Arabic is active, force
+            // RTL so Flutter Web's underlying HTML <input> elements receive
+            // dir="rtl". This is a belt-and-suspenders fallback for the
+            // per-field Directionality wrap inside CustomTextFieldWidget —
+            // ensures Arabic characters are inserted in correct order on web.
+            textDirection: Provider.of<LocalizationProvider>(context).isLtr
+                ? TextDirection.ltr
+                : TextDirection.rtl,
+            child: MediaQuery(
             data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1)),
             child: Material(child: SafeArea(
               top: false,
               child: Stack(children: [
-                widget!,
+                // Global scroll detection: once the user scrolls down, the web
+                // header reveals the search / favorite / cart / profile icons.
+                NotificationListener<ScrollNotification>(
+                  onNotification: (notification) {
+                    if (notification.metrics.axis == Axis.vertical) {
+                      WebAppBarWidget.isScrolled.value =
+                          notification.metrics.pixels > 50;
+                    }
+                    return false;
+                  },
+                  child: widget!,
+                ),
 
                 if(ResponsiveHelper.isDesktop(context))  const Positioned.fill(
                   child: Align(alignment: Alignment.bottomRight, child: Padding(
@@ -257,6 +278,7 @@ class _MyAppState extends State<MyApp> {
 
               ]),
             )),
+            ),
           ),
         );
       },

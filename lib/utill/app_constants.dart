@@ -9,8 +9,8 @@ class AppConstants {
   static const AppMode appMode = AppMode.release;
   static const String fontFamily = 'Cairo';
   // Prefer prod URL when available to avoid ngrok interstitial HTML pages in web builds
-  // static const String baseUrl = 'https://admin.shineart.com.sa';
-  static const String baseUrl = 'https://ca0e-2a02-3100-39ba-c000-a885-9d5d-c579-f499.ngrok-free.app';
+  static const String baseUrl = 'https://admin.shineart.com.sa';
+  // static const String baseUrl = 'https://ca0e-2a02-3100-39ba-c000-a885-9d5d-c579-f499.ngrok-free.app';
   static const LocalCachesTypeEnum cachesType = LocalCachesTypeEnum.all;
   static const String moyasarCallback = '/api/v1/payment/callback';
   static const String verifyPaymentUri = '/api/v1/payment/verify';

@@ -7,8 +7,11 @@ class OrderConstants {
   static const returned = 'returned';
   static const failed = 'failed';
   static const canceled = 'canceled';
-  // Sub-account approval workflow: parent must approve before order flows normally.
+  // Three-tier approval workflow: Client -> Supervisor -> Manager.
+  // Legacy single-tier status kept for backward compatibility with older orders.
   static const waitingForApproval = 'waiting_for_approval';
+  static const waitingForSupervisorApproval = 'waiting_for_supervisor_approval';
+  static const waitingForManagerApproval = 'waiting_for_manager_approval';
 
   static const selfPickUp = 'self_pickup';
   static const deliveryType = 'delivery';

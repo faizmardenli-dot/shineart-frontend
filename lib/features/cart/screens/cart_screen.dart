@@ -19,7 +19,6 @@ import 'package:shineart_user/utill/dimensions.dart';
 import 'package:shineart_user/utill/images.dart';
 import 'package:provider/provider.dart';
 import 'package:shineart_user/features/profile/providers/profile_provider.dart'; // Added import
-import 'package:shineart_user/features/order/enums/delivery_charge_type.dart';
 
 class CartScreen extends StatefulWidget {
   final bool fromDetails;
@@ -35,7 +34,6 @@ class _CartScreenState extends State<CartScreen> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
 
     Provider.of<CouponProvider>(context, listen: false).removeCouponData(false);
@@ -106,13 +104,14 @@ class _CartScreenState extends State<CartScreen> {
                               if(!ResponsiveHelper.isDesktop(context)) const CartProductListWidget(),
                               // Product
 
-                              if(!ResponsiveHelper.isDesktop(context)) CartDetailsWidget(
-                                itemPrice: itemPrice,
-                                tax: tax,
-                                discount: discount,
-                                deliveryCharge: deliveryCharge,
-                                total: total, couponController: couponController,
-                              ),
+                              // Price/tax/discount/subtotal/coupon section hidden - only checkout button remains
+                              // if(!ResponsiveHelper.isDesktop(context)) CartDetailsWidget(
+                              //   itemPrice: itemPrice,
+                              //   tax: tax,
+                              //   discount: discount,
+                              //   deliveryCharge: deliveryCharge,
+                              //   total: total, couponController: couponController,
+                              // ),
 
                               Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,

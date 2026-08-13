@@ -25,33 +25,46 @@ class ButtonWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final ProductProvider productProvider = Provider.of<ProductProvider>(context, listen: false);
     final bool isLoggedIn = Provider.of<AuthProvider>(context, listen: false).isLoggedIn();
-    // Sub-account approval workflow: the parent-of-relationship check.
-    // We can't tell from the order payload alone who is looking at it (the
-    // backend returns the order's `customer` field for sub-account orders,
-    // and the sub-account themselves also opens their own orders in this
-    // same status). The safe gate is: show the parent-approval actions only
-    // when the order is `waiting_for_approval` AND the order's customer id
-    // is DIFFERENT from the currently-logged-in user's id. If the user IS
-    // the sub-account, customer.id == self.id and the actions are hidden.
+    // Three-tier approval workflow: the approver (supervisor or manager)
+    // viewing an order that is waiting for their approval tier. We can't tell
+    // from the order payload alone who is looking at it (the backend returns
+    // the order's `customer` field for the client who placed it, and the client
+    // themselves also opens their own orders in this same status). The safe
+    // gate is: show the approval actions only when the order is in a
+    // waiting-for-approval status AND the order's customer id is DIFFERENT from
+    // the currently-logged-in user's id. If the user IS the client,
+    // customer.id == self.id and the actions are hidden.
     final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
     final trackModel = order.trackModel;
     final int? selfId = profileProvider.userInfoModel?.id;
     final int? orderCustomerId = trackModel?.customer?.id;
-    final bool isParentViewingSubAccountOrder =
+    final bool isWaitingApproval =
         trackModel != null &&
-            trackModel.orderStatus == 'waiting_for_approval' &&
+            (trackModel.orderStatus == 'waiting_for_approval' ||
+                trackModel.orderStatus == 'waiting_for_supervisor_approval' ||
+                trackModel.orderStatus == 'waiting_for_manager_approval');
+    // The waiting status alone is not enough: after a supervisor approves,
+    // the order moves to `waiting_for_manager_approval` and the buttons must
+    // disappear for that supervisor (it is no longer their turn). We track
+    // the order ids this user already acted on so their own approval actions
+    // are hidden for the remaining tiers while other approvers still get them.
+    final bool userAlreadyActed =
+        trackModel != null && order.hasUserActedOnOrder('${trackModel.id}');
+    final bool isApproverViewingClientOrder =
+        isWaitingApproval &&
+            !userAlreadyActed &&
             orderCustomerId != null &&
             selfId != null &&
             orderCustomerId != selfId;
 
     return Column(
       children: [
-        // ---------- Parent approval action buttons ----------
-        // Visible only when the parent account is viewing a sub-account's
-        // `waiting_for_approval` order. Cancel / Track / Review are all
-        // hidden in this case (the sub-account cannot cancel until
-        // approved, and there's nothing to track / review yet).
-        if (isParentViewingSubAccountOrder) ...[
+        // ---------- Approver action buttons ----------
+        // Visible only when a supervisor or manager is viewing a client's
+        // order that is waiting for their approval tier. Cancel / Track /
+        // Review are all hidden in this case (the client cannot cancel
+        // until approved, and there's nothing to track / review yet).
+        if (isApproverViewingClientOrder) ...[
           // Reject (full-width, primary destructive)
           Center(
             child: Container(
@@ -118,7 +131,7 @@ class ButtonWidget extends StatelessWidget {
           ),
         ],
 
-        !order.showCancelled && !isParentViewingSubAccountOrder ? Center(
+        !order.showCancelled && !isApproverViewingClientOrder ? Center(
           child: SizedBox(
             width: Dimensions.webScreenWidth,
             child: Row(children: [
@@ -179,7 +192,7 @@ class ButtonWidget extends StatelessWidget {
         ),
 
         (order.trackModel!.orderStatus == 'confirmed' || order.trackModel!.orderStatus == 'processing'
-            || order.trackModel!.orderStatus == 'out_for_delivery') && !isParentViewingSubAccountOrder ? Center(
+            || order.trackModel!.orderStatus == 'out_for_delivery') && !isApproverViewingClientOrder ? Center(
           child: Container(
             width: Dimensions.webScreenWidth,
             padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
@@ -192,7 +205,7 @@ class ButtonWidget extends StatelessWidget {
             ),
           ),
         ) : const SizedBox(),
-        if(order.trackModel!.deliveryMan != null && (order.trackModel!.orderStatus != 'delivered') && isLoggedIn && !isParentViewingSubAccountOrder)
+        if(order.trackModel!.deliveryMan != null && (order.trackModel!.orderStatus != 'delivered') && isLoggedIn && !isApproverViewingClientOrder)
           Center(
             child: Container(
               width:  double.infinity ,
@@ -211,7 +224,7 @@ class ButtonWidget extends StatelessWidget {
             ),
           ),
 
-        (order.trackModel!.orderStatus == 'delivered' && order.trackModel!.orderType != 'pos') && isLoggedIn && !isParentViewingSubAccountOrder ? Center(
+        (order.trackModel!.orderStatus == 'delivered' && order.trackModel!.orderType != 'pos') && isLoggedIn && !isApproverViewingClientOrder ? Center(
           child: Container(
             width: Dimensions.webScreenWidth,
             padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
