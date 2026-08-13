@@ -587,9 +587,10 @@ class OrderProvider extends ChangeNotifier {
     notifyListeners();
     ApiResponseModel apiResponse = await orderRepo!.updateOrderQuantities(orderID, items);
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      // Remember this user already edited this order so the approval
-      // buttons stay hidden on the order-details page for later tiers.
-      _markOrderActed(orderID);
+      // Edit is NOT a terminal action: the backend keeps the order in the same
+      // tier status, so the acting user must keep Approve/Reject/Edit visible
+      // (D-01). Unmark also self-heals any stale mark left by the buggy v1 path.
+      _unmarkOrderActed(orderID);
       // Defensive parse: the updated order may be returned under 'order',
       // under 'data', or as the raw body itself. The id guard below makes
       // the whole-body fallback safe (a bare `{message: ...}` body parses
